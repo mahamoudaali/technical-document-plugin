@@ -49,6 +49,7 @@ const ok = (n, c, d = '') => { (c ? pass++ : fail++); log.push(`${c ? 'PASS' : '
     ok(`${name}: focus indicator visible on first Tab`, foc);
     if (name === 'desktop') { // TOC anchors work
       const href = await p.$eval('.tdpub__toc a', a => a.getAttribute('href')); await p.click('.tdpub__toc a'); const hit = await p.evaluate(h => !!document.getElementById(h.slice(1)), href); ok('desktop: TOC link target exists', hit, href);
+      if (SUP === '/') { await p.close(); continue; }
       const s = await p.goto(`${BASE}${SUP}`, { waitUntil: 'networkidle' }); await p.screenshot({ path: `${OUT}/superseded-desktop.png` });
       ok('superseded page: 200 + notice linking to current', s.status() === 200 && await p.locator('.tdpub__notice a').count() > 0);
     }

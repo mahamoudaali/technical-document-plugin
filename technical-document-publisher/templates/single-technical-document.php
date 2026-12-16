@@ -7,6 +7,7 @@
 defined( 'ABSPATH' ) || exit;
 
 use TechDocPublisher\Frontend;
+use TechDocPublisher\Labels;
 
 $is_block = function_exists( 'wp_is_block_theme' ) && wp_is_block_theme();
 if ( $is_block ) {
@@ -19,8 +20,8 @@ while ( have_posts() ) :
 	the_post();
 	$v = Frontend::view( get_post() );
 	?>
-<main id="tdpub-main" class="tdpub" data-lifecycle="<?php echo esc_attr( $v['lifecycle'] ); ?>">
-	<nav class="tdpub__crumbs" aria-label="<?php esc_attr_e( 'Breadcrumb', 'technical-document-publisher' ); ?>">
+<main id="tdpub-main" class="tdpub" lang="<?php echo esc_attr( $v['lang'] ); ?>" data-lifecycle="<?php echo esc_attr( $v['lifecycle'] ); ?>">
+	<nav class="tdpub__crumbs" aria-label="<?php echo esc_attr( Labels::get( 'breadcrumb', $v['lang'] ) ); ?>">
 		<ol>
 			<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></a></li>
 			<li>
@@ -55,21 +56,21 @@ while ( have_posts() ) :
 		<div class="tdpub__main">
 			<?php if ( 'superseded' === $v['lifecycle'] ) : ?>
 				<div class="tdpub__notice" role="note">
-					<p><strong><?php esc_html_e( 'This version of the document has been superseded.', 'technical-document-publisher' ); ?></strong>
-					<a href="<?php echo esc_url( $v['current_url'] ); ?>"><?php esc_html_e( 'View the current version', 'technical-document-publisher' ); ?></a></p>
+					<p><strong><?php echo esc_html( Labels::get( 'superseded', $v['lang'] ) ); ?></strong>
+					<a href="<?php echo esc_url( $v['current_url'] ); ?>"><?php echo esc_html( Labels::get( 'view_current', $v['lang'] ) ); ?></a></p>
 				</div>
 			<?php endif; ?>
 
 			<?php if ( $v['description'] || $v['version'] ) : ?>
 			<div class="tdpub__desc">
 				<?php if ( $v['description'] ) : ?><p><?php echo esc_html( $v['description'] ); ?></p><?php endif; ?>
-				<?php if ( $v['version'] ) : ?><p><?php echo esc_html( sprintf( /* translators: %s: version */ __( 'Version %s', 'technical-document-publisher' ), $v['version'] ) ); ?></p><?php endif; ?>
+				<?php if ( $v['version'] ) : ?><p><?php echo esc_html( Labels::get( 'version', $v['lang'], $v['version'] ) ); ?></p><?php endif; ?>
 			</div>
 			<?php endif; ?>
 
 			<table class="tdpub__pubtable">
-				<caption class="screen-reader-text tdpub__sr"><?php esc_html_e( 'Publication details', 'technical-document-publisher' ); ?></caption>
-				<thead><tr><th scope="col"><?php esc_html_e( 'Version', 'technical-document-publisher' ); ?></th><th scope="col"><?php esc_html_e( 'Date', 'technical-document-publisher' ); ?></th><th scope="col"><?php esc_html_e( 'Comments', 'technical-document-publisher' ); ?></th></tr></thead>
+				<caption class="screen-reader-text tdpub__sr"><?php echo esc_html( Labels::get( 'pub_details', $v['lang'] ) ); ?></caption>
+				<thead><tr><th scope="col"><?php echo esc_html( Labels::get( 'col_version', $v['lang'] ) ); ?></th><th scope="col"><?php echo esc_html( Labels::get( 'col_date', $v['lang'] ) ); ?></th><th scope="col"><?php echo esc_html( Labels::get( 'col_comments', $v['lang'] ) ); ?></th></tr></thead>
 				<tbody><tr><td><?php echo esc_html( $v['version'] ); ?></td><td><?php echo esc_html( $v['date_long'] ); ?></td><td><?php echo esc_html( $v['comments'] ); ?></td></tr></tbody>
 			</table>
 
@@ -81,7 +82,7 @@ while ( have_posts() ) :
 			<p class="tdpub__download">
 				<a href="<?php echo esc_url( $v['pdf_url'] ); ?>" download>
 					<?php
-					echo esc_html( __( 'Download the original PDF', 'technical-document-publisher' ) );
+					echo esc_html( Labels::get( 'download', $v['lang'] ) );
 					?>
 				</a>
 				<span class="tdpub__filemeta">(PDF<?php echo $v['pdf_size'] ? ', ' . esc_html( $v['pdf_size'] ) : ''; ?>)</span>
@@ -90,7 +91,7 @@ while ( have_posts() ) :
 		</div>
 
 		<aside class="tdpub__side" aria-labelledby="tdpub-history-title">
-			<h2 id="tdpub-history-title" class="tdpub__side-title"><?php esc_html_e( 'Version history', 'technical-document-publisher' ); ?></h2>
+			<h2 id="tdpub-history-title" class="tdpub__side-title"><?php echo esc_html( Labels::get( 'history', $v['lang'] ) ); ?></h2>
 			<?php if ( $v['history'] ) : ?>
 				<ul class="tdpub__history">
 					<?php foreach ( $v['history'] as $h ) : ?>
@@ -98,7 +99,7 @@ while ( have_posts() ) :
 					<?php endforeach; ?>
 				</ul>
 			<?php else : ?>
-				<p class="tdpub__nohistory"><?php esc_html_e( 'There are no previous versions of this document.', 'technical-document-publisher' ); ?></p>
+				<p class="tdpub__nohistory"><?php echo esc_html( Labels::get( 'no_history', $v['lang'] ) ); ?></p>
 			<?php endif; ?>
 		</aside>
 	</div>

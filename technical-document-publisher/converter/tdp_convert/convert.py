@@ -63,8 +63,7 @@ def _native_units(pdf, outdir, opts, flags, info):
     return pages, units, body
 
 
-def convert(pdf, outdir, opts=None):
-    opts = dict(opts or {})
+def _convert_once(pdf, outdir, opts, engine):
     t0 = time.time()
     os.makedirs(outdir, exist_ok=True)
     imgdir = os.path.join(outdir, "images")
@@ -75,9 +74,6 @@ def convert(pdf, outdir, opts=None):
     except preflight.PreflightError as e:
         raise ConvertError(e.code, e.message)
     flags, info = [], {"ocr": {"used": False, "engine": None, "pages": [], "langs": []}}
-    engine = opts.get("engine", "auto")
-    if engine == "auto":
-        engine = "docling" if docling_available() else "native"
     if engine == "docling" and not docling_available():
         raise ConvertError("ENGINE_UNAVAILABLE", "Docling is not installed in the conversion service.")
     engine_version = None
@@ -135,3 +131,49 @@ def convert(pdf, outdir, opts=None):
     with open(os.path.join(outdir, "ir.json"), "w", encoding="utf-8") as f:
         json.dump(ir, f, ensure_ascii=False, indent=1)
     return ir
+
+
+COVERAGE_OK = 0.995
+
+
+def _poor(ir):
+    v = ir.get("verification") or {}
+    return v.get("coverage") is not None and v["coverage"] < COVERAGE_OK and v.get("missing_count", 0) > 0
+
+
+def convert(pdf, outdir, opts=None):
+    """Engine policy. A conversion that silently drops text is worse than one that fails, so the independent coverage
+    verifier is authoritative: 'auto' tries Docling and re-runs with the native engine if Docling lost content (or crashed);
+    an explicitly requested engine that loses content is a hard, retryable failure instead of a quiet partial draft."""
+    opts = dict(opts or {})
+    engine = opts.get("engine", "auto")
+    if engine != "auto":
+        ir = _convert_once(pdf, outdir, opts, engine)
+        if _poor(ir):
+            raise ConvertError("PARTIAL_RESULT", "The %s engine lost content (coverage %.1f%%); the draft was not created." % (engine, ir["verification"]["coverage"] * 100), retryable=True)
+        return ir
+    if not docling_available():
+        return _convert_once(pdf, outdir, opts, "native")
+    reason = None
+    try:
+        ir = _convert_once(pdf, outdir, opts, "docling")
+        if not _poor(ir):
+            return ir
+        reason = "Docling coverage was %.1f%%" % (ir["verification"]["coverage"] * 100)
+    except ConvertError as e:
+        if e.code in preflight_codes():
+            raise
+        reason = "Docling failed (%s)" % e.code
+    except MemoryError:
+        reason = "Docling ran out of memory"
+    ir = _convert_once(pdf, outdir, opts, "native")
+    ir["flags"].append({"code": "engine_fallback", "severity": "warning", "page": 1,
+                        "message": "%s; the document was converted with the native engine instead. Check lists, tables and reading order." % reason})
+    ir["summary"]["flags"] = {sv: sum(1 for f in ir["flags"] if f["severity"] == sv) for sv in ("error", "warning", "info")}
+    with open(os.path.join(outdir, "ir.json"), "w", encoding="utf-8") as f:
+        json.dump(ir, f, ensure_ascii=False, indent=1)
+    return ir
+
+
+def preflight_codes():
+    return {"NOT_A_PDF", "CORRUPT_PDF", "EMPTY_FILE", "NO_PAGES", "ENCRYPTED", "ACTIVE_CONTENT", "FILE_TOO_LARGE", "TOO_MANY_PAGES", "OCR_UNAVAILABLE", "ENGINE_UNAVAILABLE"}

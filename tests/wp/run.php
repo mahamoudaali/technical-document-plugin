@@ -72,7 +72,14 @@ t( 'IMP-8', 'removed furniture recorded, not lost', in_array( 'running_header', 
 t( 'IMP-9', 'Greek text preserved verbatim in body', false !== strpos( ( $jel = import( 'guidelines_el.pdf', 'el' ) )['status'] === 'succeeded' ? get_post( $jel['post_id'] )->post_content : '', 'Πώς να χρησιμοποιήσετε τον οδηγό' ) );
 $el1 = (int) $jel['post_id'];
 t( 'IMP-10', 'Greek draft has language el and its own family', 'el' === Lifecycle::meta( $el1, 'lang' ) && Lifecycle::meta( $el1, 'family_id' ) !== Lifecycle::meta( $en1, 'family_id' ) );
-t( 'IMP-11', 'Greek footnote back-link localised', false !== strpos( get_post( $el1 )->post_content, 'Επιστροφή στο κείμενο' ) );
+$rev11 = json_decode( (string) Lifecycle::meta( $el1, 'review' ), true );
+$flag11 = false;
+foreach ( (array) ( $rev11['flags'] ?? array() ) as $f11 ) {
+	$flag11 = $flag11 || 'footnote_unreferenced' === ( $f11['code'] ?? '' );
+}
+// Native recovers the superscript marker -> localised back-link is mandatory. Docling drops the Greek marker; then the gap must be flagged, never silent.
+$native11 = 'native' === ( $rev11['engine']['engine'] ?? 'native' );
+t( 'IMP-11', 'Greek footnote back-link localised (or, for Docling, unreferenced footnote visibly flagged)', false !== strpos( get_post( $el1 )->post_content, 'Επιστροφή στο κείμενο' ) || ( ! $native11 && $flag11 ) );
 $d = import( 'guidelines_en.pdf', 'en' );
 t( 'IMP-12', 'duplicate import rejected', is_wp_error( $d ) && 'tdpub_duplicate' === $d->get_error_code() );
 
@@ -270,6 +277,15 @@ wp_update_post( array( 'ID' => $cur_id, 'post_content' => wp_slash( $post->post_
 
 // ---- revisions
 t( 'REV-1', 'native revisions are recorded on content edit', count( wp_get_post_revisions( $cur_id ) ) >= 1 );
+
+// ---- LAB: front-end chrome follows the DOCUMENT language (not the site locale) and declares it for assistive tech
+$elp = (int) $el1;
+$html_el = wp_remote_retrieve_body( wp_remote_get( get_permalink( $elp ), array( 'timeout' => 30 ) ) );
+t( 'LAB-1', 'Greek document: Greek chrome (TOC title, version history, download link)', false !== strpos( $html_el, 'Πίνακας περιεχομένων' ) && false !== strpos( $html_el, 'Ιστορικό εκδόσεων' ) && false !== strpos( $html_el, 'Λήψη του πρωτότυπου PDF' ) );
+t( 'LAB-2', 'Greek document: no English chrome leaks through', false === strpos( $html_el, 'Table of contents' ) && false === strpos( $html_el, '>Version history<' ) );
+t( 'LAB-3', 'content wrapper declares lang="el" (WCAG 3.1.2)', 1 === preg_match( '/<main[^>]*class="tdpub"[^>]*lang="el"/', $html_el ) );
+$html_en = wp_remote_retrieve_body( wp_remote_get( get_permalink( $en1 ), array( 'timeout' => 30 ) ) );
+t( 'LAB-4', 'English document on the same site keeps English chrome and lang="en"', false !== strpos( $html_en, 'Table of contents' ) && 1 === preg_match( '/<main[^>]*lang="en"/', $html_en ) );
 
 // ---- deactivation safety
 $body_before = get_post( $cur_id )->post_content;

@@ -83,7 +83,7 @@ final class Toc {
 		}
 	}
 
-	public static function render( $content, $min, $max ) {
+	public static function render( $content, $min, $max, $lang = '' ) {
 		$items = self::collect( $content, $min, $max );
 		if ( ! $items ) {
 			return '';
@@ -111,6 +111,6 @@ final class Toc {
 			$prev  = $lvl;
 		}
 		$html .= str_repeat( '</li></ul>', $open );
-		return '<nav class="tdpub__toc" aria-labelledby="tdpub-toc-title"><h2 id="tdpub-toc-title" class="tdpub__toc-title">' . esc_html__( 'Table of contents', 'technical-document-publisher' ) . '</h2>' . $html . '</nav>';
+		return '<nav class="tdpub__toc" aria-labelledby="tdpub-toc-title"><h2 id="tdpub-toc-title" class="tdpub__toc-title">' . esc_html( Labels::get( 'toc', $lang ) ) . '</h2>' . $html . '</nav>';
 	}
 }

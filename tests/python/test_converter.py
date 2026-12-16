@@ -196,3 +196,23 @@ def test_http_service_rejects_bad_auth(server):
 def test_http_service_error_mapping(server):
     st, body = _post(server, open(os.path.join(FIX, "javascript.pdf"), "rb").read())
     assert st == 422 and json.loads(body)["code"] == "ACTIVE_CONTENT"
+
+
+@pytest.mark.skipif(not cv.docling_available(), reason="Docling not installed in this interpreter")
+def test_docling_memory_starvation_never_yields_a_silent_partial_draft(tmp_path):
+    """Regression: under a tight address-space limit Docling skipped pages yet reported success (4 of 9 headings, 0 tables).
+    'auto' must fall back to native with a visible flag and full coverage; an explicit docling run must fail, not emit a partial."""
+    pdf = os.path.join(FIX, "guidelines_en.pdf")
+    def run(engine, out):
+        return subprocess.run([sys.executable, "-s", "-B", "-m", "tdp_convert.cli", "convert", "--input", pdf, "--output-dir", str(out),
+                               "--engine", engine, "--memory-mb", "4096"],
+                              capture_output=True, text=True, env={**os.environ, "PYTHONPATH": CONV}, timeout=600)
+    a = json.loads(run("auto", tmp_path / "auto").stdout.strip().splitlines()[-1])
+    ir = json.load(open(tmp_path / "auto" / "ir.json"))
+    assert a["ok"] and ir["verification"]["coverage"] >= 0.995
+    # either Docling coped within the limit, or the fallback flag must explain the switch
+    assert ir["generator"]["engine"] == "docling" or any(f["code"] == "engine_fallback" for f in ir["flags"])
+    d = json.loads(run("docling", tmp_path / "doc").stdout.strip().splitlines()[-1])
+    assert d["ok"] or d["code"] == "PARTIAL_RESULT"
+    if d["ok"]:
+        assert json.load(open(tmp_path / "doc" / "ir.json"))["verification"]["coverage"] >= 0.995

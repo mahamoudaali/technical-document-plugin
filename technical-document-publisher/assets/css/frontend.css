@@ -49,6 +49,10 @@
 .tdpub__body table{width:100%;border-collapse:collapse}
 .tdpub__body th,.tdpub__body td{text-align:left;padding:12px 10px;border:0;border-bottom:1px solid var(--dt-rule);vertical-align:top}
 .tdpub__body th{font-weight:700}
+/* beat theme/core table styles (borders, striping) so the table matches the reference in any theme */
+.tdpub .tdpub__body .wp-block-table table,.tdpub .tdpub__body .wp-block-table :is(th,td){border:0;background:transparent;box-shadow:none}
+.tdpub .tdpub__body .wp-block-table :is(th,td){border-bottom:1px solid var(--dt-rule)}
+.tdpub .tdpub__body .wp-block-table thead th{border-bottom:2px solid var(--dt-text)}
 .tdpub__body .wp-block-separator{border:0;border-top:1px solid var(--dt-rule);margin:48px 0 24px;width:auto}
 .tdpub__body .tdpub-footnotes{font-size:18px;line-height:1.5}
 .tdpub__download{margin:48px 0 0}

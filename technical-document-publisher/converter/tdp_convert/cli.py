@@ -23,7 +23,7 @@ def main(argv=None):
     c.add_argument("--ocr", default="off", choices=["auto", "off"])
     c.add_argument("--max-pages", type=int, default=500)
     c.add_argument("--max-bytes", type=int, default=100 * 1024 * 1024)
-    c.add_argument("--memory-mb", type=int, default=4096)
+    c.add_argument("--memory-mb", type=int, default=12288)
     c.add_argument("--cpu-seconds", type=int, default=900)
     a = ap.parse_args(argv)
     if a.cmd == "status":

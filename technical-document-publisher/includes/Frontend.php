@@ -100,6 +100,7 @@ final class Frontend {
 		if ( 'superseded' === $lifecycle ) {
 			$current_url = Lifecycle::family_url( $id );
 		}
+		$lang_of_view = (string) Lifecycle::meta( $id, 'lang' );
 		$hist = array();
 		foreach ( Lifecycle::history( $id ) as $h ) {
 			if ( (int) $h->ID === (int) $id ) {
@@ -109,7 +110,7 @@ final class Frontend {
 			$hist[] = array(
 				'url'   => get_permalink( $h ),
 				/* translators: 1: version number, 2: date */
-				'label' => sprintf( __( 'Version %1$s (%2$s)', 'technical-document-publisher' ), Lifecycle::meta( $h->ID, 'version' ), $hts ? gmdate( 'd/m/Y', $hts ) : '' ),
+				'label' => Labels::get( 'hist_item', $lang_of_view, Lifecycle::meta( $h->ID, 'version' ), $hts ? gmdate( 'd/m/Y', $hts ) : '' ),
 			);
 		}
 		return array(
@@ -127,7 +128,8 @@ final class Frontend {
 			'current_url' => $current_url,
 			'history'     => $hist,
 			'crumb2'      => $cat ? array( get_term_link( $cat ), $cat->name ) : array( $cptobj && $cptobj->has_archive ? get_post_type_archive_link( $post->post_type ) : '', Settings::get( 'archive_label' ) ?: ( $cptobj ? $cptobj->labels->name : '' ) ),
-			'toc'         => Toc::render( $post->post_content, (int) Settings::get( 'toc_min' ), (int) Settings::get( 'toc_max' ) ),
+			'toc'         => Toc::render( $post->post_content, (int) Settings::get( 'toc_min' ), (int) Settings::get( 'toc_max' ), Lifecycle::meta( $post->ID, 'lang' ) ),
+			'lang'        => (string) Lifecycle::meta( $post->ID, 'lang' ),
 			'body'        => apply_filters( 'the_content', Toc::add_anchors( $post->post_content ) ),
 		);
 	}

@@ -4,7 +4,7 @@
  * Description:       Converts an uploaded PDF into an editable Gutenberg draft using the fixed reference-site Technical Document template, with versioned document lifecycle.
  * Version:           1.0.0
  * Requires at least: 6.2
- * Requires PHP:      7.4
+ * Requires PHP:      8.0
  * Author:            Technical Document Publisher contributors
  * License:           GPL-2.0-or-later
  * Text Domain:       technical-document-publisher

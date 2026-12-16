@@ -132,13 +132,13 @@ final class Lifecycle {
 	 * @return array|\WP_Error
 	 */
 	public static function publish_version( $post_id, $force_status = true ) {
-		$post = get_post( $post_id );
-		if ( ! $post || ! self::is_managed( $post_id ) ) {
-			return new \WP_Error( 'tdpub_not_managed', __( 'This post is not a managed technical document.', 'technical-document-publisher' ), array( 'status' => 400 ) );
-		}
 		$gate = Health::gate( array( 'db_tables', 'db_lock', 'cpt' ) ); // publication does not use private storage
 		if ( $gate ) {
 			return $gate;
+		}
+		$post = get_post( $post_id );
+		if ( ! $post || ! self::is_managed( $post_id ) ) {
+			return new \WP_Error( 'tdpub_not_managed', __( 'This post is not a managed technical document.', 'technical-document-publisher' ), array( 'status' => 400 ) );
 		}
 		$fam  = self::meta( $post_id, 'family_id' );
 		$lang = self::meta( $post_id, 'lang' );

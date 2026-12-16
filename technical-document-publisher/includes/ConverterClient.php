@@ -203,6 +203,27 @@ final class ConverterClient {
 		return true;
 	}
 
+	/** Remove converter job directories and temp files abandoned by a killed process (older than $max_age seconds). */
+	public static function gc_work_dirs( $max_age ) {
+		$root = PrivateStorage::status()['ok'] ? PrivateStorage::status()['path'] : '';
+		if ( '' === $root ) {
+			return 0;
+		}
+		$n = 0;
+		foreach ( (array) glob( $root . '/job-*', GLOB_ONLYDIR ) as $d ) {
+			if ( filemtime( $d ) < time() - $max_age ) {
+				self::rrmdir( $d );
+				++$n;
+			}
+		}
+		foreach ( (array) glob( $root . '/tmp/*' ) as $f ) {
+			if ( is_file( $f ) && filemtime( $f ) < time() - $max_age ) {
+				@unlink( $f ); // phpcs:ignore
+			}
+		}
+		return $n;
+	}
+
 	public static function rrmdir( $dir ) {
 		if ( ! is_dir( $dir ) ) {
 			return;

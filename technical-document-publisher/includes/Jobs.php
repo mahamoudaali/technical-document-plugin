@@ -48,7 +48,35 @@ final class Jobs {
 		return true;
 	}
 
+	/**
+	 * Atomic duplicate guard. "Check for a duplicate, then insert" is a race: three simultaneous uploads of the same
+	 * PDF all pass the check before any has inserted. A primary-key lock keyed on the file hash turns it into
+	 * check-and-insert under mutual exclusion; the losers get the normal 'duplicate' error.
+	 */
+	private static function with_import_lock( $sha, callable $fn ) {
+		$key = 'import:' . $sha;
+		$tok = Lock::acquire( $key, 300 );
+		if ( ! $tok ) {
+			return new \WP_Error( 'tdpub_duplicate', __( 'This PDF is already being imported.', 'technical-document-publisher' ), array( 'status' => 409 ) );
+		}
+		try {
+			return $fn();
+		} finally {
+			Lock::release( $key, $tok );
+		}
+	}
+
 	public static function from_upload( array $file, array $args ) {
+		$sha = ! empty( $file['tmp_name'] ) && is_readable( $file['tmp_name'] ) ? hash_file( 'sha256', $file['tmp_name'] ) : '';
+		if ( ! $sha ) {
+			return self::do_from_upload( $file, $args );
+		}
+		return self::with_import_lock( $sha, function () use ( $file, $args ) {
+			return self::do_from_upload( $file, $args );
+		} );
+	}
+
+	private static function do_from_upload( array $file, array $args ) {
 		$gate = Health::gate();
 		if ( $gate ) {
 			return $gate;
@@ -104,6 +132,17 @@ final class Jobs {
 	}
 
 	public static function from_attachment( $id, array $args ) {
+		$path = get_attached_file( (int) $id );
+		$sha  = $path && is_readable( $path ) ? hash_file( 'sha256', $path ) : '';
+		if ( ! $sha ) {
+			return self::do_from_attachment( $id, $args );
+		}
+		return self::with_import_lock( $sha, function () use ( $id, $args ) {
+			return self::do_from_attachment( $id, $args );
+		} );
+	}
+
+	private static function do_from_attachment( $id, array $args ) {
 		$gate = Health::gate();
 		if ( $gate ) {
 			return $gate;
@@ -189,6 +228,7 @@ final class Jobs {
 	/** Jobs stuck in 'running' (worker killed) are re-queued or failed; the published site is never involved. */
 	public static function reap() {
 		global $wpdb;
+		ConverterClient::gc_work_dirs( (int) Settings::get( 'timeout' ) + 300 );
 		$cut = self::now( - ( (int) Settings::get( 'timeout' ) + 180 ) );
 		$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='queued', message='Recovered after an interrupted run', updated_gmt=%s WHERE status='running' AND updated_gmt<%s AND attempts<%d", self::now(), $cut, (int) Settings::get( 'max_attempts' ) ) );
 		$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='failed', error_code='INTERRUPTED', message='The conversion was interrupted too many times.', updated_gmt=%s WHERE status='running' AND updated_gmt<%s", self::now(), $cut ) );

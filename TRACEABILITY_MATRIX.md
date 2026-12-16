@@ -37,6 +37,7 @@ Requirement → acceptance criterion → implementing area → executed evidence
 | Lifecycle | Audit logging | L-08 | PASS | WP-INT LIF-12 |
 | Lifecycle | Language isolation | L-09 | PASS | WP-INT ISO-1..ISO-4 |
 | Lifecycle | Drafts never public | L-10 | PASS | WP-INT PUB-1, PUB-2 |
+| Lifecycle | Rollback and withdrawal | L-11 | PASS | WP-INT ROLL-1..ROLL-7 |
 | Integration | Discover the Documents CPT (do not assume) | I-01 | PARTIAL | WP-INT INS-3; clean-site run (no CPT: warning shown, no import page) |
 | Integration | Gutenberg-native, editable output | I-02 | PASS | WP-INT IMP-3; E2E-EDITOR 144 blocks in 4 drafts (EN+EL), 0 invalid, 0 freeform/missing; E2E-ADMIN editor load after UI import |
 | Integration | Native revisions | I-03 | PASS | WP-INT REV-1 |

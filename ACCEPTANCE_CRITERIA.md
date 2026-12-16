@@ -1,6 +1,33 @@
 # Acceptance criteria — status
 
-**40 of 57** in-scope acceptance criteria are PASS (executed evidence). 40 PASS, 9 PARTIAL, 6 UNVERIFIED, 2 INSPECTED, 1 OUT_OF_SCOPE.
+**Mandatory acceptance criteria (PBI section 10): 15 of 20 PASS.** 
+
+| # | Mandatory criterion | Detailed rows | Status | Gap / note |
+|---|---|---|---|---|
+| 1 | Valid PDF generates an editable Gutenberg draft | I-02, C-02 | PASS |  |
+| 2 | English and Greek documents convert correctly | C-03 | PARTIAL | Synthetic fixtures only; no real reference-site PDFs |
+| 3 | Document content is preserved | C-04, C-06 | PARTIAL | Verified by an independent coverage check on synthetic fixtures; real documents untested |
+| 4 | Tables, images and headings are correctly reconstructed | C-08 | PARTIAL | Docling merges Greek lists; native engine lacks multi-column/borderless-table support |
+| 5 | The inline table of contents reflects the document hierarchy | T-05 | PASS |  |
+| 6 | Editing headings updates the table of contents | T-05 | PASS | WP-INT TOC-1 |
+| 7 | The generated page matches the reference layout | T-02, T-10 | PARTIAL | Matches the supplied screenshot's measured geometry; live reference-site site unreachable (403), so parity is not claimed |
+| 8 | Publishing a new version automatically supersedes the previous version | L-03 | PASS |  |
+| 9 | Historical HTML and original PDFs remain accessible | L-05, T-07 | PASS |  |
+| 10 | The Version history sidebar updates automatically | T-06 | PASS |  |
+| 11 | Drafts do not appear in public version history | L-10, T-06 | PASS |  |
+| 12 | English and Greek lifecycle records remain isolated | L-09 | PASS |  |
+| 13 | Invalid uploads are rejected | C-09, S-04 | PASS |  |
+| 14 | Interrupted conversions do not damage published content | L-07, S-06 | PASS | FAIL-1..FAIL-4 (WP-INT) |
+| 15 | Unauthorised users cannot perform privileged operations | S-01, S-02 | PASS |  |
+| 16 | Multisite records remain isolated | I-06 | PASS | Real 3-site multisite, SQLite |
+| 17 | Responsive layout functions correctly | T-08 | PASS |  |
+| 18 | Accessibility tests pass against the defined criteria | T-09 | PARTIAL | Automated axe scan clean; no manual/assistive-technology audit |
+| 19 | Plugin installation and deactivation are safe | I-10, I-11 | PASS | Installed via WP-CLI on clean single and multisite; upload form not driven |
+| 20 | Native document content remains available following deactivation | I-10 | PASS |  |
+
+## Detailed engineering criteria
+
+**41 of 58** in-scope acceptance criteria are PASS (executed evidence). 41 PASS, 9 PARTIAL, 6 UNVERIFIED, 2 INSPECTED, 1 OUT_OF_SCOPE.
 
 Status vocabulary:
 - **PASS** — an executed test or measurement demonstrates it.
@@ -46,6 +73,7 @@ A PARTIAL, UNVERIFIED or INSPECTED criterion is **not** counted as passed.
 | L-08 | Audit logging | Transitions and imports recorded with user and outcome | PASS |  |
 | L-09 | Language isolation | EN and EL families never supersede each other | PASS |  |
 | L-10 | Drafts never public | Anonymous users cannot reach drafts or see them in history | PASS |  |
+| L-11 | Rollback and withdrawal | Re-publishing a superseded version restores it; unpublishing the current version is recorded and leaves no dead links | PASS |  |
 | I-01 | Discover the Documents CPT (do not assume) | Auto-detect with settings/filter override; clear notice when none | PARTIAL | Real CPT slug, taxonomies and meta of the production site are unknown; a stand-in CPT was used |
 | I-02 | Gutenberg-native, editable output | Core blocks only; no invalid blocks in the real editor | PASS |  |
 | I-03 | Native revisions | Edits create core revisions | PASS |  |

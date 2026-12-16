@@ -7,10 +7,11 @@
 - Verified: after deactivation all documents still render (HTTP 200, headings, tables, lists), data and tables are kept (WP-INT DEA-1/2). What you lose: the Template B layout, the inline TOC, the version-history sidebar, the stable family URL and the superseded notice. Documents appear in the active theme's normal single template.
 
 ## 2. Undo a single bad publication
-A published version can be replaced, not "unpublished" by the plugin. Options:
-1. Edit the current version in the block editor (native revisions are kept; restore one from the Revisions panel), or
-2. Import/publish a corrected version (the faulty one becomes Superseded and stays reachable), or
-3. As an administrator, move the faulty post to Draft in the normal WordPress UI. Then run `wp tdpub run-jobs` so the lifecycle reconciler heals the family (exactly one current).
+**Rollback = publish the previous version again.** Open the previous (Superseded) version, open the *Technical document* box and press *Publish as current version*. It becomes current again, the faulty one becomes Superseded, and the stable family URL immediately serves the restored text. Verified: WP-INT ROLL-1..ROLL-3.
+
+Other verified behaviour:
+- If an administrator **unpublishes or trashes the current version** the plugin records it as withdrawn (audit event `version_withdrawn`) instead of leaving a stale "current" flag. Until a version is published again, the family URL falls back to the newest *published* version (never a draft) and superseded pages stop showing a link to a current version (ROLL-4..ROLL-6). Re-publishing restores it (ROLL-7).
+- Edit the current version in the block editor; native revisions are kept and can be restored from the Revisions panel (REV-1).
 
 ## 3. Failed or interrupted conversion
 Jobs are retried with backoff and a reaper recovers stale jobs. A failed job never creates or changes a post (verified: FAIL-1..FAIL-4). Retry or cancel from the REST API (`/imports/<id>/retry|cancel`).

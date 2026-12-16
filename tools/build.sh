@@ -21,4 +21,5 @@ PY
 )
 rm -rf dist/stage
 ( cd dist && sha256sum "$NAME.zip" > SHA256SUMS.txt )
+mkdir -p release && cp dist/$NAME.zip dist/SHA256SUMS.txt release/
 echo "built dist/$NAME.zip"; cat dist/SHA256SUMS.txt

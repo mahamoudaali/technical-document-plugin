@@ -4,7 +4,7 @@
 services:
   tdp-convert:
     build: .
-    image: tdp-convert:1.0.0
+    image: tdp-convert:rc2
     restart: unless-stopped
     environment:
       TDP_CONVERTER_SECRET: ${TDP_CONVERTER_SECRET:?set a >=24 char secret}
@@ -14,6 +14,7 @@ services:
     tmpfs: ["/tmp:size=1g"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 130s   # >= TDP_SHUTDOWN_GRACE (120s): in-flight conversions finish on SIGTERM
     mem_limit: 6g
     cpus: 2
     pids_limit: 256

@@ -28,7 +28,9 @@ final class Importer {
 			$src = $dir . '/images/' . $b['file'];
 			$tmp = wp_tempnam( $b['file'] );
 			copy( $src, $tmp );
-			$id = media_handle_sideload( array( 'name' => 'tdp-' . $job['id'] . '-' . $b['file'], 'tmp_name' => $tmp, 'type' => 'image/png', 'error' => 0, 'size' => filesize( $src ) ), 0 );
+			$id = Media::in_protected_dir( function () use ( $job, $b, $tmp, $src ) {
+				return media_handle_sideload( array( 'name' => 'tdp-' . $job['id'] . '-' . $b['file'], 'tmp_name' => $tmp, 'type' => 'image/png', 'error' => 0, 'size' => filesize( $src ) ), 0 );
+			} );
 			if ( is_wp_error( $id ) ) {
 				@unlink( $tmp ); // phpcs:ignore
 				foreach ( $made as $m ) {

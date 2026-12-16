@@ -49,6 +49,9 @@ final class Jobs {
 	}
 
 	public static function from_upload( array $file, array $args ) {
+		if ( ! PrivateStorage::ready() ) {
+			return PrivateStorage::error();
+		}
 		if ( ! empty( $file['error'] ) || empty( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) && ! defined( 'TDPUB_TESTING' ) ) {
 			return new \WP_Error( 'tdpub_upload', __( 'The upload failed.', 'technical-document-publisher' ), array( 'status' => 400 ) );
 		}
@@ -72,7 +75,9 @@ final class Jobs {
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		add_filter( 'upload_mimes', array( __CLASS__, 'only_pdf' ), 99 );
-		$id = media_handle_sideload( array( 'name' => sanitize_file_name( $file['name'] ), 'tmp_name' => $file['tmp_name'], 'type' => 'application/pdf', 'error' => 0, 'size' => $file['size'] ), 0, null, array( 'test_form' => false, 'test_type' => true ) );
+		$id = Media::in_protected_dir( function () use ( $file ) {
+			return media_handle_sideload( array( 'name' => sanitize_file_name( $file['name'] ), 'tmp_name' => $file['tmp_name'], 'type' => 'application/pdf', 'error' => 0, 'size' => $file['size'] ), 0, null, array( 'test_form' => false, 'test_type' => true ) );
+		} );
 		remove_filter( 'upload_mimes', array( __CLASS__, 'only_pdf' ), 99 );
 		if ( is_wp_error( $id ) ) {
 			return $id;
@@ -95,6 +100,9 @@ final class Jobs {
 	}
 
 	public static function from_attachment( $id, array $args ) {
+		if ( ! PrivateStorage::ready() ) {
+			return PrivateStorage::error();
+		}
 		$id = (int) $id;
 		if ( 'attachment' !== get_post_type( $id ) || 'application/pdf' !== get_post_mime_type( $id ) ) {
 			return new \WP_Error( 'tdpub_not_pdf', __( 'That Media Library item is not a PDF.', 'technical-document-publisher' ), array( 'status' => 415 ) );
@@ -215,8 +223,10 @@ final class Jobs {
 		$post_id = Importer::create_draft( $ir, $r['dir'], $job );
 		// keep the structured IR with source-page references for troubleshooting (private folder)
 		if ( ! is_wp_error( $post_id ) ) {
-			$keep = ConverterClient::work_dir( 'ir' ) . '/job-' . (int) $id . '.json';
-			@copy( $r['dir'] . '/ir.json', $keep ); // phpcs:ignore
+			$irdir = ConverterClient::work_dir( 'ir' );
+			if ( '' !== $irdir ) {
+				@copy( $r['dir'] . '/ir.json', $irdir . '/job-' . (int) $id . '.json' ); // phpcs:ignore
+			}
 		}
 		ConverterClient::rrmdir( $r['dir'] );
 		if ( is_wp_error( $post_id ) ) {

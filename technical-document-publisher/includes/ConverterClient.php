@@ -5,17 +5,9 @@ defined( 'ABSPATH' ) || exit;
 
 /** Talks to the PDF conversion service over a local process (cli) or a signed HTTP call (http). Never runs on public requests. */
 final class ConverterClient {
+	/** Private working directory OUTSIDE the web root (see PrivateStorage). Returns '' when no safe location exists. */
 	public static function work_dir( $sub = '' ) {
-		$u    = wp_upload_dir( null, false );
-		$base = trailingslashit( $u['basedir'] ) . 'tdpub-private';
-		if ( ! is_dir( $base ) ) {
-			wp_mkdir_p( $base );
-			file_put_contents( $base . '/.htaccess', "Require all denied\nDeny from all\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-			file_put_contents( $base . '/index.php', "<?php // Silence is golden.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-		}
-		$dir = $sub ? $base . '/' . $sub : $base;
-		wp_mkdir_p( $dir );
-		return $dir;
+		return PrivateStorage::dir( $sub );
 	}
 
 	private static function err( $code, $msg, $retry = false ) {
@@ -31,7 +23,10 @@ final class ConverterClient {
 		if ( ! function_exists( 'proc_open' ) ) {
 			return self::err( 'PROC_DISABLED', __( 'proc_open is disabled on this server; use the HTTP conversion service instead.', 'technical-document-publisher' ) );
 		}
-		$tmp = ConverterClient::work_dir( 'tmp' );
+		$tmp = self::work_dir( 'tmp' );
+		if ( '' === $tmp ) {
+			return self::err( 'PRIVATE_STORAGE_UNSAFE', PrivateStorage::error()->get_error_message() );
+		}
 		$env = array( 'PATH' => '/usr/local/bin:/usr/bin:/bin', 'PYTHONPATH' => self::converter_dir(), 'HOME' => $tmp, 'TMPDIR' => $tmp, 'LANG' => 'C.UTF-8' );
 		foreach ( array( 'HF_HOME', 'DOCLING_ARTIFACTS_PATH', 'HF_HUB_OFFLINE', 'TESSDATA_PREFIX' ) as $k ) {
 			if ( getenv( $k ) !== false ) {
@@ -102,6 +97,9 @@ final class ConverterClient {
 
 	/** Convert. Returns array( 'dir' => path-with-ir.json ) or WP_Error( data: code, retryable ). */
 	public static function convert( $file, $lang, $job_id ) {
+		if ( ! PrivateStorage::ready() ) {
+			return self::err( 'PRIVATE_STORAGE_UNSAFE', PrivateStorage::error()->get_error_message() );
+		}
 		$out = self::work_dir( 'job-' . (int) $job_id . '-' . substr( bin2hex( random_bytes( 4 ) ), 0, 8 ) );
 		$s   = Settings::all();
 		$lng = in_array( $lang, array( 'en', 'el' ), true ) ? $lang : 'auto';
@@ -141,11 +139,12 @@ final class ConverterClient {
 		}
 		$body = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		$ts   = (string) time();
-		$sig  = hash_hmac( 'sha256', $ts . '.' . hash( 'sha256', $body ), $secret );
+		$nonce = bin2hex( random_bytes( 12 ) );
+		$sig  = hash_hmac( 'sha256', $ts . '.' . $nonce . '.' . hash( 'sha256', $body ), $secret );
 		$tmpz = $out . '/resp.zip';
 		$resp = wp_remote_post( trailingslashit( $s['service_url'] ) . 'v1/convert', array(
 			'timeout' => (int) $s['timeout'], 'body' => $body, 'stream' => true, 'filename' => $tmpz,
-			'headers' => array( 'X-TDP-Timestamp' => $ts, 'X-TDP-Signature' => $sig, 'X-TDP-Language' => $lng, 'X-TDP-Engine' => $s['engine'], 'X-TDP-OCR' => 'off', 'Content-Type' => 'application/pdf' ),
+			'headers' => array( 'X-TDP-Timestamp' => $ts, 'X-TDP-Nonce' => $nonce, 'X-TDP-Signature' => $sig, 'X-TDP-Language' => $lng, 'X-TDP-Engine' => $s['engine'], 'X-TDP-OCR' => 'off', 'Content-Type' => 'application/pdf' ),
 			'reject_unsafe_urls' => false,
 		) );
 		if ( is_wp_error( $resp ) ) {

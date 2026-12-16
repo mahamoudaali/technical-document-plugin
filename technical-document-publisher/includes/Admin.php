@@ -167,7 +167,7 @@ final class Admin {
 		echo '<p><label>' . esc_html__( 'Description (italic block under the title)', 'technical-document-publisher' ) . '<br><textarea class="large-text" rows="2" name="tdpub_description">' . esc_textarea( $m( 'description' ) ) . '</textarea></label></p>';
 		$pdf = (int) $m( 'pdf_id' );
 		if ( $pdf ) {
-			echo '<p>' . esc_html__( 'Original PDF:', 'technical-document-publisher' ) . ' <a href="' . esc_url( wp_get_attachment_url( $pdf ) ) . '">' . esc_html( basename( get_attached_file( $pdf ) ) ) . '</a> · SHA-256 <code>' . esc_html( substr( $m( 'pdf_sha256' ), 0, 16 ) ) . '…</code></p>';
+			echo '<p>' . esc_html__( 'Original PDF:', 'technical-document-publisher' ) . ' <a href="' . esc_url( 'publish' === $post->post_status ? wp_get_attachment_url( $pdf ) : Media::download_url( $post->ID ) ) . '">' . esc_html( basename( get_attached_file( $pdf ) ) ) . '</a> · SHA-256 <code>' . esc_html( substr( $m( 'pdf_sha256' ), 0, 16 ) ) . '…</code></p>';
 		}
 		if ( 'current' !== $m( 'lifecycle' ) && Caps::can_publish( $post->ID ) ) {
 			echo '<p><button type="button" class="button button-primary" id="tdp-publish" data-id="' . (int) $post->ID . '">' . esc_html__( 'Publish as current version', 'technical-document-publisher' ) . '</button> <span id="tdp-publish-status" role="status" aria-live="polite"></span></p>';

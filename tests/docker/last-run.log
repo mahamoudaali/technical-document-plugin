@@ -1,0 +1,27 @@
+PASS  D1 refuses to start without a secret
+PASS  D2 refuses a short secret
+PASS  D3 container becomes healthy (HEALTHCHECK)
+PASS  D4 /v1/health reports Docling
+PASS  D4b health leaks no secret material
+PASS  D5 signed conversion returns 200 zip
+PASS  D5b zip contains ir.json
+PASS  D6 bad signature -> 401
+PASS  D7 expired timestamp -> 401
+PASS  D8 replay: first 200, identical replay 401
+PASS  D9 RC1-style (no nonce) signature still accepted once
+PASS  D10 read-only rootfs
+PASS  D11 non-root user
+PASS  D12 memory limit applied (6g)
+PASS  D13 pids limit applied
+PASS  D14 no capabilities
+PASS  D15 code dir not writable
+PASS  D16 in-flight conversion completed during SIGTERM drain
+PASS  D17 clean exit code 0 (not 137)
+     (stop took 52s)
+PASS  D18 healthy with --network none
+PASS  D19 Docling conversion offline (--network none)
+PASS  D20 container really has no egress
+PASS  D21 offline IR produced by the Docling engine, coverage 1.0
+PASS  D22 300 MB cap: Docling conversion refused/failed cleanly (http 500), not silently truncated
+PASS  D23 server process survives the worker being killed
+docker smoke: 25 passed, 0 failed

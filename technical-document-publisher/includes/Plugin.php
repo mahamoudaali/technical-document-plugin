@@ -11,6 +11,7 @@ final class Plugin {
 		Lifecycle::init();
 		Frontend::init();
 		Jobs::init();
+		Media::init();
 		Rest::init();
 		if ( is_admin() ) {
 			Admin::init();

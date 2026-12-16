@@ -11,6 +11,7 @@ import hmac
 import io
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -26,9 +27,28 @@ MAX_BYTES = int(os.environ.get("TDP_MAX_BYTES", str(100 * 1024 * 1024)))
 TIMEOUT = int(os.environ.get("TDP_TIMEOUT", "900"))
 CONCURRENCY = threading.BoundedSemaphore(int(os.environ.get("TDP_CONCURRENCY", "2")))
 SKEW = 300
+GRACE = int(os.environ.get("TDP_SHUTDOWN_GRACE", "120"))  # seconds in-flight conversions may finish after SIGTERM
+_SEEN = {}  # signature -> expiry. Replay protection: a valid signed request is accepted ONCE inside the skew window.
+_SEEN_LOCK = threading.Lock()
+_SEEN_MAX = 20000
 
 
-def verify_sig(ts, sig, body_sha):
+def _remember(sig):
+    """True if the signature is new (and records it); False if it was already used (replay)."""
+    now = time.time()
+    with _SEEN_LOCK:
+        if len(_SEEN) > _SEEN_MAX // 2:
+            for k in [k for k, v in _SEEN.items() if v < now]:
+                del _SEEN[k]
+        if sig in _SEEN or len(_SEEN) >= _SEEN_MAX:  # full table fails closed rather than disabling the check
+            return False
+        _SEEN[sig] = now + 2 * SKEW
+        return True
+
+
+def verify_sig(ts, sig, body_sha, nonce=None):
+    """HMAC over "<ts>.<sha256(body)>" (RC1 clients) or "<ts>.<nonce>.<sha256(body)>" when a nonce is sent (RC2 clients).
+    The nonce is part of the signed string, so it cannot be swapped to dodge the replay cache."""
     if not SECRET or not ts or not sig:
         return False
     try:
@@ -36,8 +56,13 @@ def verify_sig(ts, sig, body_sha):
             return False
     except ValueError:
         return False
-    want = hmac.new(SECRET.encode(), ("%s.%s" % (ts, body_sha)).encode(), hashlib.sha256).hexdigest()
-    return hmac.compare_digest(want, sig)
+    if nonce is not None and not (8 <= len(nonce) <= 64 and nonce.isalnum()):
+        return False
+    base = "%s.%s.%s" % (ts, nonce, body_sha) if nonce else "%s.%s" % (ts, body_sha)
+    want = hmac.new(SECRET.encode(), base.encode(), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(want, sig):
+        return False
+    return _remember(want)  # only AFTER the MAC verified, so unauthenticated traffic cannot fill the table
 
 
 class H(BaseHTTPRequestHandler):
@@ -72,8 +97,8 @@ class H(BaseHTTPRequestHandler):
             return self._json(413 if n > MAX_BYTES else 400, {"code": "BAD_SIZE", "message": "Missing or oversized body", "retryable": False})
         body = self.rfile.read(n)
         sha = hashlib.sha256(body).hexdigest()
-        if not verify_sig(self.headers.get("X-TDP-Timestamp"), self.headers.get("X-TDP-Signature"), sha):
-            return self._json(401, {"code": "UNAUTHORIZED", "message": "Bad signature", "retryable": False})
+        if not verify_sig(self.headers.get("X-TDP-Timestamp"), self.headers.get("X-TDP-Signature"), sha, self.headers.get("X-TDP-Nonce")):
+            return self._json(401, {"code": "UNAUTHORIZED", "message": "Bad, expired or replayed signature", "retryable": False})
         lang = self.headers.get("X-TDP-Language", "auto")
         eng = self.headers.get("X-TDP-Engine", "auto")
         ocr = self.headers.get("X-TDP-OCR", "off")
@@ -124,7 +149,28 @@ def main():
         sys.exit("TDP_CONVERTER_SECRET must be set (>= 24 characters)")
     host = os.environ.get("TDP_BIND", "127.0.0.1")
     port = int(os.environ.get("TDP_PORT", "8765"))
-    ThreadingHTTPServer((host, port), H).serve_forever()
+    srv = ThreadingHTTPServer((host, port), H)
+    srv.daemon_threads = False  # server_close() joins in-flight handlers
+
+    def _term(signum, _frame):
+        # Stop accepting, let in-flight conversions finish (bounded by GRACE), then exit 0. shutdown() must not run
+        # on the serving thread, so hand it to a helper thread.
+        sys.stderr.write("signal %s: draining\n" % signum)
+
+        def _stop():
+            srv.shutdown()
+        threading.Thread(target=_stop, daemon=True).start()
+
+    signal.signal(signal.SIGTERM, _term)
+    signal.signal(signal.SIGINT, _term)
+    srv.serve_forever()
+    closer = threading.Thread(target=srv.server_close)
+    closer.start()
+    closer.join(GRACE)
+    if closer.is_alive():
+        sys.stderr.write("grace period %ss exceeded; abandoning in-flight work\n" % GRACE)
+        os._exit(1)
+    sys.stderr.write("clean shutdown\n")
 
 
 if __name__ == "__main__":

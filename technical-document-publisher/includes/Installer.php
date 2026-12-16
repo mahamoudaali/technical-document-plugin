@@ -5,9 +5,9 @@ defined( 'ABSPATH' ) || exit;
 
 final class Installer {
 	public static function activate( $network_wide = false ) {
-		if ( version_compare( PHP_VERSION, '7.4', '<' ) ) {
+		if ( version_compare( PHP_VERSION, '8.0', '<' ) ) {
 			deactivate_plugins( plugin_basename( TDPUB_FILE ) );
-			wp_die( esc_html__( 'Technical Document Publisher requires PHP 7.4 or newer.', 'technical-document-publisher' ) );
+			wp_die( esc_html__( 'Technical Document Publisher requires PHP 8.0 or newer.', 'technical-document-publisher' ) );
 		}
 		if ( is_multisite() && $network_wide ) {
 			foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $id ) {

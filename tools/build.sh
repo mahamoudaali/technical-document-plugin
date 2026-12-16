@@ -21,5 +21,5 @@ PY
 )
 rm -rf dist/stage
 ( cd dist && sha256sum "$NAME.zip" > SHA256SUMS.txt )
-mkdir -p release && cp dist/$NAME.zip dist/SHA256SUMS.txt release/
+mkdir -p release/rc2 && cp dist/$NAME.zip release/rc2/$NAME-rc2.zip   # RC1 artefacts in release/ are never overwritten
 echo "built dist/$NAME.zip"; cat dist/SHA256SUMS.txt

@@ -57,7 +57,7 @@ while ( have_posts() ) :
 			<?php if ( 'superseded' === $v['lifecycle'] ) : ?>
 				<div class="tdpub__notice" role="note">
 					<p><strong><?php echo esc_html( Labels::get( 'superseded', $v['lang'] ) ); ?></strong>
-					<a href="<?php echo esc_url( $v['current_url'] ); ?>"><?php echo esc_html( Labels::get( 'view_current', $v['lang'] ) ); ?></a></p>
+					<?php if ( $v['current_url'] ) : ?><a href="<?php echo esc_url( $v['current_url'] ); ?>"><?php echo esc_html( Labels::get( 'view_current', $v['lang'] ) ); ?></a><?php endif; ?></p>
 				</div>
 			<?php endif; ?>
 

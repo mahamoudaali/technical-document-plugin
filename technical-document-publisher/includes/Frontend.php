@@ -98,7 +98,8 @@ final class Frontend {
 		$lifecycle = Lifecycle::meta( $id, 'lifecycle' ) ?: 'draft';
 		$current_url = '';
 		if ( 'superseded' === $lifecycle ) {
-			$current_url = Lifecycle::family_url( $id );
+			$cur_post    = Lifecycle::current_for( Lifecycle::meta( $id, 'family_id' ), Lifecycle::meta( $id, 'lang' ) );
+			$current_url = $cur_post ? Lifecycle::family_url( $id ) : ''; // never link to a family URL that has no live current version
 		}
 		$lang_of_view = (string) Lifecycle::meta( $id, 'lang' );
 		$hist = array();

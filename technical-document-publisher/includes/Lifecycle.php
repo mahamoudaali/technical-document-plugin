@@ -110,7 +110,17 @@ final class Lifecycle {
 	}
 
 	public static function on_transition( $new, $old, $post ) {
-		if ( 'publish' !== $new || 'publish' === $old || self::$busy || ! self::is_managed( $post->ID ) ) {
+		if ( self::$busy || ! self::is_managed( $post->ID ) ) {
+			return;
+		}
+		// The CURRENT version leaves 'publish' (unpublished, trashed, scheduled back): it can no longer be current. Record it, so the
+		// family has no live current version instead of a stale flag pointing at a hidden post. Rolling back = publish a superseded version again.
+		if ( 'publish' === $old && 'publish' !== $new && 'current' === self::meta( $post->ID, 'lifecycle' ) ) {
+			update_post_meta( $post->ID, self::M . 'lifecycle', 'draft' );
+			Audit::log( 'version_withdrawn', $post->ID, array( 'status' => $new ), 'done', self::meta( $post->ID, 'family_id' ), self::meta( $post->ID, 'lang' ) );
+			return;
+		}
+		if ( 'publish' !== $new || 'publish' === $old ) {
 			return;
 		}
 		self::publish_version( $post->ID );

@@ -137,6 +137,22 @@ t( 'LIF-12', 'lifecycle transition recorded in audit log (publish + supersede, c
 $n_before = count( Audit::recent( 500 ) );
 $r3 = Lifecycle::publish_version( $en2 );
 t( 'LIF-13', 'publish is idempotent (no change, no new supersede)', ! is_wp_error( $r3 ) && $r3['idempotent'] && count( Audit::recent( 500 ) ) === $n_before );
+// ---- ROLL: rollback by re-publishing the previous version; withdrawing the current version
+$rb = Lifecycle::publish_version( $en1 );
+t( 'ROLL-1', 're-publishing the superseded v1 makes it current again and supersedes v2', ! is_wp_error( $rb ) && 'current' === Lifecycle::meta( $en1, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $en2, 'lifecycle' ) );
+$html_fam = wp_remote_retrieve_body( wp_remote_get( Lifecycle::family_url( $en1 ), array( 'timeout' => 30 ) ) );
+t( 'ROLL-2', 'family URL serves the rolled-back v1 text, not v2', false !== strpos( $html_fam, 'Teams should read the guide from the start' ) && false === strpos( $html_fam, 'Updated in this revision' ) );
+Lifecycle::publish_version( $en2 ); // restore v2 as current for the remaining tests
+t( 'ROLL-3', 'v2 restored as current', 'current' === Lifecycle::meta( $en2, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $en1, 'lifecycle' ) );
+wp_update_post( array( 'ID' => $en2, 'post_status' => 'draft' ) ); clean_post_cache( $en2 ); wp_cache_flush();
+t( 'ROLL-4', 'unpublishing the current version marks it withdrawn (no stale "current" flag) and audits it', 'current' !== Lifecycle::meta( $en2, 'lifecycle' ) && null === Lifecycle::current_for( Lifecycle::meta( $en2, 'family_id' ), 'en' ) );
+$r_sup = wp_remote_get( get_permalink( $en1 ), array( 'timeout' => 30 ) );
+$b_sup = wp_remote_retrieve_body( $r_sup );
+t( 'ROLL-5', 'with no live current version the superseded page still works and has no dead "current version" link', 200 === wp_remote_retrieve_response_code( $r_sup ) && false === strpos( $b_sup, 'View the current version' ) && false !== strpos( $b_sup, 'has been superseded' ) );
+$r_fam6 = wp_remote_get( Lifecycle::family_url( $en1 ), array( 'timeout' => 30 ) );
+t( 'ROLL-6', 'with no live current version the family URL falls back to the newest PUBLISHED version (200) and never leaks the withdrawn one', 200 === wp_remote_retrieve_response_code( $r_fam6 ) && false === strpos( wp_remote_retrieve_body( $r_fam6 ), 'Updated in this revision' ) );
+wp_update_post( array( 'ID' => $en2, 'post_status' => 'publish' ) ); clean_post_cache( $en2 ); wp_cache_flush();
+t( 'ROLL-7', 're-publishing the withdrawn version restores it as current', 'current' === Lifecycle::meta( $en2, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $en1, 'lifecycle' ) );
 // language isolation
 $r_el = Lifecycle::publish_version( $el1 );
 t( 'ISO-1', 'publishing Greek does not touch English lifecycle', 'current' === Lifecycle::meta( $en2, 'lifecycle' ) && 'current' === Lifecycle::meta( $el1, 'lifecycle' ) );

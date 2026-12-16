@@ -11,6 +11,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="tdp_convert")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status")
+    i = sub.add_parser("inspect")
+    i.add_argument("--input", required=True)
+    i.add_argument("--max-pages", type=int, default=500)
+    i.add_argument("--max-bytes", type=int, default=100 * 1024 * 1024)
     c = sub.add_parser("convert")
     c.add_argument("--input", required=True)
     c.add_argument("--output-dir", required=True)
@@ -24,6 +28,19 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "status":
         print(json.dumps(engine_status()))
+        return 0
+    if a.cmd == "inspect":
+        from . import preflight
+        limits.apply(memory_mb=1024, cpu_seconds=60)
+        try:
+            r = preflight.inspect(a.input, max_pages=a.max_pages, max_bytes=a.max_bytes)
+        except preflight.PreflightError as e:
+            print(json.dumps({"ok": False, "code": e.code, "message": e.message}))
+            return 2
+        except Exception as e:
+            print(json.dumps({"ok": False, "code": "INTERNAL_ERROR", "message": type(e).__name__}))
+            return 4
+        print(json.dumps(dict(r, ok=True)))
         return 0
     # Only the legacy native engine can run under a hard address-space limit; torch/docling needs more headroom.
     limits.apply(memory_mb=a.memory_mb, cpu_seconds=a.cpu_seconds)

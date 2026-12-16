@@ -1,0 +1,13 @@
+/*
+Theme Name: government stand-in (TEST FIXTURE ONLY)
+Description: Imitates the header band/navigation seen in the reference screenshot so templates can be exercised. NOT the real government theme.
+Version: 0.1
+*/
+html{font-family:Roboto,"Helvetica Neue",Arial,sans-serif}body{margin:0;color:#242424;background:#fff}
+.gc-top{background:#31576e;border-bottom:5px solid #f8ad3a;height:100px;color:#fff}
+.gc-top div{max-width:940px;margin:0 auto;height:100px;display:flex;align-items:center;gap:24px;font-size:26px}
+.gc-top b{font-size:40px;font-weight:700}.gc-top b i{color:#f8ad3a;font-style:normal}
+.gc-nav{background:#ecf1f5;height:107px}.gc-nav ul{max-width:940px;margin:0 auto;height:107px;display:flex;align-items:center;list-style:none;padding:0;gap:56px;font-size:20px}
+.gc-nav a{color:#444645;text-decoration:none}
+.screen-reader-text{position:absolute;clip:rect(0 0 0 0);width:1px;height:1px;overflow:hidden}
+.gc-footer{background:#31576e;color:#fff;padding:32px;margin-top:0}

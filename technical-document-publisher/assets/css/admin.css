@@ -1,0 +1,3 @@
+.tdpub-admin .tdp-status{margin:12px 0;padding:8px 12px;border-left:4px solid #999;background:#fff}
+.tdpub-admin .tdp-status.ok{border-color:#00a32a}.tdpub-admin .tdp-status.err{border-color:#d63638}
+.tdpub-admin .tdp-flags{margin:0 0 12px;padding-left:18px}.tdpub-admin .sev-error{color:#b32d2e}.tdpub-admin .sev-warning{color:#8a4b00}

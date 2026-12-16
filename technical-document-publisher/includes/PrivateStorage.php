@@ -70,7 +70,7 @@ final class PrivateStorage {
 		if ( $f ) {
 			return array( rtrim( (string) $f, '/\\' ), 'configured' );
 		}
-		return array( dirname( rtrim( ABSPATH, '/\\' ) ) . '/tdpub-private/' . self::site_key(), 'outside_webroot' );
+		return array( apply_filters( 'tdpub_default_private_dir', dirname( rtrim( ABSPATH, '/\\' ) ) . '/tdpub-private/' . self::site_key() ), 'outside_webroot' );
 	}
 
 	private static function ensure_dir( $dir ) {
@@ -85,7 +85,7 @@ final class PrivateStorage {
 	/** Defence in depth inside a web-reachable folder. NEVER relied upon for protection (only a probe can prove it). */
 	public static function write_guards( $dir ) {
 		$files = array(
-			'.htaccess'  => "Require all denied\nDeny from all\nOptions -Indexes\n",
+			'.htaccess'  => "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder deny,allow\nDeny from all\n</IfModule>\n<IfModule mod_autoindex.c>\nOptions -Indexes\n</IfModule>\n",
 			'web.config' => '<?xml version="1.0"?><configuration><system.webServer><authorization><deny users="*" /></authorization></system.webServer></configuration>',
 			'index.php'  => "<?php // Silence is golden.\n",
 		);

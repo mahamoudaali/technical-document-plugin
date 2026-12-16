@@ -33,7 +33,8 @@ final class ConverterClient {
 				$env[ $k ] = getenv( $k );
 			}
 		}
-		$proc = proc_open( $cmd, array( 1 => array( 'pipe', 'w' ), 2 => array( 'pipe', 'w' ) ), $pipes, $cwd, $env );
+		$cmd[0] = self::resolve_binary( $cmd[0], $env['PATH'] );
+		$proc   = proc_open( $cmd, array( 1 => array( 'pipe', 'w' ), 2 => array( 'pipe', 'w' ) ), $pipes, $cwd, $env );
 		if ( ! is_resource( $proc ) ) {
 			return self::err( 'SPAWN_FAILED', __( 'The conversion process could not be started.', 'technical-document-publisher' ), true );
 		}
@@ -66,6 +67,26 @@ final class ConverterClient {
 		$exit  = $st['exitcode'];
 		proc_close( $proc );
 		return array( $exit, substr( $out, -200000 ), substr( $errs, -4000 ) );
+	}
+
+	/**
+	 * Resolve a bare command name to an absolute path using the SAME PATH the child will see.
+	 * Why: proc_open() with an argv array locates the program via the *parent's* PATH, but the interpreter then
+	 * derives its prefix/standard library from the *child's* PATH. Under PHP-FPM (clear_env) the two differ, so
+	 * "python3" could start one installation while believing it is another, and fail with
+	 * "No module named 'resource'". An absolute path removes the ambiguity. (Found by the web-server-context test.)
+	 */
+	public static function resolve_binary( $bin, $path ) {
+		if ( false !== strpos( $bin, '/' ) ) {
+			return $bin;
+		}
+		foreach ( explode( ':', $path ) as $d ) {
+			$f = rtrim( $d, '/' ) . '/' . $bin;
+			if ( '' !== $d && is_file( $f ) && is_executable( $f ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+				return $f;
+			}
+		}
+		return $bin;
 	}
 
 	private static function parse_status( $out ) {

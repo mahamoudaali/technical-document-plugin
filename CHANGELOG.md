@@ -1,5 +1,8 @@
 # Changelog
 
+## RC1 — release candidate (no source change)
+Frozen at `b3b575c`. Added release-administration documents and the portable RC1 package; recorded known issues KI-1…KI-5 and the OCR scope-change record. Application source unchanged.
+
 ## 1.0.0 — initial release (unreleased, not deployed)
 
 ### Added

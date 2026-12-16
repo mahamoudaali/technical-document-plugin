@@ -23,7 +23,7 @@ English and Greek. **OCR is out of scope** (product-owner decision); scanned, im
 | `*.md` | Documentation set (see below) |
 
 ## Documents
-`PBI.md` · `INSTALLATION.md` · `ADMINISTRATOR_GUIDE.md` · `ARCHITECTURE.md` · `SECURITY.md` · `TEST_REPORT.md` · `ACCEPTANCE_CRITERIA.md` · `TRACEABILITY_MATRIX.md` · `DECISIONS.md` · `ROLLBACK.md` · `CHANGELOG.md` · `HANDOVER.md`
+`RC1_CLOSURE.md` · `STAGING_DEPLOYMENT.md` · `UAT_PLAN.md` · `INFRASTRUCTURE_REQUIREMENTS.md` · `PBI.md` · `INSTALLATION.md` · `ADMINISTRATOR_GUIDE.md` · `ARCHITECTURE.md` · `SECURITY.md` · `TEST_REPORT.md` · `ACCEPTANCE_CRITERIA.md` · `TRACEABILITY_MATRIX.md` · `DECISIONS.md` · `ROLLBACK.md` · `CHANGELOG.md` · `HANDOVER.md`
 
 ## Quick start
 ```bash

@@ -1,0 +1,4 @@
+# Optional: preferred high-fidelity engine. Large (PyTorch). Install CPU wheels:
+#   pip install -r requirements.txt
+#   pip install -r requirements-docling.txt --extra-index-url https://download.pytorch.org/whl/cpu
+docling>=2.50

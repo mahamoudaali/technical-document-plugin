@@ -1,0 +1,21 @@
+# Internal-only converter. Models are baked into the image and HF_HUB_OFFLINE=1, so the container needs NO outbound
+# network: additionally deny its egress at the host firewall. Publish the port only on a private/loopback interface.
+# Secret: export TDP_CONVERTER_SECRET=$(openssl rand -hex 32) before `docker compose up -d`.
+services:
+  tdp-convert:
+    build: .
+    image: tdp-convert:1.0.0
+    restart: unless-stopped
+    environment:
+      TDP_CONVERTER_SECRET: ${TDP_CONVERTER_SECRET:?set a >=24 char secret}
+      TDP_CONCURRENCY: "2"
+      TDP_TIMEOUT: "900"
+    read_only: true
+    tmpfs: ["/tmp:size=1g"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 6g
+    cpus: 2
+    pids_limit: 256
+    # Publish only on the loopback/private interface your WordPress host can reach, e.g. "10.0.0.5:8765:8765".
+    ports: ["127.0.0.1:8765:8765"]

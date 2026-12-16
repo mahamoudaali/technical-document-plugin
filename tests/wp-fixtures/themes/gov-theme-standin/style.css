@@ -11,3 +11,4 @@ html{font-family:Roboto,"Helvetica Neue",Arial,sans-serif}body{margin:0;color:#2
 .gc-nav a{color:#444645;text-decoration:none}
 .screen-reader-text{position:absolute;clip:rect(0 0 0 0);width:1px;height:1px;overflow:hidden}
 .gc-footer{background:#31576e;color:#fff;padding:32px;margin-top:0}
+@media(max-width:600px){.gc-nav{height:auto}.gc-nav ul{height:auto;flex-wrap:wrap;gap:8px 24px;padding:16px;font-size:18px}.gc-top div{height:auto;padding:16px;font-size:20px}}

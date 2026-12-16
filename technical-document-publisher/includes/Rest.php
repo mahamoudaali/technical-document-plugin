@@ -20,7 +20,7 @@ final class Rest {
 			array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'create' ), 'permission_callback' => array( __CLASS__, 'can_import' ) ),
 			array( 'methods' => 'GET', 'callback' => function () { return Jobs::recent( 30 ); }, 'permission_callback' => array( __CLASS__, 'can_import' ) ),
 		) );
-		register_rest_route( self::NS, '/imports/(?P<id>\d+)', array( 'methods' => 'GET', 'callback' => array( __CLASS__, 'job' ), 'permission_callback' => array( __CLASS__, 'can_import' ), 'args' => array( 'id' => array( 'validate_callback' => 'is_numeric' ) ) ) );
+		register_rest_route( self::NS, '/imports/(?P<id>\d+)', array( 'methods' => 'GET', 'callback' => array( __CLASS__, 'job' ), 'permission_callback' => array( __CLASS__, 'can_import' ), 'args' => array( 'id' => array( 'validate_callback' => static function ( $value ) { return is_numeric( $value ); } ) ) ) );
 		register_rest_route( self::NS, '/imports/(?P<id>\d+)/(?P<op>run|retry|cancel)', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'job_op' ), 'permission_callback' => array( __CLASS__, 'can_import' ) ) );
 		register_rest_route( self::NS, '/documents/(?P<id>\d+)/publish', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'publish' ), 'permission_callback' => function ( $r ) {
 			return Caps::can_publish( (int) $r['id'] );

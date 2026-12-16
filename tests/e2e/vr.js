@@ -8,9 +8,13 @@ const VP = { desktop: [1280, 900], tablet: [768, 1024], mobile: [375, 812] };
   for (const [vp, [w, h]] of Object.entries(VP)) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }); const p = await ctx.newPage();
     for (let i = 0; i < urls.length; i++) {
-      await p.goto(urls[i], { waitUntil: 'networkidle' });
+      await p.goto(urls[i], { waitUntil: 'load' });
       await p.addStyleTag({ content: '*{animation:none!important;transition:none!important;caret-color:transparent!important}' });
-      await p.screenshot({ path: `${OUT}/p${i}-${vp}.png`, fullPage: true }); n++;
+      // Compared set: the element the plugin owns. Informational set (full/): the whole page including theme chrome.
+      fs.mkdirSync(`${OUT}/full`, { recursive: true }); await p.screenshot({ path: `${OUT}/full/p${i}-${vp}.png`, fullPage: true });
+      const el = p.locator(process.env.ELEMENT || '.tdpub').first();
+      if (await el.count()) await el.screenshot({ path: `${OUT}/p${i}-${vp}.png` }); else await p.screenshot({ path: `${OUT}/p${i}-${vp}.png`, fullPage: true });
+      n++;
     }
     await ctx.close();
   }

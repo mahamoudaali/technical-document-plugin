@@ -22,6 +22,7 @@ Branch `claude/rc2-reliability`, from the frozen RC1 baseline (`c8430fb`; verifi
 - **The stable family URL of a document with a Greek (non-ASCII) slug returned 404** (rewrite rule accepted only `[a-z0-9-]`) → rule fixed, 5 regression tests. *This defect exists in RC1.*
 - **Block themes: JavaScript error on every document page** (header block rendered after `wp_head()`, so the Navigation module had no import map) → template parts rendered before `wp_head()`. *Exists in RC1.*
 - WCAG 1.4.3: text contrast depended on the theme's page background (3.95:1 on Twenty Twenty-One) → the template wrapper sets its own white background (pixel-identical on white themes).
+- **Visible effect on upgrade (block themes only):** the *theme's* site header/footer now render with their proper layout (RC1 printed them before the theme's layout styles, so the title and menu stacked). The plugin-owned Template B region is pixel-identical RC1 → RC2 (12/12 screenshots); the full-page comparison differs only in that header — evidence `evidence/rc2/upgrade-fullpage-chrome-diff.txt`.
 - The shared-secret option was autoloaded on every request → not autoloaded.
 - Invalid `Network:` plugin header removed.
 

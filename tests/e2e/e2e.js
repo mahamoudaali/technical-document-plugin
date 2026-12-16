@@ -14,7 +14,7 @@ const ok = (n, c, d = '') => { (c ? pass++ : fail++); log.push(`${c ? 'PASS' : '
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
   for (const [name, [w, h]] of Object.entries(VP)) {
     const ctx = await b.newContext({ viewport: { width: w, height: h } }); const p = await ctx.newPage();
-    await p.goto(`${BASE}/document-family/${FAM}/`, { waitUntil: 'networkidle' });
+    await p.goto(`${BASE}/document-family/${FAM}/`, { waitUntil: 'load' });
     await p.screenshot({ path: `${OUT}/current-${name}.png`, fullPage: true });
     const m = await p.evaluate(() => {
       const q = s => document.querySelector(s), r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, t: b.top + scrollY, w: b.width, h: b.height }; };
@@ -50,7 +50,7 @@ const ok = (n, c, d = '') => { (c ? pass++ : fail++); log.push(`${c ? 'PASS' : '
     if (name === 'desktop') { // TOC anchors work
       const href = await p.$eval('.tdpub__toc a', a => a.getAttribute('href')); await p.click('.tdpub__toc a'); const hit = await p.evaluate(h => !!document.getElementById(h.slice(1)), href); ok('desktop: TOC link target exists', hit, href);
       if (SUP === '/') { await p.close(); continue; }
-      const s = await p.goto(`${BASE}${SUP}`, { waitUntil: 'networkidle' }); await p.screenshot({ path: `${OUT}/superseded-desktop.png` });
+      const s = await p.goto(`${BASE}${SUP}`, { waitUntil: 'load' }); await p.screenshot({ path: `${OUT}/superseded-desktop.png` });
       ok('superseded page: 200 + notice linking to current', s.status() === 200 && await p.locator('.tdpub__notice a').count() > 0);
     }
     await p.close();

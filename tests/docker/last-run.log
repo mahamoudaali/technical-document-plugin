@@ -17,7 +17,7 @@ PASS  D14 no capabilities
 PASS  D15 code dir not writable
 PASS  D16 in-flight conversion completed during SIGTERM drain
 PASS  D17 clean exit code 0 (not 137)
-     (stop took 52s)
+     (stop took 61s)
 PASS  D18 healthy with --network none
 PASS  D19 Docling conversion offline (--network none)
 PASS  D20 container really has no egress

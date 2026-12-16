@@ -19,6 +19,9 @@ case $DB in
 esac
 echo "define('WP_HOME', getenv('WP_URL') ?: 'http://127.0.0.1:$PORT'); define('WP_SITEURL', WP_HOME);" > $DIR/.urlline
 $W config set WP_HOME "getenv('WP_URL') ?: 'http://127.0.0.1:$PORT'" --raw --quiet; $W config set WP_SITEURL "WP_HOME" --raw --quiet
+# Concept: a compatibility test is only valid if the version under test STAYS the version under test. WordPress core
+# auto-updates itself (on wp-admin/cron requests); on a "WP 6.2" site that silently turned the run into a WP 7.2 run.
+$W config set AUTOMATIC_UPDATER_DISABLED true --raw --quiet; $W config set WP_AUTO_UPDATE_CORE false --raw --quiet
 $W config set WP_DEBUG true --raw --quiet; $W config set WP_DEBUG_DISPLAY false --raw --quiet; $W config set WP_DEBUG_LOG "'$DIR/debug.log'" --raw --quiet
 WP_URL=http://127.0.0.1:$PORT $W core install --url=http://127.0.0.1:$PORT --title="client compat" --admin_user=admin --admin_password="local-test-$RANDOM$RANDOM" --admin_email=t@example.invalid --skip-email --quiet
 $W rewrite structure '/%postname%/' --quiet 2>/dev/null || true

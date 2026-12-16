@@ -55,8 +55,8 @@ if a['audit']>b['audit'] or a['jobs']!=b['jobs']: bad.append('audit/jobs')
 print('same' if not bad else bad)
 PY
 chk "U9 documents, versions, family IDs, slugs, permalinks, PDFs (sha-256) and rendered pages are IDENTICAL after upgrade" "$(cat $D/cmp.txt)" same
-( cd $H/../e2e && URLS="$VRURLS" OUT=$D/vr-rc2 node vr.js ) >/dev/null 2>&1; ( cd $H/../e2e && node vrdiff.js $D/vr-rc1 $D/vr-rc2 ) > $D/vrdiff.txt 2>&1
-chk "U9b Playwright pixel diff of every published page + family URL at desktop/tablet/mobile: RC1 vs RC2 IDENTICAL (n=$(ls $D/vr-rc1 | wc -l) shots)" "$(tail -1 $D/vrdiff.txt | sed 's/ identical//; s/.*: //' | awk -F/ '{print ($1==$2 && $2>0)?"same":"DIFF"}')" same
+( cd $H/../e2e && URLS="$VRURLS" OUT=$D/vr-rc2 node vr.js ) >/dev/null 2>&1; ( cd $H/../e2e && node vrdiff.js $D/vr-rc1 $D/vr-rc2 ) > $D/vrdiff.txt 2>&1; ( cd $H/../e2e && node vrdiff.js $D/vr-rc1/full $D/vr-rc2/full ) > $D/vrdiff-full.txt 2>&1
+chk "U9b Playwright pixel diff of the plugin-owned region (.tdpub) of every published page + family URL at desktop/tablet/mobile: RC1 vs RC2 IDENTICAL (n=$(ls $D/vr-rc1 | wc -l) shots)" "$(tail -1 $D/vrdiff.txt | sed 's/ identical//; s/.*: //' | awk -F/ '{print ($1==$2 && $2>0)?"same":"DIFF"}')" same
 chk "U10 IR files all present in the RC2 private location" "$($W eval '$n=count(glob(TechDocPublisher\PrivateStorage::status()["path"]."/ir/*.json"));echo $n;')" "$(python3 -c "import json;print(json.load(open('$D/snap1.json'))['ir_files'])")"
 code=$(curl -s -o /dev/null -w '%{http_code}' $WP_URL/wp-content/uploads/tdpub-private/ir/job-3.json); chk "U11 old IR URL now 404" "$code" 404
 rows=$($W tdpub relocate_media --user=admin 2>&1 | head -1); echo "     relocate dry-run: $(echo $rows | cut -c1-160)"

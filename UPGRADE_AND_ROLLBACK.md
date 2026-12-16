@@ -21,7 +21,9 @@ An upgrade changes two kinds of state that must stay consistent: **code** (the p
 | Converter service | 1.0.x | 1.1.0 — use the RC2 converter ZIP/image with the RC2 plugin (an RC1 plugin talking to an RC2 service works through the legacy signature; an RC2 plugin talking to an RC1 service sends a nonce header the RC1 service ignores, and fails the signature check — **upgrade the service first, then the plugin**) |
 | New | — | System Health page and `wp tdpub system_health`, `migrate_private`, `relocate_media` |
 
-Document records (posts, post meta, family UUIDs, versions, slugs, permalinks, original PDFs) are **not modified** by the upgrade. The upgrade test proves this by snapshotting every document before and after and comparing: IDs, status, family id, language, lifecycle, version, slug, permalink, PDF SHA-256, rendered HTML, plus a **pixel comparison of every published page and family URL at three viewports** (12 of 12 screenshots identical).
+Document records (posts, post meta, family UUIDs, versions, slugs, permalinks, original PDFs) are **not modified** by the upgrade. The upgrade test proves this by snapshotting every document before and after and comparing: IDs, status, family id, language, lifecycle, version, slug, permalink, PDF SHA-256, the rendered HTML **of the plugin-owned region** (`.tdpub`), plus a **pixel comparison of that region for every published page and family URL at three viewports** (12 of 12 screenshots identical).
+
+*Why only the plugin-owned region:* the surrounding theme header/footer is the theme's output, and on **block themes** RC2 deliberately fixes how it is laid out (RC1 printed the template parts before the theme's layout CSS, so the site title and menu stacked). A whole-page comparison therefore differs (0 of 12 identical, `evidence/rc2/upgrade-fullpage-chrome-diff.txt`) — that is the fix, not a regression, and the document itself is unchanged. Hashing the whole page would turn a deliberate improvement into a false alarm.
 
 ## Upgrade procedure (production)
 
@@ -34,7 +36,7 @@ Document records (posts, post meta, family UUIDs, versions, slugs, permalinks, o
 4. **Upgrade the converter service first** (container/ZIP RC2) and confirm `GET /v1/health`.
 5. **Install the RC2 plugin ZIP over RC1** (Plugins → Add New → Upload → *Replace current*, or `wp plugin install <zip> --force`). Do not deactivate first; do not delete.
 6. **Load any admin page or run `wp tdpub system_health`.** The first admin/cron/CLI request after the upgrade runs the schema step and then **migrates RC1 private files** (never on an ordinary front-end request). Output: `migrated N`.
-7. **Verify:** System Health has no `FAIL`; `https://<site>/wp-content/uploads/tdpub-private/ir/job-1.json` returns 404; family URLs and a few historical versions render identically; the original PDF links work.
+7. **Verify:** System Health has no `FAIL`; `https://<site>/wp-content/uploads/tdpub-private/ir/job-1.json` returns 404; family URLs and a few historical versions render the same document content (on a **block theme** the site header/footer now render with the theme's real layout, because RC2 fixes RC1's template-part ordering — expect that visible change, and no other); the original PDF links work.
 8. *Optional:* `wp tdpub relocate_media` (dry run) then `--apply` (and `--include-pdfs`) to move **existing unpublished** documents' images/PDFs into unguessable folders. Published documents are never touched.
 
 ### Interrupted or blocked migration

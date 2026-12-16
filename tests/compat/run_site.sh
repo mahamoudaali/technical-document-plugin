@@ -2,7 +2,7 @@
 # run_site.sh <wp_dir> <port> [engine native|docling] -> runs the WP integration suites inside that site, over a php -S server
 D=$1; PORT=$2; ENG=${3:-native}; SP=${SP:-/tmp/tdp-work}; REPO=$(cd "$(dirname "$0")/../.." && pwd)
 export WP_URL=http://127.0.0.1:$PORT; [ "$ENG" = docling ] && export TDP_PY=$SP/venv-docling/bin/python TDP_ENGINE=docling
-( cd $D && php -S 127.0.0.1:$PORT -t . >$D/php-s.log 2>&1 & echo $! > $D/php-s.pid ); sleep 2
+( cd $D && PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:$PORT -t . >$D/php-s.log 2>&1 & echo $! > $D/php-s.pid ); sleep 2
 W="wp --path=$D --allow-root"
 $W plugin activate technical-document-publisher --quiet 2>/dev/null
 # run.php / run_rc2.php assume the Documents CPT is "document" (and overwrite the settings); on a site whose target is the built-in "post" type they do not apply.

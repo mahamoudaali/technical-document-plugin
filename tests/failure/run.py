@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Failure-injection suite against a REAL WordPress+MariaDB, the real converter service and real OS-level faults.
 usage: run.py <wp_dir> <port>"""
-import json, os, signal, subprocess, sys, time, threading, urllib.request, secrets, shutil
+import re, json, os, signal, subprocess, sys, time, threading, urllib.request, secrets, shutil
 WP, PORT = sys.argv[1], sys.argv[2]
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SP = os.environ.get("SP", "/tmp/tdp-work")
@@ -26,8 +26,9 @@ def http(u):
     try: r = urllib.request.urlopen(u, timeout=60); return r.status, r.read()
     except urllib.error.HTTPError as e: return e.code, b""
     except Exception: return 0, b""
+DBN = re.search(r"DB_NAME'\s*,\s*'([^']+)'", open(os.path.join(WP, "wp-config.php")).read()).group(1)   # per-site DB (sites no longer share one)
 def jstatus(jid):
-    o = subprocess.run(["mariadb", "-S", "/var/lib/tdp-test-maria/run/m.sock", "-uroot", "wp_ma", "-N", "-e", "select status from wp_tdpub_jobs where id=%s" % jid], capture_output=True, text=True).stdout.strip(); return o
+    o = subprocess.run(["mariadb", "-S", "/var/lib/tdp-test-maria/run/m.sock", "-uroot", DBN, "-N", "-e", "select status from wp_tdpub_jobs where id=%s" % jid], capture_output=True, text=True).stdout.strip(); return o
 def set_opts(**kv):
     php("$o = (array) get_option( Settings::OPT ); update_option( Settings::OPT, array_merge( $o, json_decode( '%s', true ) ) ); echo 1;" % json.dumps(kv))
 def clean():
@@ -189,13 +190,16 @@ try:
     # WP-Cron is disabled for these scenarios so only the process we kill can pick up the job (otherwise the web
     # server's cron spawn legitimately races for it - that race is itself safe: the claim is an atomic UPDATE).
     wp("config", "set", "DISABLE_WP_CRON", "true", "--raw", "--quiet")
-    clean(); set_opts(transport="cli", timeout=120)
+    # Deterministic window: the converter is wrapped so it takes >= 4 s; otherwise a fast host finishes the conversion
+    # before the kill and the scenario would silently test nothing (a timing race in the TEST, not in the plugin).
+    SLOW = SP + "/slowpy.sh"; open(SLOW, "w").write("#!/bin/sh\nsleep 4\nexec python3 \"$@\"\n"); os.chmod(SLOW, 0o755)
+    clean(); set_opts(transport="cli", timeout=120, python_bin=SLOW)
     r = pj("$r = fi_import( 'guidelines_en_long.pdf', 'en' ); echo json_encode( $r );"); jid = r["job"]
     pr = subprocess.Popen(["wp", "--path=" + WP, "--allow-root", "eval", "use TechDocPublisher\\{Jobs}; require_once '%s'; Jobs::run( %s );" % (LIB, jid), "--user=admin"], env=ENV, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(600):
         time.sleep(0.02)
         if jstatus(jid) == "running": break
-    time.sleep(0.4); pr.kill(); pr.wait(); subprocess.run(["pkill", "-9", "-f", "tdp_convert.cli"])      # the PHP process AND its converter child die (a WP/PHP restart)
+    time.sleep(0.4); pr.kill(); pr.wait(); subprocess.run(["pkill", "-9", "-f", "tdp_convert.cli"]); subprocess.run(["pkill", "-9", "-f", "slowpy.sh"])      # the PHP process AND its converter child die (a WP/PHP restart)
     st1 = pj("echo json_encode( fi_job( %s ) );" % jid)
     t("FI-24", "PHP process killed mid-conversion: job is left 'running' (no draft, no half result)", st1.get("status") == "running" and not [d for d in state()["docs"]], st1)
     php("global $wpdb; $wpdb->query( $wpdb->prepare( 'UPDATE ' . Jobs::t() . \" SET updated_gmt=%s WHERE id=%d\", gmdate( 'Y-m-d H:i:s', time() - 7200 ), \" . %s . \" ) ); Jobs::reap(); echo 1;" % jid) if False else None
@@ -229,7 +233,7 @@ finally:
     for p in procs:
         try: p.terminate()
         except Exception: pass
-    wp("config", "delete", "TDPUB_PRIVATE_DIR", "--quiet"); wp("config", "delete", "DISABLE_WP_CRON", "--quiet")
+    set_opts(python_bin="python3"); wp("config", "delete", "TDPUB_PRIVATE_DIR", "--quiet"); wp("config", "delete", "DISABLE_WP_CRON", "--quiet")
     subprocess.run(["umount", SP + "/fi-private"], capture_output=True)
 print("\nRESULT pass=%d fail=%d" % (res["pass"], res["fail"]))
 json.dump(rows, open(SP + "/fi-results.json", "w"))

@@ -11,7 +11,21 @@ foreach ( get_posts( array( 'post_type' => 'document', 'post_status' => 'any', '
 		$r = wp_remote_get( get_permalink( $p ), array( 'timeout' => 60, 'cookies' => array() ) );
 		$b = is_wp_error( $r ) ? '' : wp_remote_retrieve_body( $r );
 		$row['http'] = is_wp_error( $r ) ? 0 : wp_remote_retrieve_response_code( $r );
-		$row['body_sha'] = sha1( preg_replace( '/(ver=|nonce[^"]*")[^"&\s]*/', '', $b ) );
+		// Concept: compare the markup the PLUGIN owns (the .tdpub element), not the whole page. The surrounding theme chrome
+		// (site header / footer) is the theme's output and RC2 intentionally fixes how block themes render it (see CHANGELOG), so
+		// hashing it would turn a deliberate fix into a false "document changed" alarm.
+		$own = '';
+		if ( $b ) {
+			$dom = new DOMDocument();
+			libxml_use_internal_errors( true );
+			$dom->loadHTML( '<?xml encoding="utf-8"?>' . $b );
+			libxml_clear_errors();
+			foreach ( ( new DOMXPath( $dom ) )->query( '//*[contains(concat(" ", normalize-space(@class), " "), " tdpub ")]' ) as $n ) {
+				$own .= $dom->saveHTML( $n );
+			}
+		}
+		$row['own_markup_found'] = '' !== $own;
+		$row['body_sha'] = sha1( preg_replace( '/(ver=|nonce[^"]*")[^"&\s]*/', '', '' !== $own ? $own : $b ) );
 	}
 	$rows[] = $row;
 }

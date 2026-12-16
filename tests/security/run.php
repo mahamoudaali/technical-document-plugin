@@ -39,7 +39,7 @@ foreach ( get_posts( array( 'post_type' => array( 'document', 'attachment' ), 'p
 foreach ( array( 'jobs', 'audit', 'locks' ) as $x ) {
 	$wpdb->query( "DELETE FROM {$wpdb->prefix}tdpub_$x" );
 }
-update_option( Settings::OPT, array( 'transport' => 'cli', 'python_bin' => getenv( 'TDP_PY' ) ?: 'python3', 'engine' => 'native', 'max_upload_mb' => 50 ) );
+update_option( Settings::OPT, array( 'transport' => 'cli', 'python_bin' => getenv( 'TDP_PY' ) ?: 'python3', 'engine' => 'native', 'max_upload_mb' => 50, 'cpt' => getenv( 'TDP_CPT' ) ?: '' ) );
 wp_set_current_user( $admin_id );
 $tmp = wp_tempnam( 'g.pdf' );
 copy( FIXD . '/guidelines_en.pdf', $tmp );

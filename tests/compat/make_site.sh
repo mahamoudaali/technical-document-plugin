@@ -14,8 +14,8 @@ case $DB in
     $W config create --dbname=wp --dbuser=x --dbpass=x --skip-check --quiet
     cp $DIR/wp-content/plugins/sqlite-database-integration/db.copy $DIR/wp-content/db.php
     sed -i "s#{SQLITE_IMPLEMENTATION_FOLDER_PATH}#$DIR/wp-content/plugins/sqlite-database-integration#; s#{SQLITE_PLUGIN}#sqlite-database-integration/load.php#" $DIR/wp-content/db.php ;;
-  mariadb) $W config create --dbname=wp_ma --dbuser=wp --dbpass=wp-test-local --dbhost=127.0.0.1:33061 --quiet; mariadb -S /var/lib/tdp-test-maria/run/m.sock -uroot -e "drop database if exists wp_ma; create database wp_ma character set utf8mb4" ;;
-  mysql)   $W config create --dbname=wp_my --dbuser=wp --dbpass=wp-test-local --dbhost=127.0.0.1:33062 --quiet; docker exec tdp-mysql mysql -uroot -proot-test-local -e "drop database if exists wp_my; create database wp_my character set utf8mb4" 2>/dev/null ;;
+  mariadb) DBN=wp_ma_$(basename $DIR | tr -c 'a-zA-Z0-9\n' _ | cut -c1-40); $W config create --dbname=$DBN --dbuser=wp --dbpass=wp-test-local --dbhost=127.0.0.1:33061 --quiet; mariadb -S /var/lib/tdp-test-maria/run/m.sock -uroot -e "drop database if exists $DBN; create database $DBN character set utf8mb4" ;;
+  mysql)   DBN=wp_my_$(basename $DIR | tr -c 'a-zA-Z0-9\n' _ | cut -c1-40); $W config create --dbname=$DBN --dbuser=wp --dbpass=wp-test-local --dbhost=127.0.0.1:33062 --quiet; docker exec tdp-mysql mysql -uroot -proot-test-local -e "drop database if exists $DBN; create database $DBN character set utf8mb4" 2>/dev/null ;;
 esac
 echo "define('WP_HOME', getenv('WP_URL') ?: 'http://127.0.0.1:$PORT'); define('WP_SITEURL', WP_HOME);" > $DIR/.urlline
 $W config set WP_HOME "getenv('WP_URL') ?: 'http://127.0.0.1:$PORT'" --raw --quiet; $W config set WP_SITEURL "WP_HOME" --raw --quiet

@@ -66,6 +66,24 @@ def ir_text(ir):
     return "\n".join(parts)
 
 
+_TYPO_CHARS = "\u201c\u201d\u201e\u2018\u201a\u2013\u2014\u2026\u00ad"
+
+
+def typography_loss(path, ir):
+    """Count typographic punctuation (curly quotes, en/em dash, ellipsis, soft hyphen) present in the PDF text layer but absent from
+    the output. Word-token coverage ignores punctuation, so a converter that flattens “quotes” to "quotes" would still score 100%;
+    this independent check makes that visible instead of silent."""
+    pdf = pdfium.PdfDocument(path)
+    src = Counter()
+    for i in range(len(pdf)):
+        src.update(c for c in pdf[i].get_textpage().get_text_range() if c in _TYPO_CHARS)
+    out = Counter(c for c in ir_text(ir) if c in _TYPO_CHARS)
+    lost = {c: src[c] - out.get(c, 0) for c in src if src[c] > out.get(c, 0)}
+    # a soft hyphen is invisible layout metadata, not author-visible text: do not report it
+    lost.pop("\u00ad", None)
+    return lost
+
+
 def verify(path, ir, max_report=40):
     src = Counter()
     for c in source_tokens(path):
@@ -76,7 +94,9 @@ def verify(path, ir, max_report=40):
     n_src = sum(src.values())
     n_missing = sum(missing.values())
     cov = 1.0 if n_src == 0 else 1 - n_missing / n_src
+    typo = typography_loss(path, ir)
     return {
+        "typography_lost": {("U+%04X" % ord(k)): v for k, v in typo.items()},
         "method": "pdfium-token-multiset", "source_tokens": n_src, "output_tokens": sum(out.values()),
         "missing_count": n_missing, "coverage": round(cov, 5),
         "missing_sample": [f"{t} x{n}" if n > 1 else t for t, n in missing.most_common(max_report)],

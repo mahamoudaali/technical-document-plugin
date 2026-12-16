@@ -7,7 +7,7 @@ const phpErr = t => /(Warning|Notice|Deprecated|Fatal error|Parse error):/.test(
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
   const p = await (await b.newContext({ viewport: { width: 1400, height: 900 } })).newPage();
   const jsErrors = []; p.on('pageerror', e => jsErrors.push(e.message));
-  await p.goto(`${BASE}/wp-login.php`); await p.fill('#user_login', 'admin'); await p.fill('#user_pass', 'admin-pass-123'); await p.click('#wp-submit'); await p.waitForURL(/wp-admin/);
+  await p.goto(`${BASE}/wp-login.php`); await p.fill('#user_login', 'admin'); await p.fill('#user_pass', (process.env.ADMIN_PASS || 'admin-pass-123')); await p.click('#wp-submit'); await p.waitForURL(/wp-admin/);
   // settings page
   await p.goto(`${BASE}/wp-admin/options-general.php?page=tdpub-settings`);
   ok('settings page renders without PHP notices', (await p.locator('h1').count()) > 0 && !phpErr(await p.content()));

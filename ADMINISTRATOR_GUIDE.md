@@ -8,6 +8,12 @@
 | `manage_options` | Administrators | plugin settings |
 A user who can edit posts but lacks `tdpub_publish` can prepare a draft; their attempt to publish is downgraded to *Pending review*.
 
+## Check the system first (RC2)
+*Settings → Tech Docs Health* (or `wp tdpub system_health`) lists 32 checks. **FAIL** on a check marked *blocks import/publish* disables importing and publishing only; the public site is never affected. `UNVERIFIED` means "could not be checked from here", not "fine". *Download sanitised report (JSON)* is safe to attach to a support request (no secrets, paths, URLs, titles or document text). If the private-storage check fails, see `PREFLIGHT_GUIDE.md`.
+
+## Original PDF of an unpublished document
+For a draft the *Original PDF* link in the editor box goes through an authenticated download (it checks your login and your right to edit that document). The file's real address is deliberately unguessable; do not paste it into messages.
+
 ## Import a PDF
 1. *Documents → Import PDF*.
 2. Choose a PDF file (or *Choose from Media Library*).

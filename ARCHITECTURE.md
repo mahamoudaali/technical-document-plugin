@@ -66,3 +66,25 @@ Everything is per site: tables use the site's prefix, the lock/audit/jobs are pe
 
 ## 5. Extension points
 Filters: `tdpub_cpt`, `tdpub_labels`, `tdpub_converter_dir`, `tdpub_allow_duplicate_import`. Action: `tdpub_version_published`. WPML hooks (`wpml_element_language_code`, `wpml_set_element_language_details`) are called if WPML is active — **never exercised**.
+
+## 6. RC2 additions (reliability and deployment assurance)
+
+```
+ upload ──► Jobs::from_upload ──(atomic import lock on SHA-256)──► job row (queued)
+                │                                                      │
+        Health::gate (db, lock, CPT, private storage)                  ▼
+                                              ConverterClient ── CLI (proc_open, abs. interpreter)
+                                                    │          └─ signed HTTP  ts.nonce.sha256(body)  ──► converter service (container)
+                                                    ▼
+                    PrivateStorage::dir()  ──►  <outside web root>/job-N/, ir/job-N.json, tmp/      (fail closed)
+                                                    │
+                          IrValidator (schema, hash, image names) ──► Importer ──► Media::in_protected_dir ──► draft
+```
+
+* **`PrivateStorage`** decides *where derived data may live*. Order: configured constant/filter → default outside the web root → `uploads` only if a loopback HTTP canary proves denial → otherwise **not ready** and everything that writes there refuses (concept: *fail closed* — when you cannot prove a safe state, do the safe thing, not the convenient one).
+* **`Media`** redirects plugin-created PDFs/images of new imports into `uploads/tdpub-media/<32 hex token>/` and serves originals of unpublished documents through `admin-post.php?action=tdpub_download` (nonce + `edit_post`). *Unlisted*, not access-controlled — see `SECURITY.md`.
+* **`Migrator`** upgrades RC1 data: private files (copy → SHA-256 verify → delete; resumable; never on a front-end request) and, opt-in, the media of unpublished documents.
+* **`Health`** runs the 32 checks; `gate()` is called at the start of an import and as the **first statement** of `Lifecycle::publish_version`. Only `db_tables`, `db_lock`, `cpt`, `private_storage` can block, and only when FAIL.
+* **`Lock`** is a portable primary-key lock (`INSERT` succeeds for exactly one owner) used for publication and, since RC2, for the per-file-hash import lock; each acquisition returns an owner token so a lock expired and re-taken by another process cannot be released by the first.
+* **Converter service** verifies `HMAC(ts.nonce.sha256(body))`, caches verified MACs for the skew window (replay), and on `SIGTERM` stops accepting work and waits for running conversions (`TDP_SHUTDOWN_GRACE`, default 120 s; compose `stop_grace_period` 130 s).
+* **Verification** adds an independent typography check: curly quotes, dashes and ellipses present in the PDF text layer but missing from the output raise `typography_normalised` (word-coverage ignores punctuation).

@@ -2,7 +2,9 @@
    Metrics measured from the reference screenshot at 1280px: container 940, columns 616 | 32 gap | 292, 20px/32px text,
    44px/55px H1, 1px #bbbcbe rules, 5px description bar, TOC box #ecf1f5 / 1px #45545b. */
 .tdpub{--dt-text:#242424;--dt-muted:#6c6c6e;--dt-rule:#bbbcbe;--dt-link:#1f62a0;--dt-box:#ecf1f5;--dt-box-border:#45545b;
-  box-sizing:border-box;max-width:972px;margin:0 auto;padding:88px 16px 96px;color:var(--dt-text);font-size:20px;line-height:1.6;font-family:inherit;text-align:left}
+  box-sizing:border-box;max-width:972px;margin:0 auto;padding:88px 16px 96px;color:var(--dt-text);background:#fff;font-size:20px;line-height:1.6;font-family:inherit;text-align:left}
+/* Concept (WCAG 1.4.3): a stylesheet that fixes foreground colours must also fix the background they are measured against, otherwise a theme's
+   tinted page colour silently changes the contrast ratio (RC2: Twenty Twenty-One's green #d1e4dd gave 3.95:1). White is the reference background. */
 .tdpub *,.tdpub *::before,.tdpub *::after{box-sizing:border-box}
 .tdpub a{color:var(--dt-link);text-decoration:underline;text-underline-offset:.12em}
 .tdpub a:hover{text-decoration-thickness:2px}

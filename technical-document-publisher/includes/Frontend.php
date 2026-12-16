@@ -23,7 +23,7 @@ final class Frontend {
 	}
 
 	public static function rewrites() {
-		add_rewrite_rule( '^' . preg_quote( Settings::get( 'family_base' ), '#' ) . '/([a-z0-9\-]+)/?$', 'index.php?tdpub_family=$matches[1]', 'top' );
+		add_rewrite_rule( '^' . preg_quote( Settings::get( 'family_base' ), '#' ) . '/([^/]+)/?$', 'index.php?tdpub_family=$matches[1]', 'top' );
 	}
 
 	/** Stable authoritative URL: /document-family/<slug>/ always renders the *current* version. */

@@ -35,3 +35,20 @@ Format: context → decision → consequence. Each decision includes the concept
 **D16. Minimum PHP 8.0, tested on 8.3 only.** An earlier header claimed 7.4, which was never executed.
 
 **D17. Visual regression by geometry and computed style, not pixel baselines.** The page contains the run date and test-site chrome, so pixel diffs would be noisy; assertions measure container widths, type sizes, order and absence of forbidden elements at three viewports instead.
+
+## RC2 decisions
+**D18. Private data goes outside the web root; `.htaccess` is never relied on.** nginx ignores `.htaccess`; reproduced by a real HTTP request (RC1 leak). The `uploads` fallback is accepted only after a loopback probe observes a refusal; otherwise import/publish stop (fail closed) while the public site keeps serving.
+
+**D19. Unpublished source PDFs/images are *unlisted*, not *protected*.** They have to live in the Media Library (served as static files). RC2 gives them unguessable folders and an authenticated download; true access control is a web-server concern and is documented as a residual risk.
+
+**D20. Health blocks four things only.** `db_tables`, `db_lock`, `cpt`, `private_storage`. A check that blocks too much turns a diagnostic into an outage; one that blocks too little lets unsafe imports run.
+
+**D21. Add a nonce and a replay cache to the signature, keep the RC1 format accepted.** Compatible upgrades; the service is upgraded first.
+
+**D22. Docling is not "fixed" for typography; the loss is made visible.** Docling flattens curly quotes/dashes to ASCII before the plugin sees them. Changing the engine is out of scope; a warning flag forces editorial review (native keeps them).
+
+**D23. Two-column pages: native engine rejects, it does not guess.** Coverage 94.3 % → `PARTIAL_RESULT`, no draft. Docling reads them in order. Rewriting the native layout analysis would expand the product scope.
+
+**D24. The template wrapper sets its own background.** A fixed foreground palette needs a fixed background to have a defined contrast ratio.
+
+**D25. Test databases are per-site.** The RC2 matrix initially shared one database name per engine, so a later rebuild silently replaced an earlier site's data. Each site now has its own database; earlier per-combination results were taken immediately after each build and remain valid, but only per-site databases allow several sites to be tested at once.

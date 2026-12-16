@@ -230,3 +230,27 @@ def test_preflight_reports_true_file_size_and_ignores_binary_stream_bytes(tmp_pa
     body = data + b"\n%% tail\n1000 0 obj\n<< /Length 20 >>\nstream\n/JS /XFA /Launch ...\nendstream\nendobj\n"
     p = tmp_path / "binstream.pdf"; p.write_bytes(body)
     assert preflight.inspect(str(p), 300, 10 * 1024 * 1024)["bytes"] == len(body)
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_typographic_punctuation_is_preserved_or_flagged_never_silently_flattened(tmp_path, engine):
+    """RC2 regression found by the corpus: Docling flattens curly quotes/dashes to ASCII. Word coverage ignores punctuation, so it was silent.
+    Contract: the output either keeps the typography, or the IR carries a `typography_normalised` warning (editorial review)."""
+    reportlab = pytest.importorskip("reportlab")
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+    pdf = tmp_path / "typo.pdf"
+    c = canvas.Canvas(str(pdf), pagesize=A4)
+    c.setFont("Helvetica-Bold", 20); c.drawString(72, 780, "Typography check")
+    c.setFont("Helvetica", 12)
+    c.drawString(72, 740, "“Smart quotes” and an en–dash, plus an em—dash and ‘single’ marks in one sentence.")
+    c.drawString(72, 720, "A second plain sentence follows so the document has more than one line of text content.")
+    c.save()
+    ir = cv.convert(str(pdf), str(tmp_path / "o"), {"engine": engine, "language": "en", "ocr": "off"})
+    text = json.dumps(ir["blocks"], ensure_ascii=False)
+    lost = ir["verification"].get("typography_lost") or {}
+    flagged = any(f["code"] == "typography_normalised" for f in ir["flags"])
+    kept = "“" in text and "–" in text and "—" in text
+    assert kept or (lost and flagged), f"typography silently altered: lost={lost} flagged={flagged}"
+    if kept:
+        assert not lost

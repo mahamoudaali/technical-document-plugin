@@ -11,8 +11,14 @@ use TechDocPublisher\Labels;
 
 $is_block = function_exists( 'wp_is_block_theme' ) && wp_is_block_theme();
 if ( $is_block ) {
+	// Concept: rendering a block can ENQUEUE assets as a side effect (the Navigation block enqueues a script module that
+	// needs the page's import map). wp_head() prints the import map from what is enqueued SO FAR, so header/footer template
+	// parts must be rendered BEFORE wp_head() - exactly what core does for block-theme templates. Rendering them after it
+	// (RC1 behaviour) left the module without an import map: "Failed to resolve module specifier @wordpress/interactivity".
+	$tdpub_header = do_blocks( '<!-- wp:template-part {"slug":"header","tagName":"header"} /-->' );
+	$tdpub_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->' );
 	?><!DOCTYPE html><html <?php language_attributes(); ?>><head><meta charset="<?php bloginfo( 'charset' ); ?>"><meta name="viewport" content="width=device-width, initial-scale=1"><?php wp_head(); ?></head><body <?php body_class(); ?>><?php wp_body_open(); ?>
-	<?php echo do_blocks( '<!-- wp:template-part {"slug":"header","tagName":"header"} /-->' ); // phpcs:ignore WordPress.Security.EscapeOutput
+	<?php echo $tdpub_header; // phpcs:ignore WordPress.Security.EscapeOutput
 } else {
 	get_header();
 }
@@ -107,7 +113,7 @@ while ( have_posts() ) :
 	<?php
 endwhile;
 if ( $is_block ) {
-	echo do_blocks( '<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->' ); // phpcs:ignore WordPress.Security.EscapeOutput
+	echo $tdpub_footer; // phpcs:ignore WordPress.Security.EscapeOutput
 	wp_footer();
 	echo '</body></html>';
 } else {

@@ -5,7 +5,7 @@ const IDS = (process.env.IDS || '101,91,87,83').split(',');
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
   const ctx = await b.newContext({ viewport: { width: 1400, height: 900 } }); const p = await ctx.newPage();
-  await p.goto(`${BASE}/wp-login.php`); await p.fill('#user_login', 'admin'); await p.fill('#user_pass', 'admin-pass-123'); await p.click('#wp-submit'); await p.waitForURL(/wp-admin/);
+  await p.goto(`${BASE}/wp-login.php`); await p.fill('#user_login', 'admin'); await p.fill('#user_pass', (process.env.ADMIN_PASS || 'admin-pass-123')); await p.click('#wp-submit'); await p.waitForURL(/wp-admin/);
   let bad = 0, total = 0;
   for (const id of IDS) {
     await p.goto(`${BASE}/wp-admin/post.php?post=${id}&action=edit`, { waitUntil: 'load' });

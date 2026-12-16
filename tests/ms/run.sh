@@ -19,4 +19,9 @@ FS=$(W --url=$URL/siteb post meta get "$B" _tdpub_family_slug)
 code(){ curl -s -o /dev/null -w "%{http_code}" "$URL$1"; }
 ok "MS-6 family URL resolves only on the owning site" $([ "$(code /siteb/document-family/$FS/)" = 200 ] && [ "$(code /document-family/$FS/)" = 404 ] && [ "$(code /sitec/document-family/$FS/)" = 404 ] && echo 1 || echo 0)
 ok "MS-7 each site has its own tables" $([ "$(W --url=$URL/siteb db query "SHOW TABLES LIKE '%_2_tdpub_jobs'" --skip-column-names | wc -l)" = 1 ] && echo 1 || echo 0)
+PS='echo \TechDocPublisher\PrivateStorage::status()["path"];'
+PA=$(W --url=$URL eval "$PS" --user=admin 2>/dev/null); PB=$(W --url=$URL/siteb eval "$PS" --user=admin 2>/dev/null)
+ok "MS-8 each site has its OWN private storage directory (no shared path)" $([ -n "$PA" ] && [ -n "$PB" ] && [ "$PA" != "$PB" ] && echo 1 || echo 0)
+ok "MS-9 site B's IR file lives under B's own directory (separate from A's)" $([ -f "$PB/ir/job-$(W --url=$URL/siteb eval 'global $wpdb; echo $wpdb->get_var("SELECT MAX(id) FROM {$wpdb->prefix}tdpub_jobs");' --user=admin 2>/dev/null).json" ] && echo 1 || echo 0)
+ok "MS-10 System Health runs per site without FAIL (site B)" $([ "$(W --url=$URL/siteb tdpub system_health --format=json --user=admin 2>/dev/null | grep -c '"status":"FAIL"')" = 0 ] && echo 1 || echo 0)
 echo "RESULT pass=$pass fail=$fail"

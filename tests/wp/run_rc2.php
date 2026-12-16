@@ -187,4 +187,51 @@ t( 'HLT-7', 'summary counts add up', array_sum( $sum ) === count( $rep['checks']
 // ---------- auth probe against an unconfigured service never leaks and returns WP_Error
 t( 'HLT-8', 'auth_probe without HTTP transport is a clean WP_Error', is_wp_error( ConverterClient::auth_probe() ) );
 
+// ---------- I-04 (was UNVERIFIED in RC1): category / classification chosen at import time are assigned to the draft
+$tx = Settings::taxonomies();
+if ( ! empty( $tx['category'] ) ) {
+	$ct = wp_insert_term( 'RC2 Category ' . wp_generate_password( 5, false ), $tx['category'] );
+	$cl = ! empty( $tx['classification'] ) ? wp_insert_term( 'RC2 Class ' . wp_generate_password( 5, false ), $tx['classification'] ) : null;
+	$tmpf = wp_tempnam( 'tax.pdf' ); copy( FIXD . '/guidelines_en.pdf', $tmpf ); file_put_contents( $tmpf, "\n%tax-" . wp_generate_uuid4(), FILE_APPEND );
+	$jid = Jobs::from_upload( array( 'name' => 'tax.pdf', 'tmp_name' => $tmpf, 'size' => filesize( $tmpf ), 'error' => 0 ), array( 'lang' => 'en', 'category' => is_wp_error( $ct ) ? 0 : (int) $ct['term_id'], 'classification' => ( $cl && ! is_wp_error( $cl ) ) ? (int) $cl['term_id'] : 0 ) );
+	$rj  = is_wp_error( $jid ) ? $jid : Jobs::run( $jid );
+	$ok  = ! is_wp_error( $rj ) && 'succeeded' === $rj['status'];
+	$got = $ok ? wp_get_object_terms( (int) $rj['post_id'], $tx['category'], array( 'fields' => 'ids' ) ) : array();
+	t( 'TAX-1', 'category chosen on the import form is assigned to the generated draft', $ok && ! is_wp_error( $ct ) && in_array( (int) $ct['term_id'], array_map( 'intval', $got ), true ), $ok ? wp_json_encode( $got ) : 'import failed' );
+	if ( $cl && ! is_wp_error( $cl ) ) {
+		$got2 = wp_get_object_terms( (int) $rj['post_id'], $tx['classification'], array( 'fields' => 'ids' ) );
+		t( 'TAX-2', 'classification chosen on the import form is assigned to the generated draft', in_array( (int) $cl['term_id'], array_map( 'intval', $got2 ), true ) );
+	}
+} else {
+	t( 'TAX-0', 'no category taxonomy on this CPT (nothing to assign)', true );
+}
+
+// ---------- RC2 regression found by the browser suite: the family URL of a document with a NON-ASCII (Greek) slug returned 404
+use TechDocPublisher\Frontend;
+$g = import( 'guidelines_el.pdf', 'el' );
+if ( ! is_wp_error( $g ) && 'succeeded' === $g['status'] ) {
+	$gid = (int) $g['post_id'];
+	Lifecycle::publish_version( $gid );
+	$slug = (string) Lifecycle::meta( $gid, 'family_slug' );
+	t( 'FAM-0', 'fixture: Greek document has a percent-encoded (non-ASCII) family slug', 1 === preg_match( '/%[0-9a-f]{2}/', $slug ), $slug );
+	$rules = get_option( 'rewrite_rules' );
+	flush_rewrite_rules( false );
+	$rules = get_option( 'rewrite_rules' );
+	$rule  = '';
+	foreach ( (array) $rules as $re => $target ) {
+		if ( false !== strpos( (string) $target, 'tdpub_family' ) ) {
+			$rule = $re;
+		}
+	}
+	$base = Settings::get( 'family_base' ) ?: 'document-family';
+	t( 'FAM-1', 'rewrite rule matches the percent-encoded Greek slug', $rule && 1 === preg_match( "#$rule#", "$base/$slug/" ), $rule );
+	t( 'FAM-2', 'rewrite rule matches the DECODED Greek slug too (servers differ in what they hand to WordPress)', $rule && 1 === preg_match( "#$rule#", $base . '/' . urldecode( $slug ) . '/' ) );
+	$r1 = Frontend::resolve_family( array( 'tdpub_family' => $slug ) );
+	$r2 = Frontend::resolve_family( array( 'tdpub_family' => urldecode( $slug ) ) );
+	t( 'FAM-3', 'resolve_family finds the current Greek version from either spelling of the slug', ( $r1['p'] ?? 0 ) === $gid && ( $r2['p'] ?? 0 ) === $gid, wp_json_encode( array( $r1, $r2 ) ) );
+	t( 'FAM-4', 'an unknown family slug still resolves to 404 (no catch-all behaviour)', 'error' === key( Frontend::resolve_family( array( 'tdpub_family' => 'no-such-family-xyz' ) ) ) );
+} else {
+	t( 'FAM-0', 'Greek fixture imports', false, is_wp_error( $g ) ? $g->get_error_message() : wp_json_encode( $g ) );
+}
+
 echo "\nRESULT pass={$GLOBALS['R']['pass']} fail={$GLOBALS['R']['fail']}\n";

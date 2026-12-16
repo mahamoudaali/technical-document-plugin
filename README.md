@@ -2,7 +2,7 @@
 
 A standalone WordPress plugin that turns an uploaded PDF into an **editable, unpublished Gutenberg draft** laid out in one fixed template ("Template B – Technical Document", reproducing the reference page), and manages each document as a **versioned family** (Draft → Current → Superseded) behind a stable authoritative URL.
 
-> **Status: PARTIALLY COMPLETE — not verified for production.** See `HANDOVER.md` and `ACCEPTANCE_CRITERIA.md` for exactly what was and was not verified. Nothing here has been deployed or tested against the live reference-site/government systems.
+> **Status: RC2 — PARTIALLY COMPLETE, offline engineering verified; target-environment acceptance NOT done. Not verified for production.** RC2 closes the two RC1 known issues (Docker image, private-file exposure) and adds System Health, a compatibility matrix, failure injection, a security review and upgrade/rollback evidence — all executed in an offline test environment. WPML, Stackable, the real government theme, reference-site visual parity and client infrastructure are **unverified**. See `HANDOVER.md` and `ACCEPTANCE_CRITERIA.md` for exactly what was and was not verified. Nothing here has been deployed or tested against the live reference-site/government systems.
 
 ## What it does
 1. An administrator uploads a PDF (or picks one in the Media Library) under *Documents → Import PDF*.
@@ -23,12 +23,12 @@ English and Greek. **OCR is out of scope** (product-owner decision); scanned, im
 | `*.md` | Documentation set (see below) |
 
 ## Documents
-`RC1_CLOSURE.md` · `STAGING_DEPLOYMENT.md` · `UAT_PLAN.md` · `INFRASTRUCTURE_REQUIREMENTS.md` · `PBI.md` · `INSTALLATION.md` · `ADMINISTRATOR_GUIDE.md` · `ARCHITECTURE.md` · `SECURITY.md` · `TEST_REPORT.md` · `ACCEPTANCE_CRITERIA.md` · `TRACEABILITY_MATRIX.md` · `DECISIONS.md` · `ROLLBACK.md` · `CHANGELOG.md` · `HANDOVER.md`
+`PREFLIGHT_GUIDE.md` · `COMPATIBILITY_MATRIX.md` · `FAILURE_INJECTION_REPORT.md` · `SECURITY_TEST_REPORT.md` · `PDF_FIDELITY_REPORT.md` · `UPGRADE_AND_ROLLBACK.md` · `MANUAL_ACCESSIBILITY_TESTS.md` · `RC1_VS_RC2.md` · `RC1_CLOSURE.md` · `STAGING_DEPLOYMENT.md` · `UAT_PLAN.md` · `INFRASTRUCTURE_REQUIREMENTS.md` · `PBI.md` · `INSTALLATION.md` · `ADMINISTRATOR_GUIDE.md` · `ARCHITECTURE.md` · `SECURITY.md` · `TEST_REPORT.md` · `ACCEPTANCE_CRITERIA.md` · `TRACEABILITY_MATRIX.md` · `DECISIONS.md` · `ROLLBACK.md` · `CHANGELOG.md` · `HANDOVER.md`
 
 ## Quick start
 ```bash
 tools/build.sh                       # builds dist/ and release/
 wp plugin install release/technical-document-publisher.zip --activate
-wp tdpub health                  # shows which converter engines are available
+wp tdpub system_health           # RC2 preflight (run before the first import)
 ```
 Details: `INSTALLATION.md`.

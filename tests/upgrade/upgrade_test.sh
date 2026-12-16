@@ -13,6 +13,8 @@ chk "U0 RC1 is the installed version" "$($W plugin get technical-document-publis
 $W eval-file $H/seed.php --user=admin >/dev/null 2>$D/seed.err || { echo "seed failed: $(cat $D/seed.err)"; exit 1; }
 $W eval-file $H/snapshot.php > $D/snap1.json
 echo "     seeded: $(python3 -c "import json;d=json.load(open('$D/snap1.json'));print(len(d['docs']),'docs;',sum(1 for x in d['docs'] if x['status']=='publish'),'published;',d['ir_files'],'IR files in RC1 location')")"
+urls(){ { $W post list --post_type=document --post_status=publish --field=url; $W post list --post_type=document --post_status=publish --field=ID | head -1 | while read i; do echo "$WP_URL/document-family/$($W post meta get $i _tdpub_family_slug)/"; done; } | sort -u | tr '\n' ' '; }
+VRURLS="$(urls)"; ( cd $H/../e2e && URLS="$VRURLS" OUT=$D/vr-rc1 node vr.js ) >/dev/null 2>&1
 chk "U1 RC1 left IR text in the web-reachable uploads folder (the KI-2 condition)" "$(test -d $D/wp-content/uploads/tdpub-private/ir && echo yes)" yes
 # ---- backup (the rollback contract)
 $W db export $D/backup.sql --quiet; tar -C $D/wp-content -czf $D/backup-content.tgz plugins/technical-document-publisher uploads
@@ -53,6 +55,8 @@ if a['audit']>b['audit'] or a['jobs']!=b['jobs']: bad.append('audit/jobs')
 print('same' if not bad else bad)
 PY
 chk "U9 documents, versions, family IDs, slugs, permalinks, PDFs (sha-256) and rendered pages are IDENTICAL after upgrade" "$(cat $D/cmp.txt)" same
+( cd $H/../e2e && URLS="$VRURLS" OUT=$D/vr-rc2 node vr.js ) >/dev/null 2>&1; ( cd $H/../e2e && node vrdiff.js $D/vr-rc1 $D/vr-rc2 ) > $D/vrdiff.txt 2>&1
+chk "U9b Playwright pixel diff of every published page + family URL at desktop/tablet/mobile: RC1 vs RC2 IDENTICAL (n=$(ls $D/vr-rc1 | wc -l) shots)" "$(tail -1 $D/vrdiff.txt | sed 's/ identical//; s/.*: //' | awk -F/ '{print ($1==$2 && $2>0)?"same":"DIFF"}')" same
 chk "U10 IR files all present in the RC2 private location" "$($W eval '$n=count(glob(TechDocPublisher\PrivateStorage::status()["path"]."/ir/*.json"));echo $n;')" "$(python3 -c "import json;print(json.load(open('$D/snap1.json'))['ir_files'])")"
 code=$(curl -s -o /dev/null -w '%{http_code}' $WP_URL/wp-content/uploads/tdpub-private/ir/job-3.json); chk "U11 old IR URL now 404" "$code" 404
 rows=$($W tdpub relocate_media --user=admin 2>&1 | head -1); echo "     relocate dry-run: $(echo $rows | cut -c1-160)"

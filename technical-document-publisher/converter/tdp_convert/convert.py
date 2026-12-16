@@ -121,6 +121,11 @@ def _convert_once(pdf, outdir, opts, engine):
             flags.append({"code": "possible_omission", "severity": "error" if v["coverage"] < 0.97 else "warning", "page": 1,
                           "message": "Coverage check: %d source word(s) were not found in the converted text (coverage %.1f%%). Sample: %s" % (
                               v["missing_count"], v["coverage"] * 100, ", ".join(v["missing_sample"][:12]))})
+    if not info["ocr"]["used"] and ir["verification"].get("typography_lost"):
+        tl = ir["verification"]["typography_lost"]
+        flags.append({"code": "typography_normalised", "severity": "warning", "page": 1,
+                      "message": "The conversion engine replaced typographic punctuation with plain ASCII (%s). Wording is intact; "
+                                 "compare quotation marks, dashes and ellipses against the PDF during editorial review." % ", ".join("%s x%d" % kv for kv in sorted(tl.items()))})
     ir["summary"] = {"headings": sum(1 for b in blocks if b["type"] == "heading"),
                      "paragraphs": sum(1 for b in blocks if b["type"] == "paragraph"),
                      "lists": sum(1 for b in blocks if b["type"] == "list"),

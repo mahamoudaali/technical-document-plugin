@@ -20,5 +20,5 @@ Jobs are retried with backoff and a reaper recovers stale jobs. A failed job nev
 - Delete via the Plugins screen. **Data is kept by default** (job/audit tables, post meta, attachments, drafts).
 - To also drop tables and options, define `TDPUB_REMOVE_ALL_DATA` as `true` in `wp-config.php` *before* deleting the plugin. Post content, attachments and the post meta `_tdpub_*` of existing documents are **never** deleted automatically.
 
-## 5. Revert to a previous plugin version
-Re-install the earlier ZIP over the existing one; the database schema is versioned (`tdpub_db_version`) and `dbDelta` is additive. A downgrade that expects an older schema was not tested.
+## 5. Revert to a previous plugin version (RC2 → RC1)
+Follow **`UPGRADE_AND_ROLLBACK.md`**. In short: restore the verified backup of code **and** database together, then **restart PHP** (OPcache would otherwise serve stale RC2 classes). Replacing only the plugin folder after the RC2 migration has run leaves RC1 unable to find its (moved) private files. The rollback to the exact RC1 state was executed and verified (19-check upgrade/rollback test).

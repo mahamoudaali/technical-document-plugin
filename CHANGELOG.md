@@ -1,5 +1,40 @@
 # Changelog
 
+## RC2 — reliability, compatibility and deployment assurance (plugin 1.1.0, converter 1.1.0, schema 2)
+Branch `claude/rc2-reliability`, from the frozen RC1 baseline (`c8430fb`; verified RC1 source `b3b575c`). **No new publishing features, no new template.** RC1 artefacts and checksums are unchanged.
+
+### Fixed — known issues
+- **KI-1 Docker.** The RC1 image could not have been built or run. RC2: multi-stage build from pinned constraints, `pip check`, models downloaded with **no ignored failure** and verified, import self-test at build time, non-root, read-only root filesystem, `cap_drop: ALL`, PID/memory limits; the RC1 entrypoint used `python -I`, which drops `PYTHONPATH` so the package could not be imported. **Built and run for real** (25 checks).
+- **KI-2 Private files reachable by URL.** RC1 relied on `.htaccess`, which nginx ignores (the IR of unpublished documents was readable). RC2: private directory **outside the web root**, loopback-probe-gated fallback, **fail closed**; unpublished media moved to unguessable folders with an authenticated download handler; migration of RC1 files (copy → verify → delete, resumable). Verified over real nginx and Apache.
+
+### Added
+- **System Health** page (Settings → Tech Docs Health) and `wp tdpub system_health` (32 checks, PASS / WARNING / FAIL / UNVERIFIED, sanitised JSON report, exit code for pipelines). Blocks import/publish only for four unsafe conditions; never blocks page requests.
+- `wp tdpub migrate_private`, `wp tdpub relocate_media [--apply] [--include-pdfs]`.
+- Converter: per-request nonce in the signature and a replay cache; graceful SIGTERM drain; typography-loss warning (`typography_normalised`).
+- Test suites: RC2 WordPress tests (67), security (33), failure injection (53), HTTP exposure on nginx/Apache (37), Docker (25), upgrade/rollback (19, incl. pixel diff RC1 vs RC2), compatibility harness (clean-ZIP installs on 6 combinations + PHP 8.0–8.4), PDF corpus (13 documents × 2 engines), browser responsive/accessibility/isolation suite.
+
+### Fixed — defects found by the RC2 tests
+- Three identical simultaneous uploads were all accepted (non-atomic duplicate check) → atomic hash lock.
+- Orphaned converter work directories after a killed PHP process were never removed → garbage collection in the reaper.
+- Publish gate ordering (database health is checked before anything else).
+- Under PHP-FPM the converter interpreter was resolved through a different `PATH` than the CLI (`No module named 'resource'`) → absolute interpreter path.
+- The preflight reported a false `ACTIVE_CONTENT` for a 29 MB image PDF whose binary stream bytes spelled `/JS`, and reported 42 bytes as the file size → stream bodies are stripped before the raw scan; real size reported.
+- **The stable family URL of a document with a Greek (non-ASCII) slug returned 404** (rewrite rule accepted only `[a-z0-9-]`) → rule fixed, 5 regression tests. *This defect exists in RC1.*
+- **Block themes: JavaScript error on every document page** (header block rendered after `wp_head()`, so the Navigation module had no import map) → template parts rendered before `wp_head()`. *Exists in RC1.*
+- WCAG 1.4.3: text contrast depended on the theme's page background (3.95:1 on Twenty Twenty-One) → the template wrapper sets its own white background (pixel-identical on white themes).
+- The shared-secret option was autoloaded on every request → not autoloaded.
+- Invalid `Network:` plugin header removed.
+
+### Changed
+- Version 1.0.0 → 1.1.0; schema `tdpub_db_version` 1 → 2 (additive only). Converter 1.0.x → 1.1.0 (upgrade the service first).
+- Docling engine: heading-level, typography and rowspan limitations are now documented per document in `PDF_FIDELITY_REPORT.md`.
+
+### Not changed / out of scope
+OCR (descoped), the reference-site template, the lifecycle model, the IR schema (1.0).
+
+### Unverified in RC2
+WPML, Stackable, the real government theme, reference-site visual parity, the client infrastructure, assistive-technology testing, a genuine database write failure, container-image CVE scanning, any non-loopback network.
+
 ## RC1 — release candidate (no source change)
 Frozen at `b3b575c`. Added release-administration documents and the portable RC1 package; recorded known issues KI-1…KI-5 and the OCR scope-change record. Application source unchanged.
 

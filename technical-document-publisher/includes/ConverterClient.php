@@ -213,4 +213,31 @@ final class ConverterClient {
 		$j = self::parse_status( $r[1] );
 		return $j ?: new \WP_Error( 'tdpub_health', __( 'Converter did not respond. Check the Python path and installed requirements.', 'technical-document-publisher' ) );
 	}
+
+	/**
+	 * Prove that signing works WITHOUT sending a document: POST 16 bytes that are not a PDF, correctly signed.
+	 * 422 (rejected as not-a-PDF) means the signature was accepted; 401 means it was not.
+	 * @return true|\WP_Error
+	 */
+	public static function auth_probe() {
+		$s      = Settings::all();
+		$secret = Settings::secret();
+		if ( 'http' !== $s['transport'] || ! $s['service_url'] || strlen( $secret ) < 24 ) {
+			return new \WP_Error( 'tdpub_auth', __( 'Service URL or secret not configured.', 'technical-document-publisher' ) );
+		}
+		$body  = 'TDP-AUTH-PROBE';
+		$ts    = (string) time();
+		$nonce = bin2hex( random_bytes( 12 ) );
+		$sig   = hash_hmac( 'sha256', $ts . '.' . $nonce . '.' . hash( 'sha256', $body ), $secret );
+		$r     = wp_remote_post( trailingslashit( $s['service_url'] ) . 'v1/convert', array( 'timeout' => 15, 'body' => $body, 'reject_unsafe_urls' => false,
+			'headers' => array( 'X-TDP-Timestamp' => $ts, 'X-TDP-Nonce' => $nonce, 'X-TDP-Signature' => $sig, 'X-TDP-Language' => 'auto', 'X-TDP-Engine' => 'native', 'X-TDP-OCR' => 'off' ) ) );
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
+		$code = (int) wp_remote_retrieve_response_code( $r );
+		if ( 401 === $code ) {
+			return new \WP_Error( 'tdpub_auth', __( 'The service rejected the signature (HTTP 401).', 'technical-document-publisher' ) );
+		}
+		return in_array( $code, array( 400, 422, 500 ), true ) ? true : new \WP_Error( 'tdpub_auth', sprintf( /* translators: %d: HTTP status */ __( 'Unexpected HTTP %d from the service.', 'technical-document-publisher' ), $code ) );
+	}
 }

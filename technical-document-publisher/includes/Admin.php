@@ -6,6 +6,7 @@ defined( 'ABSPATH' ) || exit;
 final class Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_post_tdpub_health_report', array( __CLASS__, 'health_report' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'add_meta_boxes', array( __CLASS__, 'metabox' ) );
@@ -24,7 +25,40 @@ final class Admin {
 		if ( $cpt ) {
 			add_submenu_page( 'edit.php?post_type=' . $cpt, __( 'Import PDF', 'technical-document-publisher' ), __( 'Import PDF', 'technical-document-publisher' ), Caps::IMPORT, 'tdpub-import', array( __CLASS__, 'import_page' ) );
 		}
+		add_submenu_page( 'options-general.php', __( 'Technical Documents — System Health', 'technical-document-publisher' ), __( 'Tech Docs Health', 'technical-document-publisher' ), 'manage_options', 'tdpub-health', array( __CLASS__, 'health_page' ) );
 		add_options_page( __( 'Technical Document Publisher', 'technical-document-publisher' ), __( 'Technical Documents', 'technical-document-publisher' ), 'manage_options', 'tdpub-settings', array( __CLASS__, 'settings_page' ) );
+	}
+
+	public static function health_report() {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'tdpub_health_report' ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'technical-document-publisher' ), '', array( 'response' => 403 ) );
+		}
+		nocache_headers();
+		header( 'Content-Type: application/json; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="tdpub-health-' . gmdate( 'Ymd-His' ) . '.json"' );
+		header( 'X-Content-Type-Options: nosniff' );
+		echo wp_json_encode( Health::report(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ); // phpcs:ignore WordPress.Security.EscapeOutput
+		exit;
+	}
+
+	public static function health_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'technical-document-publisher' ), '', array( 'response' => 403 ) );
+		}
+		$rows = Health::run( true );
+		$sum  = Health::summary( $rows );
+		$cls  = array( 'PASS' => 'notice-success', 'WARNING' => 'notice-warning', 'FAIL' => 'notice-error', 'UNVERIFIED' => 'notice-info' );
+		echo '<div class="wrap"><h1>' . esc_html__( 'Technical Documents — System Health', 'technical-document-publisher' ) . '</h1>';
+		echo '<p role="status">' . esc_html( sprintf( 'PASS %d · WARNING %d · FAIL %d · UNVERIFIED %d', $sum['PASS'], $sum['WARNING'], $sum['FAIL'], $sum['UNVERIFIED'] ) ) . '</p>';
+		echo '<p>' . esc_html__( 'FAIL on a checkpoint marked "blocks" disables importing/publishing only; the public site is never affected. UNVERIFIED means the check could not be performed here — it is not a pass.', 'technical-document-publisher' ) . '</p>';
+		echo '<table class="widefat striped tdp-health"><caption class="screen-reader-text">' . esc_html__( 'System Health checks', 'technical-document-publisher' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Area', 'technical-document-publisher' ) . '</th><th scope="col">' . esc_html__( 'Check', 'technical-document-publisher' ) . '</th><th scope="col">' . esc_html__( 'Status', 'technical-document-publisher' ) . '</th><th scope="col">' . esc_html__( 'Detail', 'technical-document-publisher' ) . '</th></tr></thead><tbody>';
+		foreach ( $rows as $r ) {
+			echo '<tr data-check="' . esc_attr( $r['id'] ) . '"><td>' . esc_html( $r['group'] ) . '</td><td>' . esc_html( $r['label'] ) . ( $r['blocks'] ? ' <em>(' . esc_html__( 'blocks import/publish when FAIL', 'technical-document-publisher' ) . ')</em>' : '' ) . '</td><td><strong class="tdp-status-' . esc_attr( strtolower( $r['status'] ) ) . '">' . esc_html( $r['status'] ) . '</strong></td><td>' . esc_html( $r['detail'] ) . ( $r['remedy'] && 'PASS' !== $r['status'] ? '<br><small>' . esc_html( $r['remedy'] ) . '</small>' : '' ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		}
+		echo '</tbody></table>';
+		echo '<p><a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tdpub_health_report' ), 'tdpub_health_report' ) ) . '">' . esc_html__( 'Download sanitised report (JSON)', 'technical-document-publisher' ) . '</a></p>';
+		echo '<p class="description">' . esc_html__( 'The report contains no credentials, URLs, file paths, e-mail or IP addresses, titles or document content.', 'technical-document-publisher' ) . '</p></div>';
+		unset( $cls );
 	}
 
 	public static function notices() {

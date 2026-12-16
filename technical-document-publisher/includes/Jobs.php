@@ -26,7 +26,7 @@ final class Jobs {
 		return $wpdb->get_results( $wpdb->prepare( 'SELECT id,status,attempts,attachment_id,lang,post_id,error_code,message,created_gmt,updated_gmt FROM ' . self::t() . ' ORDER BY id DESC LIMIT %d', $n ), ARRAY_A );
 	}
 
-	private static function now( $offset = 0 ) {
+	public static function now( $offset = 0 ) {
 		return gmdate( 'Y-m-d H:i:s', time() + $offset );
 	}
 
@@ -49,6 +49,10 @@ final class Jobs {
 	}
 
 	public static function from_upload( array $file, array $args ) {
+		$gate = Health::gate();
+		if ( $gate ) {
+			return $gate;
+		}
 		if ( ! PrivateStorage::ready() ) {
 			return PrivateStorage::error();
 		}
@@ -100,6 +104,10 @@ final class Jobs {
 	}
 
 	public static function from_attachment( $id, array $args ) {
+		$gate = Health::gate();
+		if ( $gate ) {
+			return $gate;
+		}
 		if ( ! PrivateStorage::ready() ) {
 			return PrivateStorage::error();
 		}

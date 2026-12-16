@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Technical Document Publisher
  * Description:       Converts an uploaded PDF into an editable Gutenberg draft using the fixed reference-site Technical Document template, with versioned document lifecycle.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.2
  * Requires PHP:      8.0
  * Author:            Technical Document Publisher contributors
@@ -16,8 +16,8 @@ namespace TechDocPublisher;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION    = '1.0.0';
-const DB_VERSION = '1';
+const VERSION    = '1.1.0';
+const DB_VERSION = '2';
 define( 'TDPUB_FILE', __FILE__ );
 define( 'TDPUB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TDPUB_URL', plugin_dir_url( __FILE__ ) );

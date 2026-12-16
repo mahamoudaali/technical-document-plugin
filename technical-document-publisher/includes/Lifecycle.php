@@ -136,6 +136,10 @@ final class Lifecycle {
 		if ( ! $post || ! self::is_managed( $post_id ) ) {
 			return new \WP_Error( 'tdpub_not_managed', __( 'This post is not a managed technical document.', 'technical-document-publisher' ), array( 'status' => 400 ) );
 		}
+		$gate = Health::gate( array( 'db_tables', 'db_lock', 'cpt' ) ); // publication does not use private storage
+		if ( $gate ) {
+			return $gate;
+		}
 		$fam  = self::meta( $post_id, 'family_id' );
 		$lang = self::meta( $post_id, 'lang' );
 		$key  = 'fam:' . $fam . ':' . $lang;

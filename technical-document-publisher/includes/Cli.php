@@ -68,4 +68,52 @@ final class Cli {
 		$h = ConverterClient::health();
 		is_wp_error( $h ) ? \WP_CLI::error( $h->get_error_message() ) : \WP_CLI::log( wp_json_encode( $h ) );
 	}
+
+	/**
+	 * Full System Health check (same engine as the admin page).
+	 *
+	 * ## OPTIONS
+	 * [--format=<format>]
+	 * : table (default) or json
+	 * [--report=<file>]
+	 * : Write the sanitised report (JSON) to this file.
+	 *
+	 * Exit status: 0 = no FAIL, 1 = at least one FAIL. WARNING and UNVERIFIED do not fail the command.
+	 */
+	public function system_health( $args, $assoc ) {
+		$rep = Health::report();
+		if ( ! empty( $assoc['report'] ) ) {
+			file_put_contents( $assoc['report'], wp_json_encode( $rep, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		}
+		if ( 'json' === ( $assoc['format'] ?? 'table' ) ) {
+			\WP_CLI::log( wp_json_encode( $rep, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) );
+		} else {
+			\WP_CLI\Utils\format_items( 'table', array_map( function ( $r ) { return array( 'group' => $r['group'], 'check' => $r['label'], 'status' => $r['status'], 'detail' => mb_substr( $r['detail'], 0, 110 ) ); }, $rep['checks'] ), array( 'group', 'check', 'status', 'detail' ) );
+			\WP_CLI::log( 'PASS ' . $rep['summary']['PASS'] . ' · WARNING ' . $rep['summary']['WARNING'] . ' · FAIL ' . $rep['summary']['FAIL'] . ' · UNVERIFIED ' . $rep['summary']['UNVERIFIED'] );
+		}
+		if ( $rep['summary']['FAIL'] ) {
+			\WP_CLI::halt( 1 );
+		}
+	}
+
+	/** Move RC1 private files (uploads/tdpub-private) to the RC2 private storage. Safe to re-run. */
+	public function migrate_private() {
+		$r = Migrator::migrate_private_files();
+		\WP_CLI::log( wp_json_encode( $r ) );
+		'done' === $r['status'] ? \WP_CLI::success( $r['detail'] ) : \WP_CLI::error( $r['status'] . ': ' . $r['detail'] );
+	}
+
+	/**
+	 * Move images (and with --include-pdfs, source PDFs) of UNPUBLISHED documents to unguessable folders.
+	 *
+	 * ## OPTIONS
+	 * [--apply]
+	 * : Perform the move. Without it only a dry run is shown.
+	 * [--include-pdfs]
+	 */
+	public function relocate_media( $args, $assoc ) {
+		$rows = Migrator::relocate_media( empty( $assoc['apply'] ), ! empty( $assoc['include-pdfs'] ) );
+		\WP_CLI::log( wp_json_encode( $rows ) );
+		\WP_CLI::success( count( $rows ) . ' attachment(s) ' . ( empty( $assoc['apply'] ) ? 'would be moved (dry run)' : 'processed' ) );
+	}
 }

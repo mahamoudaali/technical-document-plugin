@@ -79,7 +79,11 @@ final class Installer {
 
 	public static function maybe_upgrade() {
 		if ( get_option( 'tdpub_db_version' ) !== DB_VERSION ) {
-			self::install_site(); // also covers sites created after network activation
+			self::install_site(); // additive (dbDelta); also covers sites created after network activation
+		}
+		// File migration is resumable and never runs on ordinary front-end page loads.
+		if ( ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) && Migrator::needs_private_migration() ) {
+			Migrator::migrate_private_files();
 		}
 		if ( get_option( 'tdpub_flush' ) ) {
 			add_action( 'init', array( __CLASS__, 'flush' ), 99 );

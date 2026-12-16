@@ -54,9 +54,28 @@ def inspect(path, max_pages=500, max_bytes=100 * 1024 * 1024):
     found = set()
     with open(path, "rb") as f:
         raw = f.read()
+    # Scan only the *structure*: stream bodies (images, fonts, page content) are binary and can contain any byte
+    # sequence by chance - a 25 MB photographic PDF otherwise matches "/JS" at random (false positive found by the
+    # RC2 corpus). Dictionaries - where an action key must live to be effective - are outside stream bodies.
+    structure = re.sub(rb"stream\r?\n.*?endstream", b"stream endstream", raw, flags=re.S)
+    del raw
     for k in DANGEROUS_KEYS:
-        if re.search(re.escape(k) + rb"(?![A-Za-z])", raw):
+        if re.search(re.escape(k) + rb"(?![A-Za-z])", structure):
             found.add(k.decode())
+    # Compressed object streams hide dictionaries from the byte scan: inspect every parsed object's keys as well.
+    bad = {k.decode() for k in DANGEROUS_KEYS}
+    try:
+        nobj = int(reader.trailer.get("/Size", 0))
+        from pypdf.generic import IndirectObject
+        for n in range(1, min(nobj, 200000)):
+            try:
+                o = reader.get_object(IndirectObject(n, 0, reader))
+            except Exception:
+                continue
+            if hasattr(o, "keys") and not hasattr(o, "get_data"):
+                found.update(bad.intersection(str(x) for x in o.keys()))
+    except Exception:
+        pass
     try:
         root = reader.trailer["/Root"]
         names = root.get("/Names")

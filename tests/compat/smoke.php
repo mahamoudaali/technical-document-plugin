@@ -2,13 +2,13 @@
 /** Compatibility smoke: full lifecycle on ANY target post type / DB / theme. wp eval-file tests/compat/smoke.php --user=admin */
 use TechDocPublisher\{Lifecycle, Settings, Jobs, Health};
 define( 'TDPUB_TESTING', true );
-define( 'FIXD', '/home/user/technical-document-publisher/tests/fixtures/pdf' );
+define( 'FIXD', getenv( 'TDP_FIX' ) ?: '/home/user/technical-document-publisher/tests/fixtures/pdf' );
 $GLOBALS['P'] = 0; $GLOBALS['F'] = 0;
 function t( $id, $n, $ok, $d = '' ) { $GLOBALS[ $ok ? 'P' : 'F' ]++; echo ( $ok ? 'PASS ' : 'FAIL ' ) . "$id $n" . ( $ok ? '' : " :: $d" ) . "\n"; }
 function imp( $f, $lang = '', $fam = '', $uniq = true ) { $t = wp_tempnam( 'x.pdf' ); copy( FIXD . "/$f", $t ); if ( $uniq ) { file_put_contents( $t, "\n%u" . wp_generate_uuid4(), FILE_APPEND ); } $id = Jobs::from_upload( array( 'name' => $f, 'tmp_name' => $t, 'size' => filesize( $t ), 'error' => 0 ), array( 'lang' => $lang, 'family_id' => $fam ) ); return is_wp_error( $id ) ? $id : Jobs::run( $id ); }
 function get( $u ) { $r = wp_remote_get( $u, array( 'timeout' => 30, 'redirection' => 3, 'cookies' => array() ) ); return is_wp_error( $r ) ? array( 0, $r->get_error_message() ) : array( wp_remote_retrieve_response_code( $r ), wp_remote_retrieve_body( $r ) ); }
 $cpt = Settings::cpt();
-update_option( Settings::OPT, array_merge( (array) get_option( Settings::OPT ), array( 'transport' => 'cli', 'python_bin' => getenv( 'TDP_PY' ) ?: 'python3', 'engine' => getenv( 'TDP_ENGINE' ) ?: 'native' ) ) );
+update_option( Settings::OPT, array_merge( (array) get_option( Settings::OPT ), 'http' === getenv( 'TDP_TRANSPORT' ) ? array( 'transport' => 'http', 'service_url' => getenv( 'TDP_SERVICE_URL' ), 'engine' => getenv( 'TDP_ENGINE' ) ?: 'native', 'timeout' => 300 ) : array( 'transport' => 'cli', 'python_bin' => getenv( 'TDP_PY' ) ?: 'python3', 'engine' => getenv( 'TDP_ENGINE' ) ?: 'native' ) ) );
 flush_rewrite_rules();
 t( 'S0', "target post type resolved ($cpt)", (bool) $cpt );
 $a = imp( 'guidelines_en.pdf', 'en' );

@@ -216,3 +216,17 @@ def test_docling_memory_starvation_never_yields_a_silent_partial_draft(tmp_path)
     assert d["ok"] or d["code"] == "PARTIAL_RESULT"
     if d["ok"]:
         assert json.load(open(tmp_path / "doc" / "ir.json"))["verification"]["coverage"] >= 0.995
+
+
+def test_preflight_reports_true_file_size_and_ignores_binary_stream_bytes(tmp_path):
+    """RC2 regression: (1) 'bytes' must be the file size; (2) random bytes inside a stream body that spell '/JS' are not active content."""
+    import os
+    from tdp_convert import preflight
+    src = os.path.join(os.path.dirname(__file__), "..", "fixtures", "pdf", "guidelines_en.pdf")
+    data = open(src, "rb").read()
+    r = preflight.inspect(src, 300, 10 * 1024 * 1024)
+    assert r["bytes"] == len(data)
+    # append a harmless stream object whose BINARY BODY contains the byte sequences /JS and /XFA, after the xref (incremental-style tail)
+    body = data + b"\n%% tail\n1000 0 obj\n<< /Length 20 >>\nstream\n/JS /XFA /Launch ...\nendstream\nendobj\n"
+    p = tmp_path / "binstream.pdf"; p.write_bytes(body)
+    assert preflight.inspect(str(p), 300, 10 * 1024 * 1024)["bytes"] == len(body)

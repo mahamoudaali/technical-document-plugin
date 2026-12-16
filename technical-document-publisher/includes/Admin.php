@@ -6,6 +6,8 @@ defined( 'ABSPATH' ) || exit;
 final class Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'add_option_tdpub_service_secret', array( __CLASS__, 'secret_no_autoload' ) );
+		add_action( 'update_option_tdpub_service_secret', array( __CLASS__, 'secret_no_autoload' ) );
 		add_action( 'admin_post_tdpub_health_report', array( __CLASS__, 'health_report' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
@@ -86,6 +88,20 @@ final class Admin {
 			$v = trim( (string) $v );
 			return '' === $v ? get_option( 'tdpub_service_secret', '' ) : $v;
 		} ) );
+	}
+
+	/**
+	 * Concept: WordPress "autoloads" options into memory on EVERY request. A secret has no business being loaded by
+	 * requests that never use it (it widens exposure to object-cache dumps, debug output, and plugins that read all options).
+	 */
+	public static function secret_no_autoload() {
+		if ( function_exists( 'wp_set_option_autoload' ) ) {
+			wp_set_option_autoload( 'tdpub_service_secret', false );
+		} else {
+			global $wpdb;
+			$wpdb->update( $wpdb->options, array( 'autoload' => 'no' ), array( 'option_name' => 'tdpub_service_secret' ) );
+			wp_cache_delete( 'alloptions', 'options' );
+		}
 	}
 
 	public static function settings_page() {

@@ -9,7 +9,6 @@
  * License:           GPL-2.0-or-later
  * Text Domain:       technical-document-publisher
  * Domain Path:       /languages
- * Network:           false
  */
 
 namespace TechDocPublisher;

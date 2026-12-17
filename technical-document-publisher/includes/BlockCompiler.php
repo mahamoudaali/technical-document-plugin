@@ -83,6 +83,10 @@ final class BlockCompiler {
 	public function runs( $runs, $strip_bold = false ) {
 		$h = '';
 		foreach ( (array) $runs as $r ) {
+			if ( ! empty( $r['br'] ) ) { // a soft line break inside a paragraph / table cell (Word: Shift+Enter)
+				$h .= '<br>';
+				continue;
+			}
 			$t = esc_html( (string) ( $r['text'] ?? '' ) );
 			if ( '' === $t ) {
 				continue;
@@ -100,6 +104,9 @@ final class BlockCompiler {
 			}
 			if ( ! empty( $r['sup'] ) ) {
 				$t = "<sup>$t</sup>";
+			}
+			if ( ! empty( $r['sub'] ) ) {
+				$t = "<sub>$t</sub>";
 			}
 			if ( ! empty( $r['href'] ) && preg_match( '#^(https?:|mailto:|tel:)#i', $r['href'] ) ) {
 				$t = '<a href="' . esc_url( $r['href'] ) . '">' . $t . '</a>';
@@ -119,7 +126,7 @@ final class BlockCompiler {
 				$attrs['start'] = $start;
 				$extra         .= ' start="' . (int) $start . '"';
 			}
-			if ( in_array( $type, array( 'a', 'A' ), true ) ) {
+			if ( in_array( $type, array( 'a', 'A', 'i', 'I' ), true ) ) {
 				$attrs['type'] = $type;
 				$extra        .= ' type="' . $type . '"';
 			}
@@ -174,6 +181,8 @@ final class BlockCompiler {
 		}
 		$cap = ! empty( $b['caption'] ) ? '<figcaption class="wp-element-caption">' . $this->runs( $b['caption'] ) . '</figcaption>' : '';
 		$attrs = wp_json_encode( array( 'id' => $im['id'], 'sizeSlug' => 'large', 'linkDestination' => 'none' ) );
-		return "<!-- wp:image $attrs -->\n<figure class=\"wp-block-image size-large\"><img src=\"" . esc_url( $im['url'] ) . '" alt="" class="wp-image-' . (int) $im['id'] . "\"/>$cap</figure>\n<!-- /wp:image -->";
+		// alt text comes from the source (Word "Alt Text" field) when the author wrote one; otherwise it stays empty and a review flag asks for it
+		$alt = isset( $b['alt'] ) && is_string( $b['alt'] ) ? esc_attr( $b['alt'] ) : '';
+		return "<!-- wp:image $attrs -->\n<figure class=\"wp-block-image size-large\"><img src=\"" . esc_url( $im['url'] ) . '" alt="' . $alt . '" class="wp-image-' . (int) $im['id'] . "\"/>$cap</figure>\n<!-- /wp:image -->";
 	}
 }

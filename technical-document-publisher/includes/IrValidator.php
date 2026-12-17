@@ -43,7 +43,7 @@ final class IrValidator {
 			if ( ! is_array( $b ) || ! in_array( $b['type'] ?? '', $types, true ) ) {
 				return $bad( 'unknown block type' );
 			}
-			if ( 'image' === $b['type'] && ( ! preg_match( '/^img-\d{4}\.png$/', $b['file'] ?? '' ) || ! is_readable( $dir . '/images/' . $b['file'] ) ) ) {
+			if ( 'image' === $b['type'] && ( ! preg_match( '/^img-\d{4}\.(png|jpg|gif|webp)$/', $b['file'] ?? '' ) || ! is_readable( $dir . '/images/' . $b['file'] ) ) ) {
 				return $bad( 'image file missing or badly named' );
 			}
 		}

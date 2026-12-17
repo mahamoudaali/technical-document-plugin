@@ -6,7 +6,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * System Health: one engine, three front ends (admin page, `wp tdpub system_health`, downloadable report).
  *
- * Statuses: PASS | WARNING | FAIL | UNVERIFIED. UNVERIFIED means "this check could not be performed here", which is
+ * Statuses: PASS | WARNING | FAIL | UNVERIFIED | OPTIONAL. OPTIONAL means "an optional feature (PDF import) is not set up". It is
+ * neither a pass nor a failure: Word (.docx) import works without it, so a site that never uses PDF is not shown a red mark.
+ * Statuses before it: UNVERIFIED means "this check could not be performed here", which is
  * different from PASS: absence of evidence is reported, never rounded up to success.
  *
  * Only checks flagged `blocks` can stop an import or publish, and only when they FAIL (the unsafe cases: missing
@@ -18,6 +20,7 @@ final class Health {
 	const WARN = 'WARNING';
 	const FAIL = 'FAIL';
 	const UNV  = 'UNVERIFIED';
+	const OPT  = 'OPTIONAL';
 
 	private static $rows = array();
 
@@ -55,6 +58,7 @@ final class Health {
 		self::check_database();
 		self::check_storage();
 		self::check_jobs();
+		self::check_docx();
 		if ( $live ) {
 			self::check_converter();
 		}
@@ -169,8 +173,24 @@ final class Health {
 		self::add( 'cron', $g, 'WP-Cron', $cron_off ? self::UNV : self::PASS, $cron_off ? 'DISABLE_WP_CRON is set: confirm a system cron triggers wp-cron.php or run `wp cron event run --due-now`' : 'enabled (jobs can also be run from the admin screen or WP-CLI)', '' );
 	}
 
+	/** The built-in Word reader needs only PHP's ZIP and DOM/XML extensions: no Python, no service. */
+	private static function check_docx() {
+		$g   = 'Word (.docx) import';
+		$zip = class_exists( '\\ZipArchive' );
+		$xml = class_exists( '\\DOMDocument' ) && function_exists( 'libxml_use_internal_errors' );
+		$gd  = function_exists( 'getimagesizefromstring' );
+		$ok  = $zip && $xml && $gd;
+		$miss = array();
+		foreach ( array( 'zip (ZipArchive)' => $zip, 'dom/libxml' => $xml, 'gd or image support' => $gd ) as $n => $has ) {
+			if ( ! $has ) {
+				$miss[] = $n;
+			}
+		}
+		self::add( 'docx_reader', $g, 'Built-in Word reader', $ok ? self::PASS : self::FAIL, $ok ? 'ZipArchive, DOM and image support present; no external software is needed for .docx files' : 'Missing PHP support: ' . implode( ', ', $miss ), 'Ask your host to enable the PHP zip and dom extensions.' );
+	}
+
 	private static function check_converter() {
-		$g = 'Converter';
+		$g = 'PDF converter (optional)';
 		$s = Settings::all();
 		$http = 'http' === $s['transport'];
 		self::add( 'transport', $g, 'Transport', self::PASS, $s['transport'], '' );
@@ -204,7 +224,8 @@ final class Health {
 		} else {
 			$h = ConverterClient::health();
 			if ( is_wp_error( $h ) ) {
-				self::add( 'cli_bin', $g, 'Converter executable', self::FAIL, $h->get_error_message(), 'Set a Python path whose environment has the converter requirements installed.' );
+				// The default local converter simply is not installed: that only affects PDF files, so it is OPTIONAL, not a failure.
+				self::add( 'cli_bin', $g, 'Converter executable', self::OPT, 'PDF import is not set up (' . $h->get_error_message() . '). Word (.docx) import is unaffected.', 'Only needed for PDF files: set a Python path with the converter requirements installed (see PREFLIGHT_GUIDE).' );
 				return;
 			}
 			self::add( 'cli_bin', $g, 'Converter executable', self::PASS, 'converter ' . ( $h['converter'] ?? '?' ), '' );
@@ -271,7 +292,7 @@ final class Health {
 	}
 
 	public static function summary( array $rows ) {
-		$c = array( self::PASS => 0, self::WARN => 0, self::FAIL => 0, self::UNV => 0 );
+		$c = array( self::PASS => 0, self::WARN => 0, self::FAIL => 0, self::UNV => 0, self::OPT => 0 );
 		foreach ( $rows as $r ) {
 			++$c[ $r['status'] ];
 		}

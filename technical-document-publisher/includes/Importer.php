@@ -14,6 +14,8 @@ final class Importer {
 		$lang   = $job['lang'] ?: ( $ir['source']['language'] ?? 'en' );
 		$att_id = (int) $job['attachment_id'];
 		$flags  = $ir['flags'];
+		$kind   = $ir['source']['kind'] ?? 'pdf'; // 'docx' when read by the built-in Word reader; Word files have no page numbers
+		$page   = 'docx' === $kind ? null : 1;
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
@@ -28,8 +30,9 @@ final class Importer {
 			$src = $dir . '/images/' . $b['file'];
 			$tmp = wp_tempnam( $b['file'] );
 			copy( $src, $tmp );
-			$id = Media::in_protected_dir( function () use ( $job, $b, $tmp, $src ) {
-				return media_handle_sideload( array( 'name' => 'tdp-' . $job['id'] . '-' . $b['file'], 'tmp_name' => $tmp, 'type' => 'image/png', 'error' => 0, 'size' => filesize( $src ) ), 0 );
+			$mime = array( 'png' => 'image/png', 'jpg' => 'image/jpeg', 'gif' => 'image/gif', 'webp' => 'image/webp' )[ strtolower( pathinfo( $b['file'], PATHINFO_EXTENSION ) ) ] ?? 'image/png';
+			$id = Media::in_protected_dir( function () use ( $job, $b, $tmp, $src, $mime ) {
+				return media_handle_sideload( array( 'name' => 'tdp-' . $job['id'] . '-' . $b['file'], 'tmp_name' => $tmp, 'type' => $mime, 'error' => 0, 'size' => filesize( $src ) ), 0 );
 			} );
 			if ( is_wp_error( $id ) ) {
 				@unlink( $tmp ); // phpcs:ignore
@@ -48,7 +51,7 @@ final class Importer {
 		$title    = $md['title']['text'] ?? '';
 		if ( '' === $title ) {
 			$title = get_the_title( $att_id ) ?: __( 'Untitled technical document', 'technical-document-publisher' );
-			$flags[] = array( 'code' => 'title_missing', 'severity' => 'warning', 'page' => 1, 'message' => __( 'No title was found; the file name was used. Set the title before publishing.', 'technical-document-publisher' ) );
+			$flags[] = array( 'code' => 'title_missing', 'severity' => 'warning', 'page' => $page, 'message' => __( 'No title was found; the file name was used. Set the title before publishing.', 'technical-document-publisher' ) );
 		}
 		$family = $job['family_id'] ?: Lifecycle::uuid();
 		$slug   = '';
@@ -60,17 +63,17 @@ final class Importer {
 		$version = $md['version']['text'] ?? '';
 		if ( '' === $version ) {
 			$version = '1.0';
-			$flags[] = array( 'code' => 'version_defaulted', 'severity' => 'warning', 'page' => 1, 'message' => __( 'No version number was found in the PDF; "1.0" was used. Set the correct version.', 'technical-document-publisher' ) );
+			$flags[] = array( 'code' => 'version_defaulted', 'severity' => 'warning', 'page' => $page, 'message' => __( 'No version number was found in the source document; "1.0" was used. Set the correct version.', 'technical-document-publisher' ) );
 		}
 		$date = self::parse_date( $md['date']['text'] ?? '' );
 		if ( ! $date ) {
 			$date    = gmdate( 'Y-m-d' );
-			$flags[] = array( 'code' => 'date_defaulted', 'severity' => 'info', 'page' => 1, 'message' => __( 'No publication date was found in the PDF; today was used. Adjust if needed.', 'technical-document-publisher' ) );
+			$flags[] = array( 'code' => 'date_defaulted', 'severity' => 'info', 'page' => $page, 'message' => __( 'No publication date was found in the source document; today was used. Adjust if needed.', 'technical-document-publisher' ) );
 		}
 		if ( $job['family_id'] ) {
 			foreach ( Lifecycle::versions( $family, $lang, null, array( 'post_status' => 'any' ) ) as $v ) {
 				if ( Lifecycle::meta( $v->ID, 'version' ) === $version ) {
-					$flags[] = array( 'code' => 'version_exists', 'severity' => 'warning', 'page' => 1, 'message' => sprintf( /* translators: %s version */ __( 'Version %s already exists in this document family. Change the version number.', 'technical-document-publisher' ), $version ) );
+					$flags[] = array( 'code' => 'version_exists', 'severity' => 'warning', 'page' => $page, 'message' => sprintf( /* translators: %s version */ __( 'Version %s already exists in this document family. Change the version number.', 'technical-document-publisher' ), $version ) );
 					break;
 				}
 			}
@@ -101,7 +104,8 @@ final class Importer {
 		update_post_meta( $post_id, $M . 'comments', __( 'Published Document', 'technical-document-publisher' ) );
 		update_post_meta( $post_id, $M . 'description', $md['description']['text'] ?? '' );
 		update_post_meta( $post_id, $M . 'lifecycle', 'draft' );
-		update_post_meta( $post_id, $M . 'pdf_id', $att_id );
+		update_post_meta( $post_id, $M . 'source_type', 'docx' === $kind ? 'docx' : 'pdf' );
+		update_post_meta( $post_id, $M . 'pdf_id', $att_id ); // historical key name: holds the attachment id of the source file (Word or PDF)
 		update_post_meta( $post_id, $M . 'pdf_sha256', $job['sha256'] );
 		update_post_meta( $post_id, $M . 'job_id', (int) $job['id'] );
 		update_post_meta( $post_id, $M . 'review', wp_slash( wp_json_encode( array(

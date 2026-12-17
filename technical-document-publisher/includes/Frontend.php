@@ -123,7 +123,8 @@ final class Frontend {
 			'description' => Lifecycle::meta( $id, 'description' ),
 			'version'     => Lifecycle::meta( $id, 'version' ),
 			'comments'    => Lifecycle::meta( $id, 'comments' ),
-			'pdf_url'     => $pdf ? wp_get_attachment_url( $pdf ) : '',
+			'pdf_url'     => $pdf ? wp_get_attachment_url( $pdf ) : '', // historical key name: the original source file (Word or PDF)
+			'src_type'    => 'docx' === Lifecycle::meta( $id, 'source_type' ) ? 'docx' : 'pdf',
 			'pdf_size'    => $pdf && ( $f = get_attached_file( $pdf ) ) && file_exists( $f ) ? size_format( filesize( $f ), 1 ) : '',
 			'lifecycle'   => $lifecycle,
 			'current_url' => $current_url,

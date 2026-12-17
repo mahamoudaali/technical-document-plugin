@@ -6,7 +6,7 @@ defined( 'ABSPATH' ) || exit;
 /** wp tdpub <command> — operations without a browser. Runs with the CLI user's own capabilities (use --user=). */
 final class Cli {
 	/**
-	 * Import a PDF into an unpublished draft.
+	 * Import a Word (.docx) or PDF file into an unpublished draft.
 	 *
 	 * ## OPTIONS
 	 * <file>
@@ -89,7 +89,7 @@ final class Cli {
 			\WP_CLI::log( wp_json_encode( $rep, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) );
 		} else {
 			\WP_CLI\Utils\format_items( 'table', array_map( function ( $r ) { return array( 'group' => $r['group'], 'check' => $r['label'], 'status' => $r['status'], 'detail' => mb_substr( $r['detail'], 0, 110 ) ); }, $rep['checks'] ), array( 'group', 'check', 'status', 'detail' ) );
-			\WP_CLI::log( 'PASS ' . $rep['summary']['PASS'] . ' · WARNING ' . $rep['summary']['WARNING'] . ' · FAIL ' . $rep['summary']['FAIL'] . ' · UNVERIFIED ' . $rep['summary']['UNVERIFIED'] );
+			\WP_CLI::log( 'PASS ' . $rep['summary']['PASS'] . ' · WARNING ' . $rep['summary']['WARNING'] . ' · FAIL ' . $rep['summary']['FAIL'] . ' · UNVERIFIED ' . $rep['summary']['UNVERIFIED'] . ' · OPTIONAL ' . $rep['summary']['OPTIONAL'] );
 		}
 		if ( $rep['summary']['FAIL'] ) {
 			\WP_CLI::halt( 1 );

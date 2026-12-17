@@ -2,7 +2,7 @@
 /**
  * Template B — Technical Document (fixed). Header/navigation/footer come from the active theme.
  * Order: breadcrumbs, title, date|category|classification, two columns [hr, description+version, publication table,
- * inline TOC, body, original PDF] | [hr, Version history].
+ * inline TOC, body, original document] | [hr, Version history].
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -88,10 +88,10 @@ while ( have_posts() ) :
 			<p class="tdpub__download">
 				<a href="<?php echo esc_url( $v['pdf_url'] ); ?>" download>
 					<?php
-					echo esc_html( Labels::get( 'download', $v['lang'] ) );
+					echo esc_html( Labels::get( 'docx' === $v['src_type'] ? 'download_docx' : 'download', $v['lang'] ) );
 					?>
 				</a>
-				<span class="tdpub__filemeta">(PDF<?php echo $v['pdf_size'] ? ', ' . esc_html( $v['pdf_size'] ) : ''; ?>)</span>
+				<span class="tdpub__filemeta">(<?php echo 'docx' === $v['src_type'] ? 'DOCX' : 'PDF'; echo $v['pdf_size'] ? ', ' . esc_html( $v['pdf_size'] ) : ''; ?>)</span>
 			</p>
 			<?php endif; ?>
 		</div>

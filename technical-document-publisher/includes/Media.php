@@ -54,7 +54,7 @@ final class Media {
 		return $r;
 	}
 
-	/** Capability-checked download of a document's original PDF (works for drafts; the file URL is never exposed). */
+	/** Capability-checked download of a document's original source file (Word or PDF) (works for drafts; the file URL is never exposed). */
 	public static function download() {
 		$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( ! $post_id || ! wp_verify_nonce( isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '', 'tdpub_download_' . $post_id ) ) {
@@ -66,10 +66,10 @@ final class Media {
 		$att  = (int) get_post_meta( $post_id, '_tdpub_pdf_id', true );
 		$file = $att ? get_attached_file( $att ) : '';
 		if ( ! $file || ! is_readable( $file ) ) {
-			wp_die( esc_html__( 'The original PDF is not available.', 'technical-document-publisher' ), '', array( 'response' => 404 ) );
+			wp_die( esc_html__( 'The original document is not available.', 'technical-document-publisher' ), '', array( 'response' => 404 ) );
 		}
 		nocache_headers();
-		header( 'Content-Type: application/pdf' );
+		header( 'Content-Type: ' . ( 'docx' === get_post_meta( $post_id, '_tdpub_source_type', true ) ? Source::DOCX_MIME : Source::PDF_MIME ) );
 		header( 'X-Content-Type-Options: nosniff' );
 		header( 'Content-Disposition: attachment; filename="' . rawurlencode( sanitize_file_name( basename( $file ) ) ) . '"' );
 		header( 'Content-Length: ' . filesize( $file ) );

@@ -12,7 +12,7 @@
     function say(t, cls) { status.className = 'tdp-status ' + (cls || ''); status.textContent = t; }
     if (pick && window.wp && wp.media) {
       pick.addEventListener('click', function () {
-        var f = wp.media({ title: C.i18n.pick, library: { type: 'application/pdf' }, multiple: false });
+        var f = wp.media({ title: C.i18n.pick, library: { type: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/pdf'] }, multiple: false });
         f.on('select', function () { var a = f.state().get('selection').first().toJSON(); document.getElementById('tdp-att').value = a.id; document.getElementById('tdp-picked').textContent = a.filename; });
         f.open();
       });
@@ -20,7 +20,7 @@
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var fd = new FormData(), file = document.getElementById('tdp-file').files[0], att = document.getElementById('tdp-att').value;
-      if (file) fd.append('file', file); else if (att) fd.append('attachment_id', att); else { say('Choose a PDF first.', 'err'); return; }
+      if (file) fd.append('file', file); else if (att) fd.append('attachment_id', att); else { say('Choose a Word or PDF file first.', 'err'); return; }
       ['lang', 'fam', 'category', 'classification'].forEach(function (k) { var el = document.getElementById('tdp-' + k); if (el) fd.append(k === 'fam' ? 'family_id' : k, el.value); });
       document.getElementById('tdp-go').disabled = true; say(C.i18n.queued);
       api('/imports', { method: 'POST', body: fd }).then(function (job) { poll(job.id, 0); }).catch(function (e) { say(e.message, 'err'); document.getElementById('tdp-go').disabled = false; });

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 — DOCX-first import (see DOCX_FIRST.md)
+- **Added:** built-in pure-PHP Word (.docx) reader: no Python/Docker/service. PDF import stays as an optional path. Same IR, lifecycle, template and security model.
+- **Added:** `Source` intake (content must match extension), `source_type` meta, Word-specific review flags, completeness gate, Health "Word import" check and `OPTIONAL` status.
+- **Changed:** admin/REST/CLI wording says "Word or PDF"; front end says "original Word document (DOCX)" for Word sources (PDF pages unchanged); flags show page numbers only when a page exists; image alt text is now emitted; compiler supports line breaks, subscripts, roman list types.
+- **Changed:** a missing local converter is OPTIONAL, not FAIL, in System Health.
+- Schema unchanged (DB version 2). Version 1.1.0 → 1.2.0.
+
 ## RC2 — reliability, compatibility and deployment assurance (plugin 1.1.0, converter 1.1.0, schema 2)
 Branch `claude/rc2-reliability`, from the frozen RC1 baseline (`c8430fb`; verified RC1 source `b3b575c`). **No new publishing features, no new template.** RC1 artefacts and checksums are unchanged.
 

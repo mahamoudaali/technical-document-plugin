@@ -25,7 +25,7 @@ final class Admin {
 	public static function menu() {
 		$cpt = Settings::cpt();
 		if ( $cpt ) {
-			add_submenu_page( 'edit.php?post_type=' . $cpt, __( 'Import PDF', 'technical-document-publisher' ), __( 'Import PDF', 'technical-document-publisher' ), Caps::IMPORT, 'tdpub-import', array( __CLASS__, 'import_page' ) );
+			add_submenu_page( 'edit.php?post_type=' . $cpt, __( 'Import document', 'technical-document-publisher' ), __( 'Import document', 'technical-document-publisher' ), Caps::IMPORT, 'tdpub-import', array( __CLASS__, 'import_page' ) );
 		}
 		add_submenu_page( 'options-general.php', __( 'Technical Documents — System Health', 'technical-document-publisher' ), __( 'Tech Docs Health', 'technical-document-publisher' ), 'manage_options', 'tdpub-health', array( __CLASS__, 'health_page' ) );
 		add_options_page( __( 'Technical Document Publisher', 'technical-document-publisher' ), __( 'Technical Documents', 'technical-document-publisher' ), 'manage_options', 'tdpub-settings', array( __CLASS__, 'settings_page' ) );
@@ -49,10 +49,10 @@ final class Admin {
 		}
 		$rows = Health::run( true );
 		$sum  = Health::summary( $rows );
-		$cls  = array( 'PASS' => 'notice-success', 'WARNING' => 'notice-warning', 'FAIL' => 'notice-error', 'UNVERIFIED' => 'notice-info' );
+		$cls  = array( 'PASS' => 'notice-success', 'WARNING' => 'notice-warning', 'FAIL' => 'notice-error', 'UNVERIFIED' => 'notice-info', 'OPTIONAL' => 'notice-info' );
 		echo '<div class="wrap"><h1>' . esc_html__( 'Technical Documents — System Health', 'technical-document-publisher' ) . '</h1>';
-		echo '<p role="status">' . esc_html( sprintf( 'PASS %d · WARNING %d · FAIL %d · UNVERIFIED %d', $sum['PASS'], $sum['WARNING'], $sum['FAIL'], $sum['UNVERIFIED'] ) ) . '</p>';
-		echo '<p>' . esc_html__( 'FAIL on a checkpoint marked "blocks" disables importing/publishing only; the public site is never affected. UNVERIFIED means the check could not be performed here — it is not a pass.', 'technical-document-publisher' ) . '</p>';
+		echo '<p role="status">' . esc_html( sprintf( 'PASS %d · WARNING %d · FAIL %d · UNVERIFIED %d · OPTIONAL %d', $sum['PASS'], $sum['WARNING'], $sum['FAIL'], $sum['UNVERIFIED'], $sum['OPTIONAL'] ) ) . '</p>';
+		echo '<p>' . esc_html__( 'FAIL on a checkpoint marked "blocks" disables importing/publishing only; the public site is never affected. UNVERIFIED means the check could not be performed here — it is not a pass. OPTIONAL means a feature you may not need (PDF import) is not set up; Word import still works.', 'technical-document-publisher' ) . '</p>';
 		echo '<table class="widefat striped tdp-health"><caption class="screen-reader-text">' . esc_html__( 'System Health checks', 'technical-document-publisher' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Area', 'technical-document-publisher' ) . '</th><th scope="col">' . esc_html__( 'Check', 'technical-document-publisher' ) . '</th><th scope="col">' . esc_html__( 'Status', 'technical-document-publisher' ) . '</th><th scope="col">' . esc_html__( 'Detail', 'technical-document-publisher' ) . '</th></tr></thead><tbody>';
 		foreach ( $rows as $r ) {
 			echo '<tr data-check="' . esc_attr( $r['id'] ) . '"><td>' . esc_html( $r['group'] ) . '</td><td>' . esc_html( $r['label'] ) . ( $r['blocks'] ? ' <em>(' . esc_html__( 'blocks import/publish when FAIL', 'technical-document-publisher' ) . ')</em>' : '' ) . '</td><td><strong class="tdp-status-' . esc_attr( strtolower( $r['status'] ) ) . '">' . esc_html( $r['status'] ) . '</strong></td><td>' . esc_html( $r['detail'] ) . ( $r['remedy'] && 'PASS' !== $r['status'] ? '<br><small>' . esc_html( $r['remedy'] ) . '</small>' : '' ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput
@@ -76,7 +76,7 @@ final class Admin {
 			wp_enqueue_script( 'tdpub-admin', TDPUB_URL . 'assets/js/admin.js', array(), VERSION, true );
 			wp_localize_script( 'tdpub-admin', 'TDPUB', array(
 				'rest' => esc_url_raw( rest_url( Rest::NS ) ), 'nonce' => wp_create_nonce( 'wp_rest' ),
-				'i18n' => array( 'queued' => __( 'Queued…', 'technical-document-publisher' ), 'running' => __( 'Converting…', 'technical-document-publisher' ), 'succeeded' => __( 'Draft created.', 'technical-document-publisher' ), 'failed' => __( 'Failed', 'technical-document-publisher' ), 'open' => __( 'Open draft for review', 'technical-document-publisher' ), 'pick' => __( 'Choose PDF from Media Library', 'technical-document-publisher' ), 'publishing' => __( 'Publishing…', 'technical-document-publisher' ), 'published' => __( 'Published as the current version.', 'technical-document-publisher' ), 'confirm' => __( 'Publish this version? Any current version of this document in this language will be marked as superseded.', 'technical-document-publisher' ) ),
+				'i18n' => array( 'queued' => __( 'Queued…', 'technical-document-publisher' ), 'running' => __( 'Converting…', 'technical-document-publisher' ), 'succeeded' => __( 'Draft created.', 'technical-document-publisher' ), 'failed' => __( 'Failed', 'technical-document-publisher' ), 'open' => __( 'Open draft for review', 'technical-document-publisher' ), 'pick' => __( 'Choose a Word or PDF file from the Media Library', 'technical-document-publisher' ), 'publishing' => __( 'Publishing…', 'technical-document-publisher' ), 'published' => __( 'Published as the current version.', 'technical-document-publisher' ), 'confirm' => __( 'Publish this version? Any current version of this document in this language will be marked as superseded.', 'technical-document-publisher' ) ),
 			) );
 		}
 	}
@@ -131,7 +131,7 @@ final class Admin {
 			echo '<option value="' . esc_attr( $k ) . '"' . selected( $s['engine'], $k, false ) . '>' . esc_html( $l ) . '</option>';
 		}
 		echo '</select></td></tr>';
-		$f( 'max_upload_mb', __( 'Max PDF size (MB)', 'technical-document-publisher' ), 'number' );
+		$f( 'max_upload_mb', __( 'Max file size (MB)', 'technical-document-publisher' ), 'number' );
 		$f( 'max_pages', __( 'Max pages', 'technical-document-publisher' ), 'number' );
 		$f( 'timeout', __( 'Conversion timeout (seconds)', 'technical-document-publisher' ), 'number' );
 		$f( 'max_attempts', __( 'Max attempts for transient failures', 'technical-document-publisher' ), 'number' );
@@ -163,10 +163,10 @@ final class Admin {
 		}
 		$tx   = Settings::taxonomies();
 		$docs = get_posts( array( 'post_type' => Settings::cpt(), 'post_status' => 'publish', 'numberposts' => 200, 'meta_query' => array( array( 'key' => Lifecycle::M . 'lifecycle', 'value' => 'current' ) ), 'suppress_filters' => true ) ); // phpcs:ignore
-		echo '<div class="wrap tdpub-admin"><h1>' . esc_html__( 'Import technical document from PDF', 'technical-document-publisher' ) . '</h1>';
-		echo '<p>' . esc_html__( 'The PDF is converted into an editable draft. Nothing is published until you review the draft and publish it.', 'technical-document-publisher' ) . '</p>';
+		echo '<div class="wrap tdpub-admin"><h1>' . esc_html__( 'Import technical document from Word or PDF', 'technical-document-publisher' ) . '</h1>';
+		echo '<p>' . esc_html__( 'A Word (.docx) file is converted into an editable draft with no extra software. PDF files also work if the optional converter is installed. Nothing is published until you review the draft and publish it.', 'technical-document-publisher' ) . '</p>';
 		echo '<form id="tdpub-import" class="tdpub-form" enctype="multipart/form-data" novalidate><table class="form-table" role="presentation">';
-		echo '<tr><th scope="row"><label for="tdp-file">' . esc_html__( 'PDF file', 'technical-document-publisher' ) . '</label></th><td><input type="file" id="tdp-file" accept="application/pdf,.pdf"> <button type="button" class="button" id="tdp-pick">' . esc_html__( 'Choose from Media Library', 'technical-document-publisher' ) . '</button> <span id="tdp-picked" aria-live="polite"></span><input type="hidden" id="tdp-att" value=""></td></tr>';
+		echo '<tr><th scope="row"><label for="tdp-file">' . esc_html__( 'Word or PDF file', 'technical-document-publisher' ) . '</label></th><td><input type="file" id="tdp-file" accept=".docx,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"> <button type="button" class="button" id="tdp-pick">' . esc_html__( 'Choose from Media Library', 'technical-document-publisher' ) . '</button> <span id="tdp-picked" aria-live="polite"></span><input type="hidden" id="tdp-att" value=""></td></tr>';
 		echo '<tr><th scope="row"><label for="tdp-lang">' . esc_html__( 'Document language', 'technical-document-publisher' ) . '</label></th><td><select id="tdp-lang"><option value="">' . esc_html__( 'Detect automatically', 'technical-document-publisher' ) . '</option>';
 		foreach ( self::languages() as $c => $n ) {
 			echo '<option value="' . esc_attr( $c ) . '">' . esc_html( $n ) . '</option>';
@@ -202,7 +202,7 @@ final class Admin {
 
 	public static function render_box( $post ) {
 		if ( ! Lifecycle::is_managed( $post->ID ) ) {
-			echo '<p>' . esc_html__( 'This document was not created by the PDF importer and uses the standard theme template.', 'technical-document-publisher' ) . '</p>';
+			echo '<p>' . esc_html__( 'This document was not created by the document importer and uses the standard theme template.', 'technical-document-publisher' ) . '</p>';
 			return;
 		}
 		wp_nonce_field( 'tdpub_save_' . $post->ID, 'tdpub_nonce' );
@@ -217,7 +217,7 @@ final class Admin {
 		echo '<p><label>' . esc_html__( 'Description (italic block under the title)', 'technical-document-publisher' ) . '<br><textarea class="large-text" rows="2" name="tdpub_description">' . esc_textarea( $m( 'description' ) ) . '</textarea></label></p>';
 		$pdf = (int) $m( 'pdf_id' );
 		if ( $pdf ) {
-			echo '<p>' . esc_html__( 'Original PDF:', 'technical-document-publisher' ) . ' <a href="' . esc_url( 'publish' === $post->post_status ? wp_get_attachment_url( $pdf ) : Media::download_url( $post->ID ) ) . '">' . esc_html( basename( get_attached_file( $pdf ) ) ) . '</a> · SHA-256 <code>' . esc_html( substr( $m( 'pdf_sha256' ), 0, 16 ) ) . '…</code></p>';
+			echo '<p>' . esc_html__( 'Original document:', 'technical-document-publisher' ) . ' <a href="' . esc_url( 'publish' === $post->post_status ? wp_get_attachment_url( $pdf ) : Media::download_url( $post->ID ) ) . '">' . esc_html( basename( get_attached_file( $pdf ) ) ) . '</a> · SHA-256 <code>' . esc_html( substr( $m( 'pdf_sha256' ), 0, 16 ) ) . '…</code></p>';
 		}
 		if ( 'current' !== $m( 'lifecycle' ) && Caps::can_publish( $post->ID ) ) {
 			echo '<p><button type="button" class="button button-primary" id="tdp-publish" data-id="' . (int) $post->ID . '">' . esc_html__( 'Publish as current version', 'technical-document-publisher' ) . '</button> <span id="tdp-publish-status" role="status" aria-live="polite"></span></p>';
@@ -229,7 +229,7 @@ final class Admin {
 			if ( ! empty( $rev['flags'] ) ) {
 				echo '<ul class="tdp-flags">';
 				foreach ( $rev['flags'] as $f ) {
-					printf( '<li class="sev-%s"><strong>%s</strong> p.%s — %s</li>', esc_attr( $f['severity'] ), esc_html( $f['code'] ), esc_html( (string) ( $f['page'] ?? '' ) ), esc_html( $f['message'] ) );
+					printf( '<li class="sev-%s"><strong>%s</strong>%s — %s</li>', esc_attr( $f['severity'] ), esc_html( $f['code'] ), isset( $f['page'] ) && '' !== (string) $f['page'] ? ' p.' . esc_html( (string) $f['page'] ) : '', esc_html( $f['message'] ) );
 				}
 				echo '</ul>';
 			}

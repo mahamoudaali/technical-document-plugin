@@ -52,3 +52,5 @@ Format: context → decision → consequence. Each decision includes the concept
 **D24. The template wrapper sets its own background.** A fixed foreground palette needs a fixed background to have a defined contrast ratio.
 
 **D25. Test databases are per-site.** The RC2 matrix initially shared one database name per engine, so a later rebuild silently replaced an earlier site's data. Each site now has its own database; earlier per-combination results were taken immediately after each build and remain valid, but only per-site databases allow several sites to be tested at once.
+
+**D-DOCX. DOCX-first, PDF optional (product owner: "build it DOCX-first with PDF optional").** Context: the PDF path needs Python/Docling, which a non-technical administrator cannot be expected to install. *Concept:* a .docx stores structure, a PDF stores ink positions, so Word can be read deterministically in pure PHP. *Decision:* a native reader emitting the existing IR 1.0; everything downstream is shared. *Consequence:* zero-setup default; PDF unchanged and optional; scope change relative to the original PDF-only PBI, recorded here and in DOCX_FIRST.md.

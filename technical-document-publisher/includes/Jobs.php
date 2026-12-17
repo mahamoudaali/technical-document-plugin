@@ -57,7 +57,7 @@ final class Jobs {
 		$key = 'import:' . $sha;
 		$tok = Lock::acquire( $key, 300 );
 		if ( ! $tok ) {
-			return new \WP_Error( 'tdpub_duplicate', __( 'This PDF is already being imported.', 'technical-document-publisher' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'tdpub_duplicate', __( 'This file is already being imported.', 'technical-document-publisher' ), array( 'status' => 409 ) );
 		}
 		try {
 			return $fn();
@@ -87,30 +87,29 @@ final class Jobs {
 		if ( ! empty( $file['error'] ) || empty( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) && ! defined( 'TDPUB_TESTING' ) ) {
 			return new \WP_Error( 'tdpub_upload', __( 'The upload failed.', 'technical-document-publisher' ), array( 'status' => 400 ) );
 		}
-		if ( strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) ) !== 'pdf' ) {
-			return new \WP_Error( 'tdpub_not_pdf', __( 'Only .pdf files are accepted.', 'technical-document-publisher' ), array( 'status' => 415 ) );
-		}
-		$ok = self::basic_pdf_check( $file['tmp_name'], (int) $file['size'] );
-		if ( is_wp_error( $ok ) ) {
-			return $ok;
+		$kind = Source::check( $file['tmp_name'], (int) $file['size'], $file['name'] );
+		if ( is_wp_error( $kind ) ) {
+			return $kind;
 		}
 		$sha = hash_file( 'sha256', $file['tmp_name'] );
 		$dup = self::duplicate( $sha, $args['lang'] ?? '' );
 		if ( is_wp_error( $dup ) ) {
 			return $dup;
 		}
-		$ins = ConverterClient::inspect( $file['tmp_name'] );
-		if ( is_wp_error( $ins ) ) {
-			return self::inspect_error( $ins );
+		if ( 'pdf' === $kind ) { // Word files are read by the built-in reader (no external service)
+			$ins = ConverterClient::inspect( $file['tmp_name'] );
+			if ( is_wp_error( $ins ) ) {
+				return self::inspect_error( $ins );
+			}
 		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
-		add_filter( 'upload_mimes', array( __CLASS__, 'only_pdf' ), 99 );
+		add_filter( 'upload_mimes', array( Source::class, 'upload_mimes' ), 99 );
 		$id = Media::in_protected_dir( function () use ( $file ) {
-			return media_handle_sideload( array( 'name' => sanitize_file_name( $file['name'] ), 'tmp_name' => $file['tmp_name'], 'type' => 'application/pdf', 'error' => 0, 'size' => $file['size'] ), 0, null, array( 'test_form' => false, 'test_type' => true ) );
+			return media_handle_sideload( array( 'name' => sanitize_file_name( $file['name'] ), 'tmp_name' => $file['tmp_name'], 'type' => Source::mime( $kind ), 'error' => 0, 'size' => $file['size'] ), 0, null, array( 'test_form' => false, 'test_type' => true ) );
 		} );
-		remove_filter( 'upload_mimes', array( __CLASS__, 'only_pdf' ), 99 );
+		remove_filter( 'upload_mimes', array( Source::class, 'upload_mimes' ), 99 );
 		if ( is_wp_error( $id ) ) {
 			return $id;
 		}
@@ -122,11 +121,14 @@ final class Jobs {
 		$d    = $e->get_error_data();
 		$code = $d['code'] ?? '';
 		if ( in_array( $code, array( 'SPAWN_FAILED', 'INTERNAL_ERROR', 'PROC_DISABLED', 'TIMEOUT' ), true ) ) {
-			return new \WP_Error( 'tdpub_service_unavailable', $e->get_error_message(), array( 'status' => 503, 'code' => $code ) );
+			// Word files never reach this point; only PDF import needs the optional converter, so say so plainly.
+			$msg = __( 'PDF import needs the optional PDF converter, which is not available right now. Word (.docx) files work without it.', 'technical-document-publisher' ) . ' (' . $e->get_error_message() . ')';
+			return new \WP_Error( 'tdpub_service_unavailable', $msg, array( 'status' => 503, 'code' => $code ) );
 		}
 		return new \WP_Error( 'tdpub_rejected', $e->get_error_message(), array( 'status' => 422, 'code' => $code ) );
 	}
 
+	/** Kept for backward compatibility; Source::upload_mimes() is used now. */
 	public static function only_pdf() {
 		return array( 'pdf' => 'application/pdf' );
 	}
@@ -151,8 +153,8 @@ final class Jobs {
 			return PrivateStorage::error();
 		}
 		$id = (int) $id;
-		if ( 'attachment' !== get_post_type( $id ) || 'application/pdf' !== get_post_mime_type( $id ) ) {
-			return new \WP_Error( 'tdpub_not_pdf', __( 'That Media Library item is not a PDF.', 'technical-document-publisher' ), array( 'status' => 415 ) );
+		if ( 'attachment' !== get_post_type( $id ) || '' === Source::kind_from_mime( get_post_mime_type( $id ) ) ) {
+			return new \WP_Error( 'tdpub_not_pdf', __( 'That Media Library item is not a Word (.docx) or PDF file.', 'technical-document-publisher' ), array( 'status' => 415 ) );
 		}
 		if ( ! current_user_can( 'edit_post', $id ) ) {
 			return new \WP_Error( 'tdpub_forbidden', __( 'You may not use that file.', 'technical-document-publisher' ), array( 'status' => 403 ) );
@@ -161,18 +163,20 @@ final class Jobs {
 		if ( ! $path || ! is_readable( $path ) ) {
 			return new \WP_Error( 'tdpub_missing', __( 'The file is missing from the uploads folder.', 'technical-document-publisher' ), array( 'status' => 404 ) );
 		}
-		$ok = self::basic_pdf_check( $path, filesize( $path ) );
-		if ( is_wp_error( $ok ) ) {
-			return $ok;
+		$kind = Source::check( $path, filesize( $path ), $path );
+		if ( is_wp_error( $kind ) ) {
+			return $kind;
 		}
 		$sha = hash_file( 'sha256', $path );
 		$dup = self::duplicate( $sha, $args['lang'] ?? '' );
 		if ( is_wp_error( $dup ) ) {
 			return $dup;
 		}
-		$ins = ConverterClient::inspect( $path );
-		if ( is_wp_error( $ins ) ) {
-			return self::inspect_error( $ins );
+		if ( 'pdf' === $kind ) {
+			$ins = ConverterClient::inspect( $path );
+			if ( is_wp_error( $ins ) ) {
+				return self::inspect_error( $ins );
+			}
 		}
 		return self::enqueue( $id, $sha, $args );
 	}
@@ -185,11 +189,11 @@ final class Jobs {
 		}
 		$job = $wpdb->get_row( $wpdb->prepare( 'SELECT id FROM ' . self::t() . " WHERE sha256=%s AND status IN ('queued','running') LIMIT 1", $sha ), ARRAY_A );
 		if ( $job ) {
-			return new \WP_Error( 'tdpub_duplicate', sprintf( /* translators: %d job id */ __( 'This PDF is already being imported (job #%d).', 'technical-document-publisher' ), $job['id'] ), array( 'status' => 409 ) );
+			return new \WP_Error( 'tdpub_duplicate', sprintf( /* translators: %d job id */ __( 'This file is already being imported (job #%d).', 'technical-document-publisher' ), $job['id'] ), array( 'status' => 409 ) );
 		}
 		$ids = get_posts( array( 'post_type' => Settings::cpt() ?: 'post', 'post_status' => array( 'draft', 'pending', 'publish', 'future', 'private' ), 'posts_per_page' => 1, 'fields' => 'ids', 'meta_query' => array( array( 'key' => Lifecycle::M . 'pdf_sha256', 'value' => $sha ) ), 'suppress_filters' => true ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 		if ( $ids && ( ! $lang || Lifecycle::meta( $ids[0], 'lang' ) === $lang ) ) {
-			return new \WP_Error( 'tdpub_duplicate', sprintf( /* translators: %d post id */ __( 'This exact PDF was already imported (document #%d).', 'technical-document-publisher' ), $ids[0] ), array( 'status' => 409, 'post_id' => $ids[0] ) );
+			return new \WP_Error( 'tdpub_duplicate', sprintf( /* translators: %d post id */ __( 'This exact file was already imported (document #%d).', 'technical-document-publisher' ), $ids[0] ), array( 'status' => 409, 'post_id' => $ids[0] ) );
 		}
 		return true;
 	}
@@ -252,9 +256,10 @@ final class Jobs {
 		$file = get_attached_file( (int) $job['attachment_id'] );
 		$res  = null;
 		if ( ! $file || ! is_readable( $file ) || hash_file( 'sha256', $file ) !== $job['sha256'] ) {
-			return self::fail( $job, 'SOURCE_CHANGED', __( 'The PDF is missing or changed since it was queued.', 'technical-document-publisher' ), false );
+			return self::fail( $job, 'SOURCE_CHANGED', __( 'The source file is missing or changed since it was queued.', 'technical-document-publisher' ), false );
 		}
-		$r = ConverterClient::convert( $file, $job['lang'], $id );
+		$kind = Source::kind_from_bytes( $file );
+		$r    = 'docx' === $kind ? Docx\Reader::convert( $file, $job['lang'], $id ) : ConverterClient::convert( $file, $job['lang'], $id );
 		if ( is_wp_error( $r ) ) {
 			$d = $r->get_error_data();
 			return self::fail( $job, $d['code'] ?? 'FAILED', $r->get_error_message(), ! empty( $d['retryable'] ) );

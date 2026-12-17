@@ -15,7 +15,7 @@ const phpErr = t => /(Warning|Notice|Deprecated|Fatal error|Parse error):/.test(
   // import page: invalid first
   await p.goto(`${BASE}/wp-admin/edit.php?post_type=document&page=tdpub-import`);
   ok('import page renders without PHP notices', (await p.locator('#tdpub-import').count()) === 1 && !phpErr(await p.content()));
-  await p.click('#tdp-go'); ok('no file -> asks to choose a PDF', /Choose a PDF/.test(await p.textContent('#tdp-status')));
+  await p.click('#tdp-go'); ok('no file -> asks to choose a Word or PDF file', /Choose a Word or PDF/.test(await p.textContent('#tdp-status')));
   await p.setInputFiles('#tdp-file', BAD); await p.click('#tdp-go');
   await p.waitForFunction(() => /err/.test(document.getElementById('tdp-status').className), null, { timeout: 30000 });
   ok('invalid file rejected with message in UI', (await p.textContent('#tdp-status')).length > 5, await p.textContent('#tdp-status'));

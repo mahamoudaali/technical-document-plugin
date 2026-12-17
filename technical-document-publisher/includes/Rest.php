@@ -50,7 +50,7 @@ final class Rest {
 		} elseif ( $r->get_param( 'attachment_id' ) ) {
 			$id = Jobs::from_attachment( (int) $r->get_param( 'attachment_id' ), $args );
 		} else {
-			return new \WP_Error( 'tdpub_nofile', __( 'Provide a PDF file or a Media Library attachment.', 'technical-document-publisher' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'tdpub_nofile', __( 'Provide a Word (.docx) or PDF file, or a Media Library attachment.', 'technical-document-publisher' ), array( 'status' => 400 ) );
 		}
 		if ( is_wp_error( $id ) ) {
 			return $id;

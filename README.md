@@ -4,6 +4,8 @@ A standalone WordPress plugin that turns an uploaded PDF into an **editable, unp
 
 > **Status: RC2 — PARTIALLY COMPLETE, offline engineering verified; target-environment acceptance NOT done. Not verified for production.** RC2 closes the two RC1 known issues (Docker image, private-file exposure) and adds System Health, a compatibility matrix, failure injection, a security review and upgrade/rollback evidence — all executed in an offline test environment. WPML, Stackable, the real government theme, reference-site visual parity and client infrastructure are **unverified**. See `HANDOVER.md` and `ACCEPTANCE_CRITERIA.md` for exactly what was and was not verified. Nothing here has been deployed or tested against the live reference-site/government systems.
 
+> **1.2.0:** Word (.docx) is now the zero-setup default; PDF import is optional. See [DOCX_FIRST.md](DOCX_FIRST.md).
+
 ## What it does
 1. An administrator uploads a PDF (or picks one in the Media Library) under *Documents → Import PDF*.
 2. A **local** converter (Docling preferred, pdfplumber fallback; no external services) extracts structure into a validated intermediate representation (IR) with source-page references, removes repeated headers/footers/page numbers (and records them), and flags anything uncertain.

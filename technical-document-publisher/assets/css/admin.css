@@ -1,3 +1,9 @@
 .tdpub-admin .tdp-status{margin:12px 0;padding:8px 12px;border-left:4px solid #999;background:#fff}
 .tdpub-admin .tdp-status.ok{border-color:#00a32a}.tdpub-admin .tdp-status.err{border-color:#d63638}
 .tdpub-admin .tdp-flags{margin:0 0 12px;padding-left:18px}.tdpub-admin .sev-error{color:#b32d2e}.tdpub-admin .sev-warning{color:#8a4b00}
+
+#tdp-drop{max-width:660px;border:2px dashed #646970;padding:22px;background:#fff;overflow-wrap:anywhere}
+#tdp-drop.active,#tdp-drop:focus-within{border-color:#135e96;background:#f0f6fc}
+#tdp-drop input,#tdp-drop button{margin:6px 6px 6px 0;max-width:100%}
+#tdp-picked{display:block;font-weight:600}
+#tdp-status a{margin-inline-start:1em}

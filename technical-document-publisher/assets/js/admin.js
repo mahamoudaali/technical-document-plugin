@@ -1,37 +1,125 @@
 (function () {
   'use strict';
-  var C = window.TDPUB; if (!C) return;
-  function api(path, opt) {
-    opt = opt || {}; opt.headers = Object.assign({ 'X-WP-Nonce': C.nonce }, opt.headers || {}); opt.credentials = 'same-origin';
-    return fetch(C.rest + path, opt).then(function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.message || 'Error'); e.data = j; throw e; } return j; }); });
+  const C = window.TDPUB;
+  if (!C) return;
+  async function api(path, opt = {}, retry = true) {
+    const response = await fetch(C.rest + path, {
+      ...opt, credentials: 'same-origin', cache: 'no-store',
+      headers: { 'X-WP-Nonce': C.nonce }
+    });
+    const data = await response.json().catch(() => null);
+    if (response.status === 403 && data?.code === 'rest_cookie_invalid_nonce') {
+      // Only replay a request WordPress rejected before dispatch.
+      if (retry && C.refresh) {
+        const refresh = await fetch(C.refresh, { credentials: 'same-origin', cache: 'no-store' });
+        const nonce = (await refresh.text()).trim();
+        if (refresh.ok && /^[a-z0-9]{10}$/i.test(nonce)) {
+          C.nonce = nonce;
+          return api(path, opt, false);
+        }
+      }
+      throw new Error('Session expired. Sign in again and reload this page.');
+    }
+    if (!response.ok || !data) throw new Error(data?.message || 'Unexpected server response (' + response.status + '). Check import history before retrying.');
+    C.nonce = response.headers.get('X-WP-Nonce') || C.nonce;
+    return data;
   }
-  var form = document.getElementById('tdpub-import');
+  const el = key => document.getElementById('tdp-' + key);
+  const form = document.getElementById('tdpub-import');
   if (form) {
-    var status = document.getElementById('tdp-status');
-    var pick = document.getElementById('tdp-pick');
-    function say(t, cls) { status.className = 'tdp-status ' + (cls || ''); status.textContent = t; }
+    const status = el('status'), pick = el('pick'), input = el('file'), zone = el('drop');
+    let file = null, busy = false;
+    function say(t, cls = '') {
+      status.className = 'tdp-status ' + cls;
+      status.textContent = t;
+    }
+    function select(files, media = null) {
+      file = null;
+      el('att').value = '';
+      el('picked').textContent = '';
+      say('');
+      if (!files || files.length !== 1) return say('Choose one file at a time.', 'err');
+      const f = files[0];
+      if (!/\.(docx|pdf)$/i.test(f.name)) return say('Choose a DOCX or PDF file.', 'err');
+      if (!media && (!f.size || f.size > C.maxBytes)) return say('File empty or larger than the upload limit.', 'err');
+      if (media) el('att').value = media.id;
+      else file = f;
+      el('picked').textContent = f.name;
+      return true;
+    }
+    input.addEventListener('change', () => select(input.files));
     if (pick && window.wp && wp.media) {
-      pick.addEventListener('click', function () {
-        var f = wp.media({ title: C.i18n.pick, library: { type: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/pdf'] }, multiple: false });
-        f.on('select', function () { var a = f.state().get('selection').first().toJSON(); document.getElementById('tdp-att').value = a.id; document.getElementById('tdp-picked').textContent = a.filename; });
-        f.open();
+      pick.addEventListener('click', () => {
+        const frame = wp.media({ title: C.i18n.pick, library: { type: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/pdf'] }, multiple: false });
+        frame.on('select', () => {
+          const a = frame.state().get('selection').first().toJSON();
+          input.value = '';
+          select([{ name: a.filename }], a);
+        });
+        frame.open();
       });
     }
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var fd = new FormData(), file = document.getElementById('tdp-file').files[0], att = document.getElementById('tdp-att').value;
-      if (file) fd.append('file', file); else if (att) fd.append('attachment_id', att); else { say('Choose a Word or PDF file first.', 'err'); return; }
-      ['lang', 'fam', 'category', 'classification'].forEach(function (k) { var el = document.getElementById('tdp-' + k); if (el) fd.append(k === 'fam' ? 'family_id' : k, el.value); });
-      document.getElementById('tdp-go').disabled = true; say(C.i18n.queued);
-      api('/imports', { method: 'POST', body: fd }).then(function (job) { poll(job.id, 0); }).catch(function (e) { say(e.message, 'err'); document.getElementById('tdp-go').disabled = false; });
+    zone.addEventListener('dragover', e => {
+      e.preventDefault();
+      if (!busy) zone.classList.add('active');
     });
-    function poll(id, n) {
-      var kick = n === 1 ? api('/imports/' + id + '/run', { method: 'POST' }) : api('/imports/' + id);
-      kick.then(function (j) {
-        if (j.status === 'succeeded') { status.className = 'tdp-status ok'; status.textContent = C.i18n.succeeded + ' '; var a = document.createElement('a'); a.href = j.edit_url; a.textContent = C.i18n.open; status.appendChild(a); document.getElementById('tdp-go').disabled = false; }
-        else if (j.status === 'failed' || j.status === 'cancelled') { say(C.i18n.failed + ': ' + (j.error_code || '') + ' ' + (j.message || ''), 'err'); document.getElementById('tdp-go').disabled = false; }
-        else { say(j.status === 'running' ? C.i18n.running : C.i18n.queued); setTimeout(function () { poll(id, n + 1); }, n === 0 ? 300 : 2500); }
-      }).catch(function (e) { say(e.message, 'err'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('active'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('active');
+      if (busy) return;
+      input.value = '';
+      if (select(e.dataTransfer.files)) start();
+    });
+    form.addEventListener('submit', e => { e.preventDefault(); start(); });
+    function link(url, label) {
+      if (!url) return;
+      const a = document.createElement('a');
+      a.href = url;
+      if (!['http:', 'https:'].includes(a.protocol)) return;
+      a.textContent = label;
+      status.appendChild(a);
+    }
+    async function start() {
+      if (busy) return;
+      const fd = new FormData();
+      if (file) fd.append('file', file);
+      else if (el('att').value) fd.append('attachment_id', el('att').value);
+      else return say('Choose a Word or PDF file first.', 'err');
+      for (const k of ['lang','fam','category','classification']) {
+        if (el(k)) fd.append(k === 'fam' ? 'family_id' : k, el(k).value);
+      }
+      busy = true;
+      const controls = Array.from(form.elements).filter(c => !c.disabled);
+      controls.forEach(c => { c.disabled = true; });
+      form.setAttribute('aria-busy','true');
+      say(C.i18n.queued);
+      let id;
+      try {
+        let job = await api('/imports', { method:'POST', body:fd });
+        id = Number(job.id);
+        if (!Number.isSafeInteger(id) || id < 1) throw new Error('Missing import ID. Check import history.');
+        const path = '/imports/' + id;
+        for (let i = 0; i < 400; i++) {
+          if (job.status === 'succeeded') {
+            say(C.i18n.succeeded, 'ok');
+            link(job.edit_url, C.i18n.open);
+            link(job.preview_url, 'Preview');
+            return;
+          }
+          if (['failed','cancelled'].includes(job.status)) throw new Error([C.i18n.failed,job.error_code,job.message].filter(Boolean).join(' '));
+          say((job.status === 'running' ? C.i18n.running : C.i18n.queued) + ' #' + id);
+          await new Promise(resolve => setTimeout(resolve, i ? 2500 : 300));
+          job = i === 0 && job.status === 'queued' ? await api(path + '/run', {method:'POST'}) : await api(path);
+        }
+        throw new Error('Check import history for completion.');
+      } catch (e) {
+        say((id ? '#' + id + ' ' : '') + e.message, 'err');
+      } finally {
+        controls.forEach(c => { c.disabled = false; });
+        form.setAttribute('aria-busy','false');
+        busy = false;
+      }
     }
   }
   var pub = document.getElementById('tdp-publish');

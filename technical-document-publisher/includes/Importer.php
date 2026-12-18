@@ -164,7 +164,9 @@ final class Importer {
 		update_post_meta( $post_id, $M . 'lang', $lang );
 		update_post_meta( $post_id, $M . 'version', $version );
 		update_post_meta( $post_id, $M . 'pub_date', $date );
-		update_post_meta( $post_id, $M . 'comments', __( 'Published Document', 'technical-document-publisher' ) );
+		// Left empty on purpose: the publication table falls back to a label in the DOCUMENT's language.
+		// Storing a translated string here would freeze the locale that happened to be active when the job ran.
+		update_post_meta( $post_id, $M . 'comments', '' );
 		update_post_meta( $post_id, $M . 'description', $md['description']['text'] ?? '' );
 		update_post_meta( $post_id, $M . 'lifecycle', 'draft' );
 		update_post_meta( $post_id, $M . 'source_type', 'docx' === $kind ? 'docx' : 'pdf' );

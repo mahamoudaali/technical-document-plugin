@@ -335,4 +335,44 @@ if ( ! is_wp_error( $s1 ) && ! empty( $s1['post_id'] ) ) {
 }
 unset( $s2 );
 
+// 14. The publication table's Comments cell follows the DOCUMENT's language.
+// Up to 1.3.0-rc2 the default was translated at import time and stored, so the locale active when the job
+// ran was frozen into the row: a Greek document showed the English "Published Document" for ever.
+$el = import( 'guidelines_el.pdf', 'el' );
+if ( ! is_wp_error( $el ) && ! empty( $el['post_id'] ) ) {
+	$eid = (int) $el['post_id'];
+	t( 'L10N-1', 'an imported document stores no translated comment (the locale of the import is not frozen into the row)',
+		'' === (string) Lifecycle::meta( $eid, 'comments' ), '"' . Lifecycle::meta( $eid, 'comments' ) . '"' );
+	$pub = Lifecycle::publish_version( $eid );
+	list( $lc, $lb ) = http( get_permalink( $eid ) );
+	t( 'L10N-2', 'a Greek document renders the Comments default in Greek',
+		200 === $lc && false !== strpos( $lb, 'Δημοσιευμένο έγγραφο' ) && false === strpos( $lb, 'Published Document' ), "HTTP $lc" );
+	// an editor's own text must still win
+	update_post_meta( $eid, Lifecycle::M . 'comments', 'Αναθεώρηση μετά από έλεγχο' );
+	clean_post_cache( $eid );
+	list( $lc2, $lb2 ) = http( get_permalink( $eid ) );
+	t( 'L10N-3', "an editor's own comment is shown instead of the default",
+		200 === $lc2 && false !== strpos( $lb2, 'Αναθεώρηση μετά από έλεγχο' ) && false === strpos( $lb2, 'Δημοσιευμένο έγγραφο' ), "HTTP $lc2" );
+	// a row written by an older version carries the English literal: it is treated as unset, not as editor text
+	update_post_meta( $eid, Lifecycle::M . 'comments', 'Published Document' );
+	clean_post_cache( $eid );
+	list( $lc3, $lb3 ) = http( get_permalink( $eid ) );
+	t( 'L10N-4', 'a Greek row stored by an earlier version is re-rendered in Greek without a migration',
+		200 === $lc3 && false !== strpos( $lb3, 'Δημοσιευμένο έγγραφο' ) && false === strpos( $lb3, 'Published Document' ), "HTTP $lc3" );
+} else {
+	foreach ( array( 'L10N-1', 'L10N-2', 'L10N-3', 'L10N-4' ) as $k ) {
+		t( $k, 'Comments cell follows the document language', false, is_wp_error( $el ) ? $el->get_error_message() : 'no draft' );
+	}
+}
+$en2 = import( 'guidelines_en.pdf', 'en' );
+if ( ! is_wp_error( $en2 ) && ! empty( $en2['post_id'] ) ) {
+	$e2 = (int) $en2['post_id'];
+	Lifecycle::publish_version( $e2 );
+	list( $ec, $eb ) = http( get_permalink( $e2 ) );
+	t( 'L10N-5', 'an English document still renders the English default (no regression for existing sites)',
+		200 === $ec && false !== strpos( $eb, 'Published Document' ), "HTTP $ec" );
+} else {
+	t( 'L10N-5', 'an English document still renders the English default', false, is_wp_error( $en2 ) ? $en2->get_error_message() : 'no draft' );
+}
+
 echo "\nRESULT pass={$GLOBALS['R']['pass']} fail={$GLOBALS['R']['fail']}\n";

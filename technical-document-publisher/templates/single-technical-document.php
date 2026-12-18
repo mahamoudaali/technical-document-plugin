@@ -40,6 +40,45 @@ while ( have_posts() ) :
 			</li>
 		</ol>
 	</nav>
+<?php if ( 'superseded' === $v['lifecycle'] && $v['pdf_url'] ) : ?>
+	<?php
+	// Derive the archive excerpt from this revision only. Keep the full blocks intact.
+	$summary = trim( wp_strip_all_tags( get_the_excerpt( get_post() ) ) );
+	if ( ! has_excerpt() ) {
+		$paragraphs = array();
+		foreach ( parse_blocks( get_post_field( 'post_content', get_the_ID(), 'raw' ) ) as $block ) {
+			if ( 'core/paragraph' === $block['blockName'] ) {
+				$paragraphs[] = wp_strip_all_tags( strip_shortcodes( $block['innerHTML'] ) );
+			}
+			if ( strlen( implode( ' ', $paragraphs ) ) > 1600 ) {
+				break;
+			}
+		}
+		$lead = trim( implode( ' ', $paragraphs ) );
+		$summary = $lead ?: ( $v['description'] ?: $summary );
+	}
+	$summary = wp_trim_words( html_entity_decode( $summary, ENT_QUOTES | ENT_HTML5, 'UTF-8' ), 55, '…' );
+	$details = array_filter( array( $v['date_long'], $v['category']->name ?? '', $v['class']->name ?? '', Labels::get( 'version', $v['lang'], $v['version'] ) ) );
+	$format = 'docx' === $v['src_type'] ? 'DOCX' : 'PDF';
+	?>
+	<article class="tdpub-archive govcy-row">
+		<div class="govcy-col-8 govcy-m-auto">
+			<h1 class="govcy-fw-500 govcy-text-center"><?php echo esc_html( $v['title'] ); ?></h1>
+			<hr>
+			<p class="govcy-hint govcy-text-center"><?php echo esc_html( implode( ' | ', $details ) ); ?></p>
+			<hr>
+			<?php if ( $summary ) : ?><p class="tdpub-summary"><?php echo esc_html( $summary ); ?></p><?php endif; ?>
+			<div class="tdpub-attachment govcy-bg-main-shade-3 govcy-p-2 govcy-rounded-3 govcy-mb-6">
+				<span class="tdpub-format" aria-hidden="true"><?php echo esc_html( $format ); ?></span>
+				<div>
+					<p class="govcy-mb-0 govcy-attachment-file-title"><a href="<?php echo esc_url( $v['pdf_url'] ); ?>" download><?php echo esc_html( $v['title'] ); ?></a></p>
+					<span class="govcy-attachment-type-text"><?php echo esc_html( $format . ( $v['pdf_size'] ? ', ' . $v['pdf_size'] : '' ) ); ?></span>
+				</div>
+			</div>
+			<?php if ( $v['current_url'] ) : ?><p><a href="<?php echo esc_url( $v['current_url'] ); ?>"><?php echo esc_html( Labels::get( 'view_current', $v['lang'] ) ); ?></a></p><?php endif; ?>
+		</div>
+	</article>
+<?php else : ?>
 
 	<?php if ( $native ) : ?><div class="govcy-row"><div class="govcy-col-8"><?php endif; ?>
 	<h1 class="<?php echo esc_attr( $classes( 'tdpub__title', 'tdpub-govcy-title' ) ); ?>"><?php echo esc_html( $v['title'] ); ?></h1>
@@ -118,6 +157,7 @@ while ( have_posts() ) :
 		<?php if ( $native ) : ?></div></div><?php endif; ?>
 		</aside>
 	</div>
+<?php endif; ?>
 </main>
 	<?php
 endwhile;

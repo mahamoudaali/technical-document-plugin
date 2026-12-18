@@ -99,3 +99,15 @@
 .tdpub-govcy-body .wp-block-table { overflow-x: auto; }
 .tdpub-govcy .tdpub__toc { margin-bottom: 32px; }
 .tdpub-govcy .tdpub__download { margin-bottom: 24px; }
+
+.tdpub-archive { margin-block: 2rem; overflow-wrap: anywhere; }
+.tdpub .tdpub-archive { max-width: 792px; margin-inline: auto; }
+.tdpub-archive h1 { text-align: center; font-weight: 500; line-height: 1.2; }
+.tdpub-archive .govcy-hint { color: #606164; text-align: center; font-size: 1rem; margin-block: 1rem; }
+.tdpub-archive hr { border: 0; border-top: 1px solid #bbbcbe; }
+.tdpub-summary { margin: 1.5rem 0; line-height: 1.55; }
+.tdpub-attachment { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+.tdpub .tdpub-attachment { padding: 1rem; background: #ecf1f5; border-radius: .5rem; }
+.tdpub-format { border: 1px solid currentColor; padding: 1rem .35rem; font-size: .85rem; font-weight: 700; }
+.tdpub-attachment p { margin: 0; }
+.tdpub-attachment span { font-size: .95rem; }

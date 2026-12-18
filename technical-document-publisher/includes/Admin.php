@@ -81,7 +81,7 @@ final class Admin {
 				'refresh' => esc_url_raw( admin_url( 'admin-ajax.php?action=rest-nonce' ) ),
 				'maxBytes' => min( wp_max_upload_size(), (int) Settings::get( 'max_upload_mb' ) * MB_IN_BYTES ),
 				'rest' => esc_url_raw( rest_url( Rest::NS ) ), 'nonce' => wp_create_nonce( 'wp_rest' ),
-				'i18n' => array( 'queued' => __( 'Queued…', 'technical-document-publisher' ), 'running' => __( 'Converting…', 'technical-document-publisher' ), 'succeeded' => __( 'Draft created.', 'technical-document-publisher' ), 'failed' => __( 'Failed', 'technical-document-publisher' ), 'open' => __( 'Open draft for review', 'technical-document-publisher' ), 'pick' => __( 'Choose a Word or PDF file from the Media Library', 'technical-document-publisher' ), 'publishing' => __( 'Publishing…', 'technical-document-publisher' ), 'published' => __( 'Published.', 'technical-document-publisher' ), 'confirm' => __( 'Publish the saved version? Lower version numbers go into history. A newer version replaces the current page.', 'technical-document-publisher' ) ),
+				'i18n' => array( 'queued' => __( 'Queued…', 'technical-document-publisher' ), 'running' => __( 'Converting…', 'technical-document-publisher' ), 'succeeded' => __( 'Draft created.', 'technical-document-publisher' ), 'failed' => __( 'Failed', 'technical-document-publisher' ), 'open' => __( 'Open draft for review', 'technical-document-publisher' ), 'pick' => __( 'Choose a Word or PDF file from the Media Library', 'technical-document-publisher' ), 'saveFirst' => __( 'Save your draft and reload this page to confirm the new version number.', 'technical-document-publisher' ), 'publishing' => __( 'Publishing…', 'technical-document-publisher' ), 'published' => __( 'Published.', 'technical-document-publisher' ), 'confirm' => __( 'Publish the saved version? Lower version numbers go into history. A newer version replaces the current page.', 'technical-document-publisher' ) ),
 			) );
 		}
 	}
@@ -259,7 +259,7 @@ final class Admin {
 			echo '<p>' . esc_html__( 'Original document:', 'technical-document-publisher' ) . ' <a href="' . esc_url( 'publish' === $post->post_status ? wp_get_attachment_url( $pdf ) : Media::download_url( $post->ID ) ) . '">' . esc_html( basename( get_attached_file( $pdf ) ) ) . '</a> · SHA-256 <code>' . esc_html( substr( $m( 'pdf_sha256' ), 0, 16 ) ) . '…</code></p>';
 		}
 		if ( 'current' !== $m( 'lifecycle' ) && Caps::can_publish( $post->ID ) ) {
-			echo '<p><button type="button" class="button button-primary" id="tdp-publish" data-id="' . (int) $post->ID . '">' . esc_html( $older ? __( 'Add to version history', 'technical-document-publisher' ) : __( 'Publish as current version', 'technical-document-publisher' ) ) . '</button> <span id="tdp-publish-status" role="status" aria-live="polite"></span></p>';
+			echo '<p><button type="button" class="button button-primary" id="tdp-publish" data-version="' . esc_attr( $m( 'version' ) ) . '" data-id="' . (int) $post->ID . '">' . esc_html( $older ? __( 'Add to version history', 'technical-document-publisher' ) : __( 'Publish as current version', 'technical-document-publisher' ) ) . '</button> <span id="tdp-publish-status" role="status" aria-live="polite"></span></p>';
 		}
 		$rev = json_decode( (string) $m( 'review' ), true );
 		if ( $rev ) {

@@ -125,6 +125,12 @@
   var pub = document.getElementById('tdp-publish');
   if (pub) {
     pub.addEventListener('click', function () {
+      const version = document.querySelector('input[name="tdpub_version"]');
+      if (version && version.value !== pub.dataset.version) {
+        document.getElementById('tdp-publish-status').textContent = C.i18n.saveFirst;
+        version.focus();
+        return;
+      }
       if (!window.confirm(C.i18n.confirm)) return;
       var out = document.getElementById('tdp-publish-status'); out.textContent = C.i18n.publishing; pub.disabled = true;
       api('/documents/' + pub.dataset.id + '/publish', { method: 'POST' }).then(function () { out.textContent = C.i18n.published; setTimeout(function () { location.reload(); }, 800); })

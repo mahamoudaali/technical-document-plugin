@@ -19,7 +19,7 @@
 - Schema unchanged (DB version 2). Version 1.1.0 → 1.2.0.
 
 ## RC2 — reliability, compatibility and deployment assurance (plugin 1.1.0, converter 1.1.0, schema 2)
-Branch `claude/rc2-reliability`, from the frozen RC1 baseline (`c8430fb`; verified RC1 source `b3b575c`). **No new publishing features, no new template.** RC1 artefacts and checksums are unchanged.
+RC2 was based on the frozen RC1 baseline (`c8430fb`; verified RC1 source `b3b575c`). **No new publishing features, no new template.** RC1 artefacts and checksums are unchanged.
 
 ### Fixed — known issues
 - **KI-1 Docker.** The RC1 image could not have been built or run. RC2: multi-stage build from pinned constraints, `pip check`, models downloaded with **no ignored failure** and verified, import self-test at build time, non-root, read-only root filesystem, `cap_drop: ALL`, PID/memory limits; the RC1 entrypoint used `python -I`, which drops `PYTHONPATH` so the package could not be imported. **Built and run for real** (25 checks).

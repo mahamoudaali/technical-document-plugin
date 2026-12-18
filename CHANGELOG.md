@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0-rc2
+
+- Match current documents by exact title and language, with a direct update action for renamed files.
+- Keep older numbered imports in history and preview locally selected summaries.
+- Preserve the detected file type when processing drag-and-drop uploads.
+
 ## 1.3.0-rc1
 
 ### Added

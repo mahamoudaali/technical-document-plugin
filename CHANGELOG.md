@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — PDF converter fixes found on a real Greek article
+- **Fixed:** Greek `μ` stored as the MICRO SIGN (U+00B5) by many PDF fonts is now written as the Greek letter (U+03BC) when it sits inside Greek text; a real unit such as "5 µm" is untouched.
+- **Fixed:** a decorative drop cap no longer interleaves the letters of the paragraph's first lines (the conversion was refused with PARTIAL_RESULT at 97.3% coverage; it now passes at 99.78%). Large multi-letter titles are not treated as drop caps.
+- **Fixed:** one-column or all-empty framed boxes (ads, footers) are no longer turned into empty "tables"; their text, if any, stays as normal paragraphs.
+- **Tests:** `tests/python/test_native_greek_fixes.py` (5 synthetic cases). The 13-document corpus gives identical results before and after (0 differences).
+- **Known, not fixed:** on this kind of web-page PDF some sentences are still split across paragraph blocks (text is complete and in order). Docling was not available to compare.
+
 ## 1.2.0 — DOCX-first import (see DOCX_FIRST.md)
 - **Added:** built-in pure-PHP Word (.docx) reader: no Python/Docker/service. PDF import stays as an optional path. Same IR, lifecycle, template and security model.
 - **Added:** `Source` intake (content must match extension), `source_type` meta, Word-specific review flags, completeness gate, Health "Word import" check and `OPTIONAL` status.

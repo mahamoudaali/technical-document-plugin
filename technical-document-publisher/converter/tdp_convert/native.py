@@ -57,6 +57,83 @@ def cluster_lines(chars):
     return lines
 
 
+GREEK_RE = re.compile(r"[\u0370-\u03ff\u1f00-\u1fff]")
+
+
+def fix_greek_mu(chars):
+    """Replace the MICRO SIGN (U+00B5) by GREEK SMALL LETTER MU (U+03BC) when it sits inside Greek text.
+
+    Concept: Unicode has two code points that LOOK the same: "µ" (micro, used in units such as µm) and "μ" (Greek
+    letter). Many Greek PDF fonts map their mu glyph to the micro code point. On screen nothing is wrong, but search,
+    copy-paste, spell-check and screen readers treat the word as containing a different letter. We only change it when a
+    neighbouring character on the same line is a Greek letter, so a real unit such as "5 µm" is left alone.
+    """
+    if not any(c["text"] == "\u00b5" for c in chars):
+        return 0
+    n = 0
+    for ln in cluster_lines(chars):
+        xs = sorted((c for c in ln.chars if c["text"].strip()), key=lambda c: c["x0"])
+        for i, c in enumerate(xs):
+            if c["text"] != "\u00b5":
+                continue
+            near = [xs[j]["text"] for j in (i - 1, i + 1) if 0 <= j < len(xs)]
+            if any(GREEK_RE.fullmatch(t) for t in near):
+                c["text"] = "\u03bc"
+                n += 1
+    return n
+
+
+def lift_drop_caps(chars):
+    """Detach decorative initial letters ("drop caps") so they cannot glue neighbouring lines together.
+
+    Concept: a drop cap is one very large letter that is as tall as two or three text lines. Line detection groups
+    characters that overlap vertically, so the giant letter made lines 1-3 of the paragraph look like ONE line and the
+    letters of those lines were interleaved (garbled words). We take the big letter out first, then put it back at the
+    start of the first line that begins right next to it, so the paragraph reads "Μοιραία ..." again.
+    Returns (remaining_chars, [(dropcap_char, ...)]).
+    """
+    sizes = [c["size"] for c in chars if c["text"].strip()]
+    if len(sizes) < 40:
+        return chars, []
+    body = statistics.median(sizes)
+    big = [c for c in chars if c["text"].strip() and c["size"] >= 2.2 * body]
+    caps = []
+    for c in big:
+        t = c["text"]
+        if not (len(t) == 1 and t.isalpha() and (c["bottom"] - c["top"]) >= 1.8 * body):
+            continue
+        # A real drop cap stands ALONE. A big letter with another big letter beside it on the same line is part of a
+        # title or heading ("Deeply structured specification"), and must stay in the normal text flow.
+        h = c["bottom"] - c["top"]
+        crowded = any(o is not c and min(o["bottom"], c["bottom"]) - max(o["top"], c["top"]) > 0.3 * min(h, o["bottom"] - o["top"])
+                      and (o["x0"] - c["x1"] <= 1.5 * c["size"]) and (c["x0"] - o["x1"] <= 1.5 * c["size"])
+                      for o in big)
+        if not crowded:
+            caps.append(c)
+    if not caps:
+        return chars, []
+    ids = {id(c) for c in caps}
+    return [c for c in chars if id(c) not in ids], caps
+
+
+def reattach_drop_caps(lines, caps):
+    """Put each detached drop cap in front of the first line that starts right of it and sits beside it."""
+    left = []
+    for dc in caps:
+        cands = [ln for ln in lines
+                 if ln.x0 >= dc["x1"] - 8 and ln.x0 - dc["x1"] <= 40
+                 and dc["top"] - 0.3 * (dc["bottom"] - dc["top"]) <= ln.top <= dc["bottom"] and min(ln.bottom, dc["bottom"]) - max(ln.top, dc["top"]) > 0]
+        if not cands:
+            left.append(dc)
+            continue
+        ln = min(cands, key=lambda l: l.top)
+        dc["_dropcap"] = True
+        ln.chars.insert(0, dc)
+        ln.x0 = min(ln.x0, dc["x0"])
+        ln.top = min(ln.top, dc["top"])
+    return left
+
+
 def dominant_size(chars):
     cnt = Counter(round(c["size"] * 2) / 2 for c in chars if c["text"].strip())
     if not cnt:
@@ -73,7 +150,7 @@ def build_runs(chars, links, dom=None):
         t = c["text"]
         if idx == 0 and CID_RE.fullmatch(t) and len(chars) > 1 and (chars[1]["text"] == " " or chars[1]["x0"] - c["x1"] > 0.2 * dom):
             t = "•"  # bullet glyph with no Unicode mapping (common with subset TrueType fonts)
-        if prev is not None and t != " " and prev["text"] != " " and c["x0"] - prev["x1"] > 0.22 * dom:
+        if prev is not None and t != " " and prev["text"] != " " and c["x0"] - prev["x1"] > 0.22 * dom and not prev.get("_dropcap"):
             runs.append({"text": " ", "bold": False, "italic": False, "sup": False, "href": None, "_sp": True})
         small = c["size"] <= 0.85 * dom
         raised = (c["bottom"] < max(x["bottom"] for x in chars if x["size"] >= 0.9 * dom) - 0.15 * dom) if small else False
@@ -146,7 +223,12 @@ def extract_tables(page, links, flags, pno):
                 bold = ratio(cchars, _is_bold) >= 0.8 if cchars else False
                 row.append({"runs": strip_runs(runs), "header": False, "bold": bold, "colspan": 1, "rowspan": 1})
             rows.append(row)
-        if len(rows) < 2 and (not rows or len(rows[0]) < 2):
+        ncols = max((len(r) for r in rows), default=0)
+        has_text = any(c.get("runs") for r in rows for c in r)
+        # Concept: a table relates items across columns. A one-column "table" is just a framed box (an ad, a footer, a
+        # call-out); an all-empty one is page decoration. Keeping them as tables would add empty junk, so we skip them.
+        # Their text (if any) is NOT lost: characters outside the kept tables are read as ordinary lines below.
+        if ncols < 2 or not has_text or (len(rows) < 2 and ncols < 2):
             continue
         if merged:
             flags.append({"code": "table_merged_cells", "severity": "warning", "page": pno,
@@ -196,6 +278,7 @@ def read(path, outdir, opts, flags):
     with pdfplumber.open(path) as pdf:
         for pno, page in enumerate(pdf.pages, 1):
             chars = [c for c in page.chars if 0 <= c["x0"] <= page.width + 2 and -2 <= c["top"] <= page.height + 2]
+            fix_greek_mu(chars)
             vis = [c for c in chars if c["text"].strip()]
             text_len = len(vis)
             cid = sum(len(m) for m in CID_RE.findall("".join(c["text"] for c in vis)))
@@ -214,7 +297,10 @@ def read(path, outdir, opts, flags):
             blocks += extract_images(page, outdir, pno, counter, flags)
             rest = [c for c in chars if not any(inside(t["bbox"], c) for t in tables)]
             rule = footnote_rule(page)
+            rest, caps = lift_drop_caps(rest)
             lines = cluster_lines(rest)
+            for orphan in reattach_drop_caps(lines, caps):
+                lines.append(Line(orphan))
             lines.sort(key=lambda l: (l.top, l.x0))
             wide = 0
             for ln in lines:

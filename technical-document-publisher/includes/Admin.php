@@ -1,0 +1,269 @@
+<?php
+namespace TechDocPublisher;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Admin {
+	public static function init() {
+		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'add_option_tdpub_service_secret', array( __CLASS__, 'secret_no_autoload' ) );
+		add_action( 'update_option_tdpub_service_secret', array( __CLASS__, 'secret_no_autoload' ) );
+		add_action( 'admin_post_tdpub_health_report', array( __CLASS__, 'health_report' ) );
+		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
+		add_action( 'add_meta_boxes', array( __CLASS__, 'metabox' ) );
+		add_action( 'save_post', array( __CLASS__, 'save_meta' ), 10, 2 );
+		add_action( 'admin_notices', array( __CLASS__, 'notices' ) );
+		add_filter( 'display_post_states', function ( $s, $p ) {
+			if ( Lifecycle::is_managed( $p->ID ) ) {
+				$s['tdpub'] = Lifecycle::status_label( $p->ID );
+			}
+			return $s;
+		}, 10, 2 );
+	}
+
+	public static function menu() {
+		$cpt = Settings::cpt();
+		if ( $cpt ) {
+			add_submenu_page( 'edit.php?post_type=' . $cpt, __( 'Import document', 'technical-document-publisher' ), __( 'Import document', 'technical-document-publisher' ), Caps::IMPORT, 'tdpub-import', array( __CLASS__, 'import_page' ) );
+		}
+		add_submenu_page( 'options-general.php', __( 'Technical Documents — System Health', 'technical-document-publisher' ), __( 'Tech Docs Health', 'technical-document-publisher' ), 'manage_options', 'tdpub-health', array( __CLASS__, 'health_page' ) );
+		add_options_page( __( 'Technical Document Publisher', 'technical-document-publisher' ), __( 'Technical Documents', 'technical-document-publisher' ), 'manage_options', 'tdpub-settings', array( __CLASS__, 'settings_page' ) );
+	}
+
+	public static function health_report() {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'tdpub_health_report' ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'technical-document-publisher' ), '', array( 'response' => 403 ) );
+		}
+		nocache_headers();
+		header( 'Content-Type: application/json; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="tdpub-health-' . gmdate( 'Ymd-His' ) . '.json"' );
+		header( 'X-Content-Type-Options: nosniff' );
+		echo wp_json_encode( Health::report(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ); // phpcs:ignore WordPress.Security.EscapeOutput
+		exit;
+	}
+
+	public static function health_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'technical-document-publisher' ), '', array( 'response' => 403 ) );
+		}
+		$rows = Health::run( true );
+		$sum  = Health::summary( $rows );
+		$cls  = array( 'PASS' => 'notice-success', 'WARNING' => 'notice-warning', 'FAIL' => 'notice-error', 'UNVERIFIED' => 'notice-info', 'OPTIONAL' => 'notice-info' );
+		echo '<div class="wrap"><h1>' . esc_html__( 'Technical Documents — System Health', 'technical-document-publisher' ) . '</h1>';
+		echo '<p role="status">' . esc_html( sprintf( 'PASS %d · WARNING %d · FAIL %d · UNVERIFIED %d · OPTIONAL %d', $sum['PASS'], $sum['WARNING'], $sum['FAIL'], $sum['UNVERIFIED'], $sum['OPTIONAL'] ) ) . '</p>';
+		echo '<p>' . esc_html__( 'FAIL on a checkpoint marked "blocks" disables importing/publishing only; the public site is never affected. UNVERIFIED means the check could not be performed here — it is not a pass. OPTIONAL means a feature you may not need (PDF import) is not set up; Word import still works.', 'technical-document-publisher' ) . '</p>';
+		echo '<table class="widefat striped tdp-health"><caption class="screen-reader-text">' . esc_html__( 'System Health checks', 'technical-document-publisher' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Area', 'technical-document-publisher' ) . '</th><th scope="col">' . esc_html__( 'Check', 'technical-document-publisher' ) . '</th><th scope="col">' . esc_html__( 'Status', 'technical-document-publisher' ) . '</th><th scope="col">' . esc_html__( 'Detail', 'technical-document-publisher' ) . '</th></tr></thead><tbody>';
+		foreach ( $rows as $r ) {
+			echo '<tr data-check="' . esc_attr( $r['id'] ) . '"><td>' . esc_html( $r['group'] ) . '</td><td>' . esc_html( $r['label'] ) . ( $r['blocks'] ? ' <em>(' . esc_html__( 'blocks import/publish when FAIL', 'technical-document-publisher' ) . ')</em>' : '' ) . '</td><td><strong class="tdp-status-' . esc_attr( strtolower( $r['status'] ) ) . '">' . esc_html( $r['status'] ) . '</strong></td><td>' . esc_html( $r['detail'] ) . ( $r['remedy'] && 'PASS' !== $r['status'] ? '<br><small>' . esc_html( $r['remedy'] ) . '</small>' : '' ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		}
+		echo '</tbody></table>';
+		echo '<p><a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tdpub_health_report' ), 'tdpub_health_report' ) ) . '">' . esc_html__( 'Download sanitised report (JSON)', 'technical-document-publisher' ) . '</a></p>';
+		echo '<p class="description">' . esc_html__( 'The report contains no credentials, URLs, file paths, e-mail or IP addresses, titles or document content.', 'technical-document-publisher' ) . '</p></div>';
+		unset( $cls );
+	}
+
+	public static function notices() {
+		if ( ! Settings::cpt() && current_user_can( 'manage_options' ) ) {
+			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Technical Document Publisher: no Documents post type was detected. Choose it under Settings → Technical Documents.', 'technical-document-publisher' ) . '</p></div>';
+		}
+	}
+
+	public static function assets( $hook ) {
+		if ( false !== strpos( (string) $hook, 'tdpub' ) || in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+			wp_enqueue_style( 'tdpub-admin', TDPUB_URL . 'assets/css/admin.css', array(), VERSION );
+			wp_enqueue_media();
+			wp_enqueue_script( 'tdpub-admin', TDPUB_URL . 'assets/js/admin.js', array(), VERSION, true );
+			wp_localize_script( 'tdpub-admin', 'TDPUB', array(
+				'rest' => esc_url_raw( rest_url( Rest::NS ) ), 'nonce' => wp_create_nonce( 'wp_rest' ),
+				'i18n' => array( 'queued' => __( 'Queued…', 'technical-document-publisher' ), 'running' => __( 'Converting…', 'technical-document-publisher' ), 'succeeded' => __( 'Draft created.', 'technical-document-publisher' ), 'failed' => __( 'Failed', 'technical-document-publisher' ), 'open' => __( 'Open draft for review', 'technical-document-publisher' ), 'pick' => __( 'Choose a Word or PDF file from the Media Library', 'technical-document-publisher' ), 'publishing' => __( 'Publishing…', 'technical-document-publisher' ), 'published' => __( 'Published as the current version.', 'technical-document-publisher' ), 'confirm' => __( 'Publish this version? Any current version of this document in this language will be marked as superseded.', 'technical-document-publisher' ) ),
+			) );
+		}
+	}
+
+	/* ---------- settings ---------- */
+	public static function register_settings() {
+		register_setting( 'tdpub', Settings::OPT, array( 'sanitize_callback' => array( Settings::class, 'sanitize' ) ) );
+		register_setting( 'tdpub', 'tdpub_service_secret', array( 'sanitize_callback' => function ( $v ) {
+			$v = trim( (string) $v );
+			return '' === $v ? get_option( 'tdpub_service_secret', '' ) : $v;
+		} ) );
+	}
+
+	/**
+	 * Concept: WordPress "autoloads" options into memory on EVERY request. A secret has no business being loaded by
+	 * requests that never use it (it widens exposure to object-cache dumps, debug output, and plugins that read all options).
+	 */
+	public static function secret_no_autoload() {
+		if ( function_exists( 'wp_set_option_autoload' ) ) {
+			wp_set_option_autoload( 'tdpub_service_secret', false );
+		} else {
+			global $wpdb;
+			$wpdb->update( $wpdb->options, array( 'autoload' => 'no' ), array( 'option_name' => 'tdpub_service_secret' ) );
+			wp_cache_delete( 'alloptions', 'options' );
+		}
+	}
+
+	public static function settings_page() {
+		if ( ! Caps::can_manage() ) {
+			wp_die( esc_html__( 'Not allowed.', 'technical-document-publisher' ), 403 );
+		}
+		$s = Settings::all();
+		$f = function ( $k, $label, $type = 'text', $help = '' ) use ( $s ) {
+			printf( '<tr><th scope="row"><label for="f-%1$s">%2$s</label></th><td><input id="f-%1$s" type="%3$s" name="%4$s[%1$s]" value="%5$s" class="regular-text">%6$s</td></tr>', esc_attr( $k ), esc_html( $label ), esc_attr( $type ), esc_attr( Settings::OPT ), esc_attr( $s[ $k ] ), $help ? '<p class="description">' . esc_html( $help ) . '</p>' : '' ); // phpcs:ignore
+		};
+		$health = ConverterClient::health();
+		echo '<div class="wrap"><h1>' . esc_html__( 'Technical Document Publisher', 'technical-document-publisher' ) . '</h1>';
+		echo '<h2>' . esc_html__( 'Conversion service status', 'technical-document-publisher' ) . '</h2><p>';
+		echo is_wp_error( $health ) ? '<strong style="color:#b32d2e">' . esc_html( $health->get_error_message() ) . '</strong>' : esc_html( sprintf( 'Converter %s · Docling: %s · native engine: yes', $health['converter'] ?? '?', ! empty( $health['docling'] ) ? $health['docling'] : 'not installed' ) );
+		echo '</p><form method="post" action="options.php">';
+		settings_fields( 'tdpub' );
+		echo '<table class="form-table" role="presentation">';
+		$f( 'cpt', __( 'Documents post type slug', 'technical-document-publisher' ), 'text', sprintf( /* translators: %s: slug */ __( 'Detected: %s. Leave blank to auto-detect.', 'technical-document-publisher' ), Settings::cpt() ?: '—' ) );
+		$f( 'tax_category', __( 'Category taxonomy', 'technical-document-publisher' ), 'text', __( 'Shown after the date. Blank = first taxonomy of the post type.', 'technical-document-publisher' ) );
+		$f( 'tax_class', __( 'Classification taxonomy', 'technical-document-publisher' ), 'text', __( 'Blank = second taxonomy of the post type.', 'technical-document-publisher' ) );
+		echo '<tr><th scope="row"><label for="f-transport">' . esc_html__( 'Transport', 'technical-document-publisher' ) . '</label></th><td><select id="f-transport" name="' . esc_attr( Settings::OPT ) . '[transport]"><option value="cli"' . selected( $s['transport'], 'cli', false ) . '>' . esc_html__( 'Local process (CLI)', 'technical-document-publisher' ) . '</option><option value="http"' . selected( $s['transport'], 'http', false ) . '>' . esc_html__( 'HTTP service (isolated host/container)', 'technical-document-publisher' ) . '</option></select></td></tr>';
+		$f( 'python_bin', __( 'Python binary (CLI)', 'technical-document-publisher' ), 'text', __( 'Absolute path to the interpreter that has the converter requirements installed.', 'technical-document-publisher' ) );
+		$f( 'service_url', __( 'Service URL (HTTP)', 'technical-document-publisher' ), 'url' );
+		echo '<tr><th scope="row"><label for="f-secret">' . esc_html__( 'Service shared secret (HTTP)', 'technical-document-publisher' ) . '</label></th><td><input id="f-secret" type="password" name="tdpub_service_secret" value="" autocomplete="new-password" class="regular-text"><p class="description">' . esc_html( Settings::secret() ? __( 'A secret is stored. Leave blank to keep it. Prefer defining TDPUB_SERVICE_SECRET in wp-config.php.', 'technical-document-publisher' ) : __( 'Not set. Prefer defining TDPUB_SERVICE_SECRET in wp-config.php.', 'technical-document-publisher' ) ) . '</p></td></tr>';
+		echo '<tr><th scope="row"><label for="f-engine">' . esc_html__( 'Engine', 'technical-document-publisher' ) . '</label></th><td><select id="f-engine" name="' . esc_attr( Settings::OPT ) . '[engine]">';
+		foreach ( array( 'auto' => 'Auto (Docling if installed, else native)', 'docling' => 'Docling', 'native' => 'Native (pdfplumber)' ) as $k => $l ) {
+			echo '<option value="' . esc_attr( $k ) . '"' . selected( $s['engine'], $k, false ) . '>' . esc_html( $l ) . '</option>';
+		}
+		echo '</select></td></tr>';
+		$f( 'max_upload_mb', __( 'Max file size (MB)', 'technical-document-publisher' ), 'number' );
+		$f( 'max_pages', __( 'Max pages', 'technical-document-publisher' ), 'number' );
+		$f( 'timeout', __( 'Conversion timeout (seconds)', 'technical-document-publisher' ), 'number' );
+		$f( 'max_attempts', __( 'Max attempts for transient failures', 'technical-document-publisher' ), 'number' );
+		$f( 'toc_min', __( 'TOC first heading level', 'technical-document-publisher' ), 'number' );
+		$f( 'toc_max', __( 'TOC last heading level', 'technical-document-publisher' ), 'number' );
+		$f( 'family_base', __( 'Stable document URL base', 'technical-document-publisher' ), 'text', __( 'Changing this changes every authoritative document URL. Do not change after publication.', 'technical-document-publisher' ) );
+		$f( 'archive_label', __( 'Breadcrumb label (when no category)', 'technical-document-publisher' ) );
+		echo '</table>';
+		submit_button();
+		echo '</form></div>';
+	}
+
+	/* ---------- import page ---------- */
+	public static function languages() {
+		$langs = apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) );
+		if ( is_array( $langs ) && $langs ) {
+			$out = array();
+			foreach ( $langs as $code => $l ) {
+				$out[ $code ] = $l['native_name'] ?? $code;
+			}
+			return $out;
+		}
+		return array( 'en' => 'English', 'el' => 'Ελληνικά' );
+	}
+
+	public static function import_page() {
+		if ( ! Caps::can_import() ) {
+			wp_die( esc_html__( 'Not allowed.', 'technical-document-publisher' ), 403 );
+		}
+		$tx   = Settings::taxonomies();
+		$docs = get_posts( array( 'post_type' => Settings::cpt(), 'post_status' => 'publish', 'numberposts' => 200, 'meta_query' => array( array( 'key' => Lifecycle::M . 'lifecycle', 'value' => 'current' ) ), 'suppress_filters' => true ) ); // phpcs:ignore
+		echo '<div class="wrap tdpub-admin"><h1>' . esc_html__( 'Import technical document from Word or PDF', 'technical-document-publisher' ) . '</h1>';
+		echo '<p>' . esc_html__( 'A Word (.docx) file is converted into an editable draft with no extra software. PDF files also work if the optional converter is installed. Nothing is published until you review the draft and publish it.', 'technical-document-publisher' ) . '</p>';
+		echo '<form id="tdpub-import" class="tdpub-form" enctype="multipart/form-data" novalidate><table class="form-table" role="presentation">';
+		echo '<tr><th scope="row"><label for="tdp-file">' . esc_html__( 'Word or PDF file', 'technical-document-publisher' ) . '</label></th><td><input type="file" id="tdp-file" accept=".docx,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"> <button type="button" class="button" id="tdp-pick">' . esc_html__( 'Choose from Media Library', 'technical-document-publisher' ) . '</button> <span id="tdp-picked" aria-live="polite"></span><input type="hidden" id="tdp-att" value=""></td></tr>';
+		echo '<tr><th scope="row"><label for="tdp-lang">' . esc_html__( 'Document language', 'technical-document-publisher' ) . '</label></th><td><select id="tdp-lang"><option value="">' . esc_html__( 'Detect automatically', 'technical-document-publisher' ) . '</option>';
+		foreach ( self::languages() as $c => $n ) {
+			echo '<option value="' . esc_attr( $c ) . '">' . esc_html( $n ) . '</option>';
+		}
+		echo '</select></td></tr>';
+		echo '<tr><th scope="row"><label for="tdp-fam">' . esc_html__( 'Target', 'technical-document-publisher' ) . '</label></th><td><select id="tdp-fam"><option value="">' . esc_html__( 'New document', 'technical-document-publisher' ) . '</option>';
+		foreach ( $docs as $d ) {
+			echo '<option value="' . esc_attr( Lifecycle::meta( $d->ID, 'family_id' ) ) . '">' . esc_html( sprintf( '%s — v%s (%s)', $d->post_title, Lifecycle::meta( $d->ID, 'version' ), Lifecycle::meta( $d->ID, 'lang' ) ) ) . '</option>';
+		}
+		echo '</select><p class="description">' . esc_html__( 'Choose an existing document to create a NEW VERSION (or a translation) in the same family.', 'technical-document-publisher' ) . '</p></td></tr>';
+		foreach ( array( 'category' => __( 'Category', 'technical-document-publisher' ), 'classification' => __( 'Classification', 'technical-document-publisher' ) ) as $k => $label ) {
+			if ( $tx[ $k ] ) {
+				echo '<tr><th scope="row"><label for="tdp-' . esc_attr( $k ) . '">' . esc_html( $label ) . '</label></th><td>' . wp_dropdown_categories( array( 'taxonomy' => $tx[ $k ], 'hide_empty' => 0, 'show_option_none' => '—', 'option_none_value' => 0, 'name' => $k, 'id' => 'tdp-' . $k, 'echo' => 0, 'hierarchical' => 1 ) ) . '</td></tr>'; // phpcs:ignore
+			}
+		}
+		echo '</table><p><button type="submit" class="button button-primary" id="tdp-go">' . esc_html__( 'Start import', 'technical-document-publisher' ) . '</button></p></form>';
+		echo '<div id="tdp-status" role="status" aria-live="polite" class="tdp-status"></div>';
+		echo '<h2>' . esc_html__( 'Recent imports', 'technical-document-publisher' ) . '</h2><table class="widefat striped"><thead><tr><th>#</th><th>' . esc_html__( 'Status', 'technical-document-publisher' ) . '</th><th>' . esc_html__( 'Language', 'technical-document-publisher' ) . '</th><th>' . esc_html__( 'Message', 'technical-document-publisher' ) . '</th><th>' . esc_html__( 'Draft', 'technical-document-publisher' ) . '</th></tr></thead><tbody>';
+		foreach ( Jobs::recent( 20 ) as $j ) {
+			$link = $j['post_id'] ? '<a href="' . esc_url( get_edit_post_link( (int) $j['post_id'], 'raw' ) ) . '">' . esc_html__( 'Review', 'technical-document-publisher' ) . '</a>' : '';
+			echo '<tr><td>' . (int) $j['id'] . '</td><td>' . esc_html( $j['status'] ) . '</td><td>' . esc_html( $j['lang'] ) . '</td><td>' . esc_html( $j['error_code'] . ' ' . $j['message'] ) . '</td><td>' . $link . '</td></tr>'; // phpcs:ignore
+		}
+		echo '</tbody></table></div>';
+	}
+
+	/* ---------- document meta box ---------- */
+	public static function metabox() {
+		$cpt = Settings::cpt();
+		if ( $cpt ) {
+			add_meta_box( 'tdpub', __( 'Technical document (reference-site template)', 'technical-document-publisher' ), array( __CLASS__, 'render_box' ), $cpt, 'normal', 'high' );
+		}
+	}
+
+	public static function render_box( $post ) {
+		if ( ! Lifecycle::is_managed( $post->ID ) ) {
+			echo '<p>' . esc_html__( 'This document was not created by the document importer and uses the standard theme template.', 'technical-document-publisher' ) . '</p>';
+			return;
+		}
+		wp_nonce_field( 'tdpub_save_' . $post->ID, 'tdpub_nonce' );
+		$m = function ( $k ) use ( $post ) {
+			return Lifecycle::meta( $post->ID, $k );
+		};
+		echo '<div class="tdpub-admin">';
+		printf( '<p><strong>%s</strong> · %s %s · %s %s</p>', esc_html( Lifecycle::status_label( $post->ID ) ), esc_html__( 'Language:', 'technical-document-publisher' ), esc_html( $m( 'lang' ) ), esc_html__( 'Family ID:', 'technical-document-publisher' ), '<code>' . esc_html( $m( 'family_id' ) ) . '</code>' ); // phpcs:ignore
+		echo '<p><label>' . esc_html__( 'Version', 'technical-document-publisher' ) . ' <input type="text" name="tdpub_version" value="' . esc_attr( $m( 'version' ) ) . '" pattern="[0-9A-Za-z.\-]{1,20}" size="10"></label> ';
+		echo '<label>' . esc_html__( 'Publication date', 'technical-document-publisher' ) . ' <input type="date" name="tdpub_pub_date" value="' . esc_attr( $m( 'pub_date' ) ) . '"></label></p>';
+		echo '<p><label>' . esc_html__( 'Comments (publication table)', 'technical-document-publisher' ) . '<br><input type="text" class="large-text" name="tdpub_comments" value="' . esc_attr( $m( 'comments' ) ) . '"></label></p>';
+		echo '<p><label>' . esc_html__( 'Description (italic block under the title)', 'technical-document-publisher' ) . '<br><textarea class="large-text" rows="2" name="tdpub_description">' . esc_textarea( $m( 'description' ) ) . '</textarea></label></p>';
+		$pdf = (int) $m( 'pdf_id' );
+		if ( $pdf ) {
+			echo '<p>' . esc_html__( 'Original document:', 'technical-document-publisher' ) . ' <a href="' . esc_url( 'publish' === $post->post_status ? wp_get_attachment_url( $pdf ) : Media::download_url( $post->ID ) ) . '">' . esc_html( basename( get_attached_file( $pdf ) ) ) . '</a> · SHA-256 <code>' . esc_html( substr( $m( 'pdf_sha256' ), 0, 16 ) ) . '…</code></p>';
+		}
+		if ( 'current' !== $m( 'lifecycle' ) && Caps::can_publish( $post->ID ) ) {
+			echo '<p><button type="button" class="button button-primary" id="tdp-publish" data-id="' . (int) $post->ID . '">' . esc_html__( 'Publish as current version', 'technical-document-publisher' ) . '</button> <span id="tdp-publish-status" role="status" aria-live="polite"></span></p>';
+		}
+		$rev = json_decode( (string) $m( 'review' ), true );
+		if ( $rev ) {
+			$cov = $rev['verification']['coverage'] ?? null;
+			echo '<h3>' . esc_html__( 'Conversion review', 'technical-document-publisher' ) . '</h3><p>' . esc_html( sprintf( 'Engine: %s · content coverage: %s', $rev['engine']['engine'] ?? '?', null === $cov ? 'n/a' : round( $cov * 100, 2 ) . '%' ) ) . '</p>';
+			if ( ! empty( $rev['flags'] ) ) {
+				echo '<ul class="tdp-flags">';
+				foreach ( $rev['flags'] as $f ) {
+					printf( '<li class="sev-%s"><strong>%s</strong>%s — %s</li>', esc_attr( $f['severity'] ), esc_html( $f['code'] ), isset( $f['page'] ) && '' !== (string) $f['page'] ? ' p.' . esc_html( (string) $f['page'] ) : '', esc_html( $f['message'] ) );
+				}
+				echo '</ul>';
+			}
+			if ( ! empty( $rev['removed'] ) ) {
+				echo '<details><summary>' . esc_html__( 'Content not copied into the body (recorded, not lost)', 'technical-document-publisher' ) . '</summary><ul>';
+				foreach ( $rev['removed'] as $r ) {
+					echo '<li><code>' . esc_html( $r['kind'] ) . '</code> p.' . esc_html( implode( ',', $r['pages'] ) ) . ': ' . esc_html( $r['text'] ) . '</li>';
+				}
+				echo '</ul></details>';
+			}
+		}
+		echo '<h3>' . esc_html__( 'Audit trail', 'technical-document-publisher' ) . '</h3><ul>';
+		foreach ( Audit::recent( 15, $post->ID ) as $a ) {
+			echo '<li>' . esc_html( $a['created_gmt'] . ' — ' . $a['event'] . ' (user ' . $a['user_id'] . ')' ) . '</li>';
+		}
+		echo '</ul></div>';
+	}
+
+	public static function save_meta( $post_id, $post ) {
+		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) || ! isset( $_POST['tdpub_nonce'] ) ) {
+			return;
+		}
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['tdpub_nonce'] ) ), 'tdpub_save_' . $post_id ) || ! current_user_can( 'edit_post', $post_id ) || ! Lifecycle::is_managed( $post_id ) ) {
+			return;
+		}
+		$v = sanitize_text_field( wp_unslash( $_POST['tdpub_version'] ?? '' ) );
+		if ( preg_match( '/^[0-9A-Za-z.\-]{1,20}$/', $v ) ) {
+			update_post_meta( $post_id, Lifecycle::M . 'version', $v );
+		}
+		$d = sanitize_text_field( wp_unslash( $_POST['tdpub_pub_date'] ?? '' ) );
+		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) && checkdate( (int) substr( $d, 5, 2 ), (int) substr( $d, 8, 2 ), (int) substr( $d, 0, 4 ) ) ) {
+			update_post_meta( $post_id, Lifecycle::M . 'pub_date', $d );
+		}
+		update_post_meta( $post_id, Lifecycle::M . 'comments', sanitize_text_field( wp_unslash( $_POST['tdpub_comments'] ?? '' ) ) );
+		update_post_meta( $post_id, Lifecycle::M . 'description', sanitize_textarea_field( wp_unslash( $_POST['tdpub_description'] ?? '' ) ) );
+	}
+}

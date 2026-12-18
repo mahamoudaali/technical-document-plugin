@@ -1,0 +1,7 @@
+# generated test artefacts and local state
+tests/docx/last_reader_results.json
+__pycache__/
+node_modules/
+*.log
+.env
+wp-config.php

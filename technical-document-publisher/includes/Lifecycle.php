@@ -1,0 +1,230 @@
+<?php
+namespace TechDocPublisher;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Document lifecycle. A "family" (permanent UUID) groups all versions of one document; within a family, each language
+ * has at most one `current` version. States (post meta _tdpub_lifecycle): draft | current | superseded.
+ * Superseded versions stay post_status=publish so their permanent URLs and PDFs remain reachable.
+ */
+final class Lifecycle {
+	const M = '_tdpub_';
+	private static $busy = false;
+
+	public static function init() {
+		add_filter( 'wp_insert_post_data', array( __CLASS__, 'gate_publish' ), 10, 2 );
+		add_action( 'transition_post_status', array( __CLASS__, 'on_transition' ), 10, 3 );
+	}
+
+	/* ---------- helpers ---------- */
+	public static function uuid() {
+		$d    = random_bytes( 16 );
+		$d[6] = chr( ( ord( $d[6] ) & 0x0f ) | 0x40 );
+		$d[8] = chr( ( ord( $d[8] ) & 0x3f ) | 0x80 );
+		return vsprintf( '%s%s-%s-%s-%s-%s%s%s', str_split( bin2hex( $d ), 4 ) );
+	}
+
+	public static function is_managed( $post_id ) {
+		return (bool) get_post_meta( $post_id, self::M . 'managed', true );
+	}
+
+	public static function meta( $post_id, $k ) {
+		return get_post_meta( $post_id, self::M . $k, true );
+	}
+
+	public static function language_of( $post_id ) {
+		$l = apply_filters( 'wpml_element_language_code', null, array( 'element_id' => $post_id, 'element_type' => 'post_' . get_post_type( $post_id ) ) );
+		return $l ? sanitize_key( $l ) : ( self::meta( $post_id, 'lang' ) ?: 'en' );
+	}
+
+	public static function unique_slug( $title, $lang ) {
+		global $wpdb;
+		$base = sanitize_title( $title ) ?: 'document';
+		$slug = $base;
+		$n    = 1;
+		while ( $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key=%s AND meta_value=%s", self::M . 'family_slug', $slug ) ) ) {
+			$slug = $base . '-' . ( ++$n );
+		}
+		return $slug;
+	}
+
+	public static function family_url( $post_id ) {
+		$slug = self::meta( $post_id, 'family_slug' );
+		return $slug ? home_url( '/' . Settings::get( 'family_base' ) . '/' . $slug . '/' ) : get_permalink( $post_id );
+	}
+
+	/* ---------- queries ---------- */
+	public static function versions( $family, $lang, $lifecycle = null, $args = array() ) {
+		$mq = array(
+			'relation' => 'AND',
+			array( 'key' => self::M . 'family_id', 'value' => $family ),
+			array( 'key' => self::M . 'lang', 'value' => $lang ),
+		);
+		if ( $lifecycle ) {
+			$mq[] = array( 'key' => self::M . 'lifecycle', 'value' => $lifecycle );
+		}
+		$any = isset( $args['post_status'] ) && 'publish' !== $args['post_status'];
+		$q = new \WP_Query( array_merge( array(
+			'post_type'      => Settings::cpt() ?: 'post',
+			'post_status'    => 'publish',
+			'posts_per_page' => 100,
+			'no_found_rows'  => true,
+			'meta_query'     => $mq, // phpcs:ignore WordPress.DB.SlowDBQuery
+			'meta_key'       => self::M . 'published_gmt', // phpcs:ignore WordPress.DB.SlowDBQuery
+			'orderby'        => 'meta_value_num',
+			'order'          => 'DESC',
+			'suppress_filters' => true,
+		), $args, $any ? array( 'meta_key' => '', 'orderby' => 'ID' ) : array() ) ); // drafts carry no published stamp
+		return $q->posts;
+	}
+
+	public static function current_for( $family, $lang ) {
+		$p = self::versions( $family, $lang, 'current', array( 'posts_per_page' => 1 ) );
+		return $p ? $p[0] : null;
+	}
+
+	/** Previously published, superseded versions of the same family+language; excludes drafts and the current version. */
+	public static function history( $post_id ) {
+		$fam  = self::meta( $post_id, 'family_id' );
+		$lang = self::meta( $post_id, 'lang' );
+		if ( ! $fam ) {
+			return array();
+		}
+		return array_values( array_filter( self::versions( $fam, $lang, 'superseded' ), function ( $p ) use ( $post_id ) {
+			return (int) $p->ID !== (int) $post_id || true; // the page being viewed stays listed if it is itself historical
+		} ) );
+	}
+
+	/* ---------- publish / supersede ---------- */
+	public static function gate_publish( $data, $postarr ) {
+		if ( 'publish' !== $data['post_status'] || self::$busy ) {
+			return $data;
+		}
+		$id = (int) ( $postarr['ID'] ?? 0 );
+		if ( $id && self::is_managed( $id ) && 'publish' !== get_post_status( $id ) && ! Caps::can_publish() && ! wp_doing_cron() ) {
+			$data['post_status'] = 'pending'; // not authorised for lifecycle transitions
+			Audit::log( 'publish_denied', $id, array( 'user' => get_current_user_id() ) );
+		}
+		return $data;
+	}
+
+	public static function on_transition( $new, $old, $post ) {
+		if ( self::$busy || ! self::is_managed( $post->ID ) ) {
+			return;
+		}
+		// The CURRENT version leaves 'publish' (unpublished, trashed, scheduled back): it can no longer be current. Record it, so the
+		// family has no live current version instead of a stale flag pointing at a hidden post. Rolling back = publish a superseded version again.
+		if ( 'publish' === $old && 'publish' !== $new && 'current' === self::meta( $post->ID, 'lifecycle' ) ) {
+			update_post_meta( $post->ID, self::M . 'lifecycle', 'draft' );
+			Audit::log( 'version_withdrawn', $post->ID, array( 'status' => $new ), 'done', self::meta( $post->ID, 'family_id' ), self::meta( $post->ID, 'lang' ) );
+			return;
+		}
+		if ( 'publish' !== $new || 'publish' === $old ) {
+			return;
+		}
+		self::publish_version( $post->ID );
+	}
+
+	/**
+	 * Make $post_id the current version of its family+language and supersede the previous current one(s).
+	 * Idempotent; serialised per family+language; crash-recoverable via the audit journal + reconcile().
+	 * @return array|\WP_Error
+	 */
+	public static function publish_version( $post_id, $force_status = true ) {
+		$gate = Health::gate( array( 'db_tables', 'db_lock', 'cpt' ) ); // publication does not use private storage
+		if ( $gate ) {
+			return $gate;
+		}
+		$post = get_post( $post_id );
+		if ( ! $post || ! self::is_managed( $post_id ) ) {
+			return new \WP_Error( 'tdpub_not_managed', __( 'This post is not a managed technical document.', 'technical-document-publisher' ), array( 'status' => 400 ) );
+		}
+		$fam  = self::meta( $post_id, 'family_id' );
+		$lang = self::meta( $post_id, 'lang' );
+		$key  = 'fam:' . $fam . ':' . $lang;
+		$tok  = false;
+		for ( $i = 0; $i < 20 && ! $tok; $i++ ) {
+			$tok = Lock::acquire( $key, 60 );
+			if ( ! $tok ) {
+				usleep( 150000 );
+			}
+		}
+		if ( ! $tok ) {
+			return new \WP_Error( 'tdpub_busy', __( 'Another publication for this document is in progress. Try again shortly.', 'technical-document-publisher' ), array( 'status' => 409 ) );
+		}
+		self::$busy = true;
+		try {
+			self::reconcile( $fam, $lang );
+			$cur = self::current_for( $fam, $lang );
+			if ( $cur && (int) $cur->ID === (int) $post_id && 'publish' === get_post_status( $post_id ) ) {
+				return array( 'post_id' => $post_id, 'superseded' => array(), 'idempotent' => true );
+			}
+			$olds = array();
+			foreach ( self::versions( $fam, $lang, 'current' ) as $o ) {
+				if ( (int) $o->ID !== (int) $post_id ) {
+					$olds[] = (int) $o->ID;
+				}
+			}
+			$journal = Audit::log( 'lifecycle_publish', $post_id, array( 'new' => $post_id, 'supersedes' => $olds, 'version' => self::meta( $post_id, 'version' ) ), 'started', $fam, $lang );
+			// Step 1: the new version becomes published + current (olds remain current for a moment; reconcile resolves a crash here).
+			if ( 'publish' !== get_post_status( $post_id ) ) {
+				$r = wp_update_post( array( 'ID' => $post_id, 'post_status' => 'publish' ), true );
+				if ( is_wp_error( $r ) ) {
+					return $r;
+				}
+			}
+			update_post_meta( $post_id, self::M . 'published_gmt', self::next_stamp( $fam, $lang ) );
+			update_post_meta( $post_id, self::M . 'lifecycle', 'current' );
+			delete_post_meta( $post_id, self::M . 'superseded_by' );
+			// Step 2: supersede previous.
+			foreach ( $olds as $oid ) {
+				update_post_meta( $oid, self::M . 'lifecycle', 'superseded' );
+				update_post_meta( $oid, self::M . 'superseded_by', $post_id );
+				Audit::log( 'version_superseded', $oid, array( 'by' => $post_id ), 'done', $fam, $lang );
+			}
+			Audit::finish( $journal, array( 'completed' => true ) );
+			do_action( 'tdpub_version_published', $post_id, $olds );
+			return array( 'post_id' => $post_id, 'superseded' => $olds, 'idempotent' => false );
+		} finally {
+			self::$busy = false;
+			Lock::release( $key, $tok );
+		}
+	}
+
+	/** Strictly increasing ordering stamp per family+lang so same-second publishes keep a deterministic order. */
+	private static function next_stamp( $fam, $lang ) {
+		$max = 0;
+		foreach ( self::versions( $fam, $lang ) as $p ) {
+			$max = max( $max, (int) self::meta( $p->ID, 'published_gmt' ) );
+		}
+		return max( time(), $max + 1 );
+	}
+
+	/** Heal interrupted transitions: exactly one `current` per family+language (the newest), all older ones superseded. */
+	public static function reconcile( $fam, $lang ) {
+		$cur = self::versions( $fam, $lang, 'current' );
+		if ( count( $cur ) > 1 ) {
+			$keep = $cur[0]; // newest first
+			foreach ( array_slice( $cur, 1 ) as $o ) {
+				update_post_meta( $o->ID, self::M . 'lifecycle', 'superseded' );
+				update_post_meta( $o->ID, self::M . 'superseded_by', $keep->ID );
+				Audit::log( 'version_superseded', $o->ID, array( 'by' => $keep->ID, 'recovered' => true ), 'done', $fam, $lang );
+			}
+		}
+		foreach ( Audit::pending( $fam, $lang ) as $j ) {
+			Audit::finish( $j['id'], array( 'recovered' => true ) );
+		}
+	}
+
+	public static function status_label( $post_id ) {
+		$s = self::meta( $post_id, 'lifecycle' );
+		if ( 'current' === $s ) {
+			return __( 'Current', 'technical-document-publisher' );
+		}
+		if ( 'superseded' === $s ) {
+			return __( 'Superseded', 'technical-document-publisher' );
+		}
+		return __( 'Draft', 'technical-document-publisher' );
+	}
+}

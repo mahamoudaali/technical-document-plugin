@@ -1,0 +1,237 @@
+<?php
+/**
+ * RC2 integration tests (KI-2 private storage, media protection, migration, System Health), run INSIDE real WordPress:
+ *   wp eval-file tests/wp/run_rc2.php --user=admin --allow-root
+ * Real DB, real filesystem, real loopback HTTP; no mocks.
+ */
+use TechDocPublisher\{Lifecycle, Settings, Jobs, Health, PrivateStorage, Migrator, Media, ConverterClient};
+
+define( 'TDPUB_TESTING', true );
+define( 'FIXD', getenv( 'TDP_FIX' ) ?: '/home/user/technical-document-publisher/tests/fixtures/pdf' );
+$GLOBALS['R'] = array( 'pass' => 0, 'fail' => 0 );
+function t( $id, $name, $ok, $detail = '' ) {
+	$GLOBALS['R'][ $ok ? 'pass' : 'fail' ]++;
+	echo ( $ok ? 'PASS ' : 'FAIL ' ) . "$id $name" . ( $ok ? '' : " :: $detail" ) . "\n";
+}
+function http( $url ) {
+	$r = wp_remote_get( $url, array( 'timeout' => 30, 'redirection' => 0, 'sslverify' => false, 'cookies' => array() ) );
+	return is_wp_error( $r ) ? array( 0, $r->get_error_message() ) : array( wp_remote_retrieve_response_code( $r ), wp_remote_retrieve_body( $r ) );
+}
+function import( $file, $lang = '' ) {
+	$tmp = wp_tempnam( basename( $file ) );
+	copy( FIXD . "/$file", $tmp );
+	file_put_contents( $tmp, "\n%unique-" . wp_generate_uuid4(), FILE_APPEND );
+	$id = Jobs::from_upload( array( 'name' => $file, 'tmp_name' => $tmp, 'size' => filesize( $tmp ), 'error' => 0 ), array( 'lang' => $lang ) );
+	return is_wp_error( $id ) ? $id : Jobs::run( $id );
+}
+function rrm( $d ) {
+	if ( is_dir( $d ) ) {
+		foreach ( scandir( $d ) as $f ) {
+			if ( '.' !== $f && '..' !== $f ) {
+				is_dir( "$d/$f" ) ? rrm( "$d/$f" ) : unlink( "$d/$f" );
+			}
+		}
+		rmdir( $d );
+	}
+}
+global $wpdb;
+foreach ( get_posts( array( 'post_type' => array( 'document', 'attachment' ), 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $p ) {
+	wp_delete_post( $p, true );
+}
+foreach ( array( 'jobs', 'audit', 'locks' ) as $x ) {
+	$wpdb->query( "DELETE FROM {$wpdb->prefix}tdpub_$x" );
+}
+update_option( Settings::OPT, array( 'transport' => 'cli', 'python_bin' => getenv( 'TDP_PY' ) ?: 'python3', 'engine' => getenv( 'TDP_ENGINE' ) ?: 'native', 'max_upload_mb' => 50 ) );
+$u = wp_upload_dir( null, false );
+
+foreach ( glob( ( PrivateStorage::status()['path'] ?? '' ) . '/job-*' ) ?: array() as $d ) { rrm( $d ); }
+@unlink( PrivateStorage::status()['path'] . '/ir/job-5.json' );
+@unlink( PrivateStorage::status()['path'] . '/ir/job-6.json' );
+// ---------- KI-2: private storage location
+$st = PrivateStorage::status();
+t( 'PS-1', 'private storage resolves OUTSIDE every web-served directory', $st['ok'] && ! PrivateStorage::is_web_reachable_location( $st['path'] ), wp_json_encode( $st ) );
+t( 'PS-2', 'uploads, wp-content and ABSPATH are classified as web-reachable', PrivateStorage::is_web_reachable_location( $u['basedir'] . '/x' ) && PrivateStorage::is_web_reachable_location( WP_CONTENT_DIR ) && PrivateStorage::is_web_reachable_location( ABSPATH . 'a' ) );
+t( 'PS-3', 'the private directory is not world-accessible (0700)', ( fileperms( $st['path'] ) & 0077 ) === 0, decoct( fileperms( $st['path'] ) & 0777 ) );
+
+$j = import( 'guidelines_en.pdf', 'en' );
+t( 'PS-4', 'import succeeds with private storage outside web root', ! is_wp_error( $j ) && 'succeeded' === $j['status'], is_wp_error( $j ) ? $j->get_error_message() : $j['message'] );
+$post = (int) $j['post_id'];
+$irf  = $st['path'] . '/ir/job-' . (int) $j['id'] . '.json';
+t( 'PS-5', 'IR retained in private storage, not in uploads', is_file( $irf ) && ! is_dir( $u['basedir'] . '/tdpub-private' ) );
+t( 'PS-6', 'no converter temp/job directories left behind', ! glob( $st['path'] . '/job-*' ) );
+$leak = trim( (string) shell_exec( 'grep -rl "tdp-ir-marker\|\"schema_version\"" ' . escapeshellarg( $u['basedir'] ) . ' 2>/dev/null | head -3' ) );
+t( 'PS-7', 'no IR JSON anywhere under uploads', '' === $leak, $leak );
+
+// ---------- media protection
+$pdf = (int) Lifecycle::meta( $post, 'pdf_id' );
+$rel = get_post_meta( $pdf, '_wp_attached_file', true );
+t( 'MED-1', 'uploaded source PDF is stored under an unguessable folder', (bool) preg_match( '#^tdpub-media/[0-9a-f]{32}/#', $rel ), $rel );
+$imgs = get_posts( array( 'post_type' => 'attachment', 'numberposts' => -1, 'post_status' => 'any', 'fields' => 'ids', 'meta_query' => array( array( 'key' => '_wp_attached_file', 'value' => 'tdpub-media', 'compare' => 'LIKE' ) ) ) );
+t( 'MED-2', 'extracted images are stored under unguessable folders', count( $imgs ) >= 2, count( $imgs ) . ' attachments' );
+$dir = dirname( get_attached_file( $pdf ) );
+t( 'MED-3', 'media folders carry an index.html and no directory listing rule', is_file( $dir . '/index.html' ) && is_file( $u['basedir'] . '/tdpub-media/.htaccess' ) );
+t( 'MED-4', 'media folder name has 128 bits of randomness (two imports differ)', ( function () use ( $rel ) { $k = import( 'guidelines_el.pdf', 'el' ); return ! is_wp_error( $k ) && dirname( get_post_meta( (int) Lifecycle::meta( (int) $k['post_id'], 'pdf_id' ), '_wp_attached_file', true ) ) !== dirname( $rel ); } )() );
+$nodl = trailingslashit( $u['baseurl'] ) . 'tdpub-media/';
+list( $c ) = http( $nodl );
+t( 'MED-5', 'media root URL does not list directories (no 200 body listing)', 200 !== $c || '' === http( $nodl )[1] || false === stripos( http( $nodl )[1], 'Index of' ), (string) $c );
+
+// ---------- fail closed
+add_filter( 'tdpub_private_dir', $f = function () use ( $u ) { return $u['basedir'] . '/inside-uploads'; } );
+Health::forget();
+$bad = PrivateStorage::status();
+t( 'FC-1', 'a private dir configured inside the web root is REFUSED', ! $bad['ok'] && 'unsafe' === $bad['mode'], wp_json_encode( $bad ) );
+$tmp = wp_tempnam( 'x.pdf' );
+copy( FIXD . '/guidelines_en.pdf', $tmp );
+file_put_contents( $tmp, "\n%fc-" . wp_generate_uuid4(), FILE_APPEND );
+$n0 = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type='attachment'" );
+$r  = Jobs::from_upload( array( 'name' => 'x.pdf', 'tmp_name' => $tmp, 'size' => filesize( $tmp ), 'error' => 0 ), array() );
+t( 'FC-2', 'import is refused (fail closed) while storage is unsafe', is_wp_error( $r ) && in_array( $r->get_error_code(), array( 'tdpub_private_storage_unsafe', 'tdpub_unsafe_environment' ), true ), is_wp_error( $r ) ? $r->get_error_code() : 'accepted' );
+t( 'FC-3', 'a refused import leaves no attachment behind', $n0 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type='attachment'" ) );
+$rows = Health::run( false );
+$ps   = array_values( array_filter( $rows, fn( $x ) => 'private_storage' === $x['id'] ) )[0];
+t( 'FC-4', 'System Health reports private storage FAIL and marks it blocking', 'FAIL' === $ps['status'] && $ps['blocks'] );
+t( 'FC-5', 'publishing is NOT blocked by unsafe private storage (it does not use it)', null === Health::gate( array( 'db_tables', 'db_lock', 'cpt' ) ) );
+remove_filter( 'tdpub_private_dir', $f );
+Health::forget();
+t( 'FC-6', 'storage recovers once the configuration is fixed', PrivateStorage::ready() );
+
+// ---------- uploads fallback needs a real HTTP probe (php -S serves everything => must NOT be accepted)
+rrm( $u['basedir'] . '/inside-uploads' );
+
+// ---------- migration of RC1 private files
+$old = $u['basedir'] . '/tdpub-private';
+wp_mkdir_p( "$old/ir" );
+wp_mkdir_p( "$old/job-77-abcd1234/images" );
+wp_mkdir_p( "$old/tmp" );
+file_put_contents( "$old/.htaccess", "Require all denied\n" );
+file_put_contents( "$old/index.php", "<?php\n" );
+file_put_contents( "$old/ir/job-5.json", '{"secret":"unpublished text A"}' );
+file_put_contents( "$old/ir/job-6.json", '{"secret":"unpublished text B"}' );
+file_put_contents( "$old/job-77-abcd1234/ir.json", '{"x":1}' );
+file_put_contents( "$old/job-77-abcd1234/images/p1.png", random_bytes( 2048 ) );
+$sha5 = hash_file( 'sha256', "$old/ir/job-5.json" );
+// simulate an INTERRUPTED earlier run: a truncated copy already sits at the destination
+wp_mkdir_p( $st['path'] . '/ir' );
+file_put_contents( $st['path'] . '/ir/job-6.json', '{"secret":"unpub' );
+delete_option( Migrator::STATE );
+t( 'MIG-1', 'RC1 private files are detected as needing migration', Migrator::needs_private_migration() );
+$h0 = array_values( array_filter( Health::run( false ), fn( $x ) => 'migration' === $x['id'] ) )[0];
+t( 'MIG-2', 'System Health shows a WARNING while RC1 files remain', 'WARNING' === $h0['status'], $h0['status'] );
+$m = Migrator::migrate_private_files();
+t( 'MIG-3', 'migration completes (status done, 4 files, 0 failed)', 'done' === $m['status'] && 4 === $m['moved'] && 0 === $m['failed'], wp_json_encode( $m ) );
+t( 'MIG-4', 'content verified by sha-256 at the destination', hash_file( 'sha256', $st['path'] . '/ir/job-5.json' ) === $sha5 );
+t( 'MIG-5', 'the interrupted/truncated destination copy was repaired, not trusted', '{"secret":"unpublished text B"}' === file_get_contents( $st['path'] . '/ir/job-6.json' ) );
+t( 'MIG-6', 'RC1 web-reachable folder is gone', ! is_dir( $old ) );
+$m2 = Migrator::migrate_private_files();
+t( 'MIG-7', 'migration is idempotent (second run is a no-op)', 'done' === $m2['status'] && 0 === $m2['moved'] && 0 === $m2['failed'], wp_json_encode( $m2 ) );
+t( 'MIG-8', 'migration never touches documents, attachments or tables', (bool) get_post( $post ) && (bool) get_post( $pdf ) );
+
+// ---------- RC1 media relocation (guessable dated folders -> unguessable)
+$k    = import( 'guidelines_en_v2.pdf', 'en' );
+$kpost = (int) $k['post_id'];
+$kc   = get_post( $kpost )->post_content;
+// emulate RC1 layout: move this draft's images back into a dated folder and rewrite URLs
+$dated = $u['basedir'] . '/2026/01';
+wp_mkdir_p( $dated );
+$moved = 0;
+preg_match_all( '/wp-image-(\d+)/', $kc, $mm );
+foreach ( array_unique( $mm[1] ) as $aid ) {
+	$f = get_attached_file( (int) $aid );
+	$meta = wp_get_attachment_metadata( (int) $aid );
+	$oldurl = trailingslashit( dirname( wp_get_attachment_url( (int) $aid ) ) ) ;
+	copy( $f, $dated . '/' . basename( $f ) );
+	unlink( $f );
+	update_post_meta( (int) $aid, '_wp_attached_file', '2026/01/' . basename( $f ) );
+	if ( is_array( $meta ) ) { $meta['file'] = '2026/01/' . basename( $f ); wp_update_attachment_metadata( (int) $aid, $meta ); }
+	$kc = str_replace( $oldurl, trailingslashit( $u['baseurl'] ) . '2026/01/', $kc );
+	++$moved;
+}
+wp_update_post( wp_slash( array( 'ID' => $kpost, 'post_content' => $kc ) ) );
+t( 'REL-0', 'fixture: RC1-style draft with guessable image URLs prepared', $moved >= 1 && false !== strpos( get_post( $kpost )->post_content, '/2026/01/' ), (string) $moved );
+$dry = Migrator::relocate_media( true, false );
+t( 'REL-1', 'dry run lists the images and changes nothing', count( $dry ) === $moved && false !== strpos( get_post( $kpost )->post_content, '/2026/01/' ) );
+$done = Migrator::relocate_media( false, false );
+$cont = get_post( $kpost )->post_content;
+t( 'REL-2', 'apply: files moved, DB paths updated', count( array_filter( $done, fn( $r ) => $r['done'] ) ) === $moved && false === strpos( $cont, '/2026/01/' ) && false !== strpos( $cont, '/tdpub-media/' ) );
+preg_match( '#(https?://[^"\s]+/tdpub-media/[0-9a-f]{32}/[^"\s]+\.png)#', $cont, $um );
+list( $c200 ) = isset( $um[1] ) ? http( $um[1] ) : array( 0 );
+t( 'REL-3', 'relocated image is still served from its new URL', 200 === $c200, (string) $c200 );
+t( 'REL-4', 'a second apply moves nothing more (idempotent)', 0 === count( Migrator::relocate_media( false, false ) ) );
+t( 'REL-5', 'the document and its content remain intact (still a draft, same blocks)', 'draft' === get_post( $kpost )->post_status && false !== strpos( $cont, '<!-- wp:' ) );
+
+// ---------- System Health
+$rep = Health::report();
+$json = wp_json_encode( $rep );
+$valid = array( 'PASS', 'WARNING', 'FAIL', 'UNVERIFIED' );
+t( 'HLT-1', 'every check has id, group, label and a valid status', ! array_filter( $rep['checks'], fn( $c ) => ! in_array( $c['status'], $valid, true ) || ! $c['id'] || ! $c['group'] || ! $c['label'] ) );
+$ids = array_column( $rep['checks'], 'id' );
+foreach ( array( 'wp_version', 'php_version', 'php_ext', 'php_funcs', 'db_engine', 'db_tables', 'db_schema', 'private_storage', 'disk', 'jobs_stuck', 'cli_bin', 'engines', 'cpt', 'gutenberg', 'permalinks', 'url_collision', 'multisite', 'wpml', 'conflicts', 'runtime_memory' ) as $need ) {
+	t( 'HLT-C-' . $need, "System Health includes check '$need'", in_array( $need, $ids, true ) );
+}
+t( 'HLT-2', 'report contains no site URL, filesystem path or admin e-mail', false === strpos( $json, parse_url( home_url(), PHP_URL_HOST ) . ':' ) && false === strpos( $json, ABSPATH ) && false === strpos( $json, get_option( 'admin_email' ) ) && false === strpos( $json, $u['basedir'] ) );
+t( 'HLT-3', 'report contains no secret, nonce or document title', false === stripos( $json, 'secret":' ) && false === strpos( $json, get_the_title( $post ) ) );
+$s1 = Health::scrub( 'See ' . ABSPATH . 'wp-config.php or mail admin@example.org at http://10.1.2.3:8765/x key ' . str_repeat( 'a1', 20 ) );
+t( 'HLT-4', 'scrub() removes paths, e-mail, URLs, IPs and long hex strings', false === strpos( $s1, ABSPATH ) && false === strpos( $s1, 'admin@example.org' ) && false === strpos( $s1, '10.1.2.3' ) && false === strpos( $s1, 'a1a1a1a1' ), $s1 );
+$opt0 = get_option( Settings::OPT );
+update_option( Settings::OPT, array_merge( $opt0, array( 'cpt' => 'no_such_cpt' ) ) );
+Health::forget();
+$gt = Health::gate();
+t( 'HLT-5', 'missing Documents CPT => FAIL that blocks import', is_wp_error( $gt ) );
+$pg = Health::gate( array( 'db_tables', 'db_lock', 'cpt' ) );
+t( 'HLT-6', 'missing Documents CPT also blocks publishing', is_wp_error( $pg ) );
+update_option( Settings::OPT, $opt0 );
+Health::forget();
+$sum = Health::summary( $rep['checks'] );
+t( 'HLT-7', 'summary counts add up', array_sum( $sum ) === count( $rep['checks'] ) );
+
+// ---------- auth probe against an unconfigured service never leaks and returns WP_Error
+t( 'HLT-8', 'auth_probe without HTTP transport is a clean WP_Error', is_wp_error( ConverterClient::auth_probe() ) );
+
+// ---------- I-04 (was UNVERIFIED in RC1): category / classification chosen at import time are assigned to the draft
+$tx = Settings::taxonomies();
+if ( ! empty( $tx['category'] ) ) {
+	$ct = wp_insert_term( 'RC2 Category ' . wp_generate_password( 5, false ), $tx['category'] );
+	$cl = ! empty( $tx['classification'] ) ? wp_insert_term( 'RC2 Class ' . wp_generate_password( 5, false ), $tx['classification'] ) : null;
+	$tmpf = wp_tempnam( 'tax.pdf' ); copy( FIXD . '/guidelines_en.pdf', $tmpf ); file_put_contents( $tmpf, "\n%tax-" . wp_generate_uuid4(), FILE_APPEND );
+	$jid = Jobs::from_upload( array( 'name' => 'tax.pdf', 'tmp_name' => $tmpf, 'size' => filesize( $tmpf ), 'error' => 0 ), array( 'lang' => 'en', 'category' => is_wp_error( $ct ) ? 0 : (int) $ct['term_id'], 'classification' => ( $cl && ! is_wp_error( $cl ) ) ? (int) $cl['term_id'] : 0 ) );
+	$rj  = is_wp_error( $jid ) ? $jid : Jobs::run( $jid );
+	$ok  = ! is_wp_error( $rj ) && 'succeeded' === $rj['status'];
+	$got = $ok ? wp_get_object_terms( (int) $rj['post_id'], $tx['category'], array( 'fields' => 'ids' ) ) : array();
+	t( 'TAX-1', 'category chosen on the import form is assigned to the generated draft', $ok && ! is_wp_error( $ct ) && in_array( (int) $ct['term_id'], array_map( 'intval', $got ), true ), $ok ? wp_json_encode( $got ) : 'import failed' );
+	if ( $cl && ! is_wp_error( $cl ) ) {
+		$got2 = wp_get_object_terms( (int) $rj['post_id'], $tx['classification'], array( 'fields' => 'ids' ) );
+		t( 'TAX-2', 'classification chosen on the import form is assigned to the generated draft', in_array( (int) $cl['term_id'], array_map( 'intval', $got2 ), true ) );
+	}
+} else {
+	t( 'TAX-0', 'no category taxonomy on this CPT (nothing to assign)', true );
+}
+
+// ---------- RC2 regression found by the browser suite: the family URL of a document with a NON-ASCII (Greek) slug returned 404
+use TechDocPublisher\Frontend;
+$g = import( 'guidelines_el.pdf', 'el' );
+if ( ! is_wp_error( $g ) && 'succeeded' === $g['status'] ) {
+	$gid = (int) $g['post_id'];
+	Lifecycle::publish_version( $gid );
+	$slug = (string) Lifecycle::meta( $gid, 'family_slug' );
+	t( 'FAM-0', 'fixture: Greek document has a percent-encoded (non-ASCII) family slug', 1 === preg_match( '/%[0-9a-f]{2}/', $slug ), $slug );
+	$rules = get_option( 'rewrite_rules' );
+	flush_rewrite_rules( false );
+	$rules = get_option( 'rewrite_rules' );
+	$rule  = '';
+	foreach ( (array) $rules as $re => $target ) {
+		if ( false !== strpos( (string) $target, 'tdpub_family' ) ) {
+			$rule = $re;
+		}
+	}
+	$base = Settings::get( 'family_base' ) ?: 'document-family';
+	t( 'FAM-1', 'rewrite rule matches the percent-encoded Greek slug', $rule && 1 === preg_match( "#$rule#", "$base/$slug/" ), $rule );
+	t( 'FAM-2', 'rewrite rule matches the DECODED Greek slug too (servers differ in what they hand to WordPress)', $rule && 1 === preg_match( "#$rule#", $base . '/' . urldecode( $slug ) . '/' ) );
+	$r1 = Frontend::resolve_family( array( 'tdpub_family' => $slug ) );
+	$r2 = Frontend::resolve_family( array( 'tdpub_family' => urldecode( $slug ) ) );
+	t( 'FAM-3', 'resolve_family finds the current Greek version from either spelling of the slug', ( $r1['p'] ?? 0 ) === $gid && ( $r2['p'] ?? 0 ) === $gid, wp_json_encode( array( $r1, $r2 ) ) );
+	t( 'FAM-4', 'an unknown family slug still resolves to 404 (no catch-all behaviour)', 'error' === key( Frontend::resolve_family( array( 'tdpub_family' => 'no-such-family-xyz' ) ) ) );
+} else {
+	t( 'FAM-0', 'Greek fixture imports', false, is_wp_error( $g ) ? $g->get_error_message() : wp_json_encode( $g ) );
+}
+
+echo "\nRESULT pass={$GLOBALS['R']['pass']} fail={$GLOBALS['R']['fail']}\n";

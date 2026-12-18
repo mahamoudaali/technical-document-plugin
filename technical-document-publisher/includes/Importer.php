@@ -1,0 +1,138 @@
+<?php
+namespace TechDocPublisher;
+
+defined( 'ABSPATH' ) || exit;
+
+/** Turns a validated IR into an UNPUBLISHED draft. Never modifies any existing document. */
+final class Importer {
+	public static function create_draft( array $ir, $dir, array $job ) {
+		$cpt = Settings::cpt();
+		if ( ! $cpt ) {
+			return new \WP_Error( 'tdpub_no_cpt', __( 'No Documents post type is configured.', 'technical-document-publisher' ) );
+		}
+		$opts   = json_decode( $job['options'] ?: '{}', true ) ?: array();
+		$lang   = $job['lang'] ?: ( $ir['source']['language'] ?? 'en' );
+		$att_id = (int) $job['attachment_id'];
+		$flags  = $ir['flags'];
+		$kind   = $ir['source']['kind'] ?? 'pdf'; // 'docx' when read by the built-in Word reader; Word files have no page numbers
+		$page   = 'docx' === $kind ? null : 1;
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+
+		// images first (attachments are only linked once the draft exists)
+		$images = array();
+		$made   = array();
+		foreach ( $ir['blocks'] as $b ) {
+			if ( 'image' !== $b['type'] ) {
+				continue;
+			}
+			$src = $dir . '/images/' . $b['file'];
+			$tmp = wp_tempnam( $b['file'] );
+			copy( $src, $tmp );
+			$mime = array( 'png' => 'image/png', 'jpg' => 'image/jpeg', 'gif' => 'image/gif', 'webp' => 'image/webp' )[ strtolower( pathinfo( $b['file'], PATHINFO_EXTENSION ) ) ] ?? 'image/png';
+			$id = Media::in_protected_dir( function () use ( $job, $b, $tmp, $src, $mime ) {
+				return media_handle_sideload( array( 'name' => 'tdp-' . $job['id'] . '-' . $b['file'], 'tmp_name' => $tmp, 'type' => $mime, 'error' => 0, 'size' => filesize( $src ) ), 0 );
+			} );
+			if ( is_wp_error( $id ) ) {
+				@unlink( $tmp ); // phpcs:ignore
+				foreach ( $made as $m ) {
+					wp_delete_attachment( $m, true );
+				}
+				return $id;
+			}
+			$made[]                = $id;
+			$images[ $b['file'] ] = array( 'id' => $id, 'url' => wp_get_attachment_url( $id ) );
+		}
+
+		$compiler = new BlockCompiler();
+		$content  = $compiler->compile( $ir, $images, $lang );
+		$md       = $ir['metadata'];
+		$title    = $md['title']['text'] ?? '';
+		if ( '' === $title ) {
+			$title = get_the_title( $att_id ) ?: __( 'Untitled technical document', 'technical-document-publisher' );
+			$flags[] = array( 'code' => 'title_missing', 'severity' => 'warning', 'page' => $page, 'message' => __( 'No title was found; the file name was used. Set the title before publishing.', 'technical-document-publisher' ) );
+		}
+		$family = $job['family_id'] ?: Lifecycle::uuid();
+		$slug   = '';
+		if ( $job['family_id'] ) {
+			$sibs = Lifecycle::versions( $family, $lang, null, array( 'posts_per_page' => 1, 'post_status' => 'any' ) );
+			$slug = $sibs ? Lifecycle::meta( $sibs[0]->ID, 'family_slug' ) : '';
+		}
+		$slug    = $slug ?: Lifecycle::unique_slug( $title, $lang );
+		$version = $md['version']['text'] ?? '';
+		if ( '' === $version ) {
+			$version = '1.0';
+			$flags[] = array( 'code' => 'version_defaulted', 'severity' => 'warning', 'page' => $page, 'message' => __( 'No version number was found in the source document; "1.0" was used. Set the correct version.', 'technical-document-publisher' ) );
+		}
+		$date = self::parse_date( $md['date']['text'] ?? '' );
+		if ( ! $date ) {
+			$date    = gmdate( 'Y-m-d' );
+			$flags[] = array( 'code' => 'date_defaulted', 'severity' => 'info', 'page' => $page, 'message' => __( 'No publication date was found in the source document; today was used. Adjust if needed.', 'technical-document-publisher' ) );
+		}
+		if ( $job['family_id'] ) {
+			foreach ( Lifecycle::versions( $family, $lang, null, array( 'post_status' => 'any' ) ) as $v ) {
+				if ( Lifecycle::meta( $v->ID, 'version' ) === $version ) {
+					$flags[] = array( 'code' => 'version_exists', 'severity' => 'warning', 'page' => $page, 'message' => sprintf( /* translators: %s version */ __( 'Version %s already exists in this document family. Change the version number.', 'technical-document-publisher' ), $version ) );
+					break;
+				}
+			}
+		}
+		$post_id = wp_insert_post( wp_slash( array(
+			'post_type'    => $cpt,
+			'post_status'  => 'draft',
+			'post_title'   => $title,
+			'post_content' => $content,
+			'post_author'  => (int) $job['user_id'],
+		) ), true );
+		if ( is_wp_error( $post_id ) ) {
+			foreach ( $made as $m ) {
+				wp_delete_attachment( $m, true );
+			}
+			return $post_id;
+		}
+		foreach ( $made as $m ) {
+			wp_update_post( array( 'ID' => $m, 'post_parent' => $post_id ) );
+		}
+		$M = Lifecycle::M;
+		update_post_meta( $post_id, $M . 'managed', 1 );
+		update_post_meta( $post_id, $M . 'family_id', $family );
+		update_post_meta( $post_id, $M . 'family_slug', $slug );
+		update_post_meta( $post_id, $M . 'lang', $lang );
+		update_post_meta( $post_id, $M . 'version', $version );
+		update_post_meta( $post_id, $M . 'pub_date', $date );
+		update_post_meta( $post_id, $M . 'comments', __( 'Published Document', 'technical-document-publisher' ) );
+		update_post_meta( $post_id, $M . 'description', $md['description']['text'] ?? '' );
+		update_post_meta( $post_id, $M . 'lifecycle', 'draft' );
+		update_post_meta( $post_id, $M . 'source_type', 'docx' === $kind ? 'docx' : 'pdf' );
+		update_post_meta( $post_id, $M . 'pdf_id', $att_id ); // historical key name: holds the attachment id of the source file (Word or PDF)
+		update_post_meta( $post_id, $M . 'pdf_sha256', $job['sha256'] );
+		update_post_meta( $post_id, $M . 'job_id', (int) $job['id'] );
+		update_post_meta( $post_id, $M . 'review', wp_slash( wp_json_encode( array(
+			'summary' => $ir['summary'] ?? array(), 'flags' => $flags, 'verification' => $ir['verification'] ?? array(),
+			'removed' => array_map( function ( $r ) { return array( 'kind' => $r['kind'], 'text' => mb_substr( $r['text'], 0, 200 ), 'pages' => $r['pages'], 'reason' => $r['reason'] ?? '' ); }, $ir['removed'] ),
+			'engine'  => $ir['generator'] ?? array(),
+		) ) ) );
+		foreach ( array( 'category' => $opts['category'] ?? 0, 'classification' => $opts['classification'] ?? 0 ) as $which => $term_id ) {
+			$tax = Settings::taxonomies()[ $which ];
+			if ( $tax && $term_id ) {
+				wp_set_object_terms( $post_id, array( (int) $term_id ), $tax );
+			}
+		}
+		if ( $att_id && 'attachment' === get_post_type( $att_id ) && ! wp_get_post_parent_id( $att_id ) ) {
+			wp_update_post( array( 'ID' => $att_id, 'post_parent' => $post_id ) );
+		}
+		do_action( 'wpml_set_element_language_details', array( 'element_id' => $post_id, 'element_type' => 'post_' . $cpt, 'trid' => false, 'language_code' => $lang, 'source_language_code' => null ) );
+		wp_set_current_user( (int) $job['user_id'] ?: get_current_user_id() );
+		Audit::log( 'draft_created', $post_id, array( 'job' => (int) $job['id'], 'sha256' => $job['sha256'], 'engine' => $ir['generator']['engine'] ?? '', 'coverage' => $ir['verification']['coverage'] ?? null ), 'done', $family, $lang );
+		return $post_id;
+	}
+
+	public static function parse_date( $s ) {
+		if ( ! preg_match( '#^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})$#', trim( $s ), $m ) ) {
+			return '';
+		}
+		$y = (int) $m[3] < 100 ? 2000 + (int) $m[3] : (int) $m[3];
+		return checkdate( (int) $m[2], (int) $m[1], $y ) ? sprintf( '%04d-%02d-%02d', $y, $m[2], $m[1] ) : '';
+	}
+}

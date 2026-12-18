@@ -20,7 +20,7 @@
       "pluginData": {
         "resource": "git:directory",
         "url": "https://github.com/mahamoudaali/technical-document-plugin",
-        "ref": "b821d08539c3730ffed5a48200869de30044e89d",
+        "ref": "428ba32c38d0d150fc310ce7e50b06838f33e6cc",
         "path": "technical-document-publisher"
       },
       "options": {
@@ -32,7 +32,7 @@
       "path": "/tmp/d01_technical.docx",
       "data": {
         "resource": "url",
-        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/b821d08539c3730ffed5a48200869de30044e89d/tests/fixtures/docx/d01_technical.docx"
+        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/428ba32c38d0d150fc310ce7e50b06838f33e6cc/tests/fixtures/docx/d01_technical.docx"
       }
     },
     {
@@ -40,7 +40,7 @@
       "path": "/tmp/d02_tables.docx",
       "data": {
         "resource": "url",
-        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/b821d08539c3730ffed5a48200869de30044e89d/tests/fixtures/docx/d02_tables.docx"
+        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/428ba32c38d0d150fc310ce7e50b06838f33e6cc/tests/fixtures/docx/d02_tables.docx"
       }
     },
     {
@@ -48,7 +48,7 @@
       "path": "/tmp/d03_notes.docx",
       "data": {
         "resource": "url",
-        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/b821d08539c3730ffed5a48200869de30044e89d/tests/fixtures/docx/d03_notes.docx"
+        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/428ba32c38d0d150fc310ce7e50b06838f33e6cc/tests/fixtures/docx/d03_notes.docx"
       }
     },
     {
@@ -56,7 +56,7 @@
       "path": "/tmp/d04_images.docx",
       "data": {
         "resource": "url",
-        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/b821d08539c3730ffed5a48200869de30044e89d/tests/fixtures/docx/d04_images.docx"
+        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/428ba32c38d0d150fc310ce7e50b06838f33e6cc/tests/fixtures/docx/d04_images.docx"
       }
     },
     {
@@ -64,7 +64,7 @@
       "path": "/tmp/d06_greek.docx",
       "data": {
         "resource": "url",
-        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/b821d08539c3730ffed5a48200869de30044e89d/tests/fixtures/docx/d06_greek.docx"
+        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/428ba32c38d0d150fc310ce7e50b06838f33e6cc/tests/fixtures/docx/d06_greek.docx"
       }
     },
     {
@@ -72,7 +72,7 @@
       "path": "/tmp/d08_empty.docx",
       "data": {
         "resource": "url",
-        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/b821d08539c3730ffed5a48200869de30044e89d/tests/fixtures/docx/d08_empty.docx"
+        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/428ba32c38d0d150fc310ce7e50b06838f33e6cc/tests/fixtures/docx/d08_empty.docx"
       }
     },
     {
@@ -80,7 +80,7 @@
       "path": "/tmp/guidelines_en.pdf",
       "data": {
         "resource": "url",
-        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/b821d08539c3730ffed5a48200869de30044e89d/tests/fixtures/pdf/guidelines_en.pdf"
+        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/428ba32c38d0d150fc310ce7e50b06838f33e6cc/tests/fixtures/pdf/guidelines_en.pdf"
       }
     },
     {

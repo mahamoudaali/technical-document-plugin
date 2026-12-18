@@ -1,53 +1,47 @@
 # Technical Document Publisher
 
-Import Word documents and text-based PDFs into WordPress as editable Gutenberg drafts. Editors review the conversion, correct any flagged content and publish a version at a stable URL. Previous versions remain available by language.
+[![Tests](https://github.com/mahamoudaali/technical-document-plugin/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/mahamoudaali/technical-document-plugin/actions/workflows/tests.yml)
+[![Security checks](https://github.com/mahamoudaali/technical-document-plugin/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/mahamoudaali/technical-document-plugin/actions/workflows/security.yml)
 
-**Release candidate · 1.3.0-rc1**
-Target-site acceptance is pending. See the [release checklist](GOVCY-CHECKLIST.md) before deploying.
+Turn a DOCX or text-based PDF into an editable WordPress draft. Editors review the conversion in Gutenberg and publish each language at a stable URL. Readers can navigate sections and download earlier versions.
 
-## Requirements
+**1.3.0-rc1** is ready for staging review. [Deployment checklist](GOVCY-CHECKLIST.md) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md)
 
-- WordPress 6.2 or later, PHP 8.0 or later, and a Documents post type exposed to the block editor.
-- PHP ZIP, DOM, XMLReader, mbstring and fileinfo, writable uploads and private storage outside the web root.
-- For PDF imports, a local Python environment or an internal conversion service. Word imports work without either. Scanned PDFs require OCR and are rejected by default.
+## Try it in WordPress Playground
+
+[Launch the demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fmahamoudaali%2Ftechnical-document-plugin%2Fmain%2Ftests%2Fplayground%2Fblueprint.json) with synthetic documents. Four drafts and one deliberately empty document appear in **Recent imports**. Select `d06_greek.docx` from the Media Library to try a Greek import.
+
+The demo uses a temporary Documents post type. PDF conversion requires a Python service outside Playground.
 
 ## Install on staging
 
-Configure [private storage and the converter](docs/operations/INSTALLATION.md) first. From the repository root, build the plugin and install it against the intended WordPress instance.
+Requires WordPress 6.2+, PHP 8.0+, a block-enabled Documents post type and private storage. See the [installation guide](docs/operations/INSTALLATION.md) for PHP extensions, filesystem permissions and optional PDF processing.
+
+From the repository root, build the ZIP and point WP-CLI at the target WordPress installation.
 
 ```sh
 bash tools/build.sh
-wp plugin install dist/technical-document-publisher.zip --activate
-wp tdpub system_health
+wp --path=/path/to/wordpress plugin install dist/technical-document-publisher.zip --activate
+wp --path=/path/to/wordpress tdpub system_health
 ```
 
-Check **Settings → Tech Docs Health**. Resolve blocking checks before importing. Confirm the configured post type, taxonomies and language settings match the site.
+On multisite, include the target site's `--url` and activate per site. Resolve blocking health checks before importing.
 
-## Import and publish
+## Editorial workflow
 
-1. Open the document import screen. Choose a language override or an existing version family if needed.
-2. Drop a single DOCX or PDF to start immediately. Alternatively, browse or select a Media Library file and choose **Start import**.
-3. Review the draft against the source. Check section numbering, Greek accents, tables, links, notes, image descriptions and the original download.
-4. Save edits and preview the page. **Publish as current version** supersedes the current version in that family and language.
+1. **Import.** Open **Documents → Import document**. Set the target version family and language before dropping a file. Browsing and Media Library selection are also available.
+2. **Review.** Compare the draft with the original. Check tables, lists, images, footnotes and flagged content. The contents list follows saved heading blocks, using H2–H4 by default.
+3. **Publish.** Select **Publish as current version**. The previous revision moves into version history. Its archive page shows a short extract above the original download.
 
-## Try the release candidate
+Publishing a new revision keeps the earlier source file accessible. Confirm that both the current and previous originals are suitable for publication.
 
-[Open WordPress Playground](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fmahamoudaali%2Ftechnical-document-plugin%2F6c52b692818d7bd677ffbc210e8100e09560441a%2Ftests%2Fplayground%2Fblueprint.json) with synthetic fixtures. Four Word drafts and one expected empty-file failure appear in Recent imports. Select the Greek sample from Media Library to test the editor workflow. Python is unavailable in this sandbox.
+## Developer guide
 
-## Architecture
-
-Both readers produce the same intermediate document structure. The importer validates it, compiles core blocks and stores a review record. The template builds navigation from the edited headings. The active theme supplies the header and footer.
-
-| Area | Entry point |
+| Area | Implementation |
 | --- | --- |
-| Import and job processing | [Jobs](technical-document-publisher/includes/Jobs.php) · [Importer](technical-document-publisher/includes/Importer.php) |
-| Document readers | [DOCX](technical-document-publisher/includes/Docx/) · [PDF](technical-document-publisher/converter/) |
-| Rendering | [Block compiler](technical-document-publisher/includes/BlockCompiler.php) · [Template](technical-document-publisher/templates/single-technical-document.php) |
-| Versioning | [Lifecycle](technical-document-publisher/includes/Lifecycle.php) |
-| Verification | [Tests](tests/) · [CI](.github/workflows/tests.yml) · [Acceptance plan](docs/assurance/UAT_PLAN.md) |
+| Ingestion | [Job queue](technical-document-publisher/includes/Jobs.php) · [DOCX reader](technical-document-publisher/includes/Docx/) · [PDF converter](technical-document-publisher/converter/) |
+| Editing | [Importer](technical-document-publisher/includes/Importer.php) · [Block compiler](technical-document-publisher/includes/BlockCompiler.php) |
+| Presentation | [Document template](technical-document-publisher/templates/single-technical-document.php) · [Contents](technical-document-publisher/includes/Toc.php) |
+| Publishing | [Version lifecycle](technical-document-publisher/includes/Lifecycle.php) · [Public URLs](technical-document-publisher/includes/Frontend.php) |
 
-## Operations
-
-[Documentation](docs/README.md) · [Installation](docs/operations/INSTALLATION.md) · [Preflight](docs/operations/PREFLIGHT_GUIDE.md) · [Upgrade and rollback](docs/operations/UPGRADE_AND_ROLLBACK.md) · [Security reporting](SECURITY.md) · [Changelog](CHANGELOG.md) · [Licence](LICENSE)
-
-Use synthetic fixtures for public reports. Keep unpublished documents, intermediate files, credentials and production logs out of the repository.
+[Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Tests](tests/) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Licence](LICENSE)

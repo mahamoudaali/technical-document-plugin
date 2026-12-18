@@ -1,7 +1,24 @@
 # Contributing
-1. Branch from the default branch; one change per branch.
-2. Run before every push: `python3 tests/docx/generate_docx.py && python3 tests/docx/test_reader.py` (offline), and on a test WordPress site `wp eval-file tests/wp/run_docx.php`, `tests/wp/run.php`, `tests/security/run.php` (see `tests/compat/make_site.sh`).
-3. Keep PHP 8.0-compatible (no `readonly`, enums, `array_is_list`). Escape late, prepare all SQL, check capabilities and nonces.
-4. Never claim a test passed that was not executed; add new hostile inputs to `tests/docx/generate_docx.py`.
-5. **Never commit** real documents, personal data, credentials or production URLs. Test credentials in `tests/` are throw-away local values.
-6. Security issues: follow SECURITY.md, not a public issue.
+
+Start from `main` and keep each pull request focused on a single change. Include the behaviour before and after the change, a regression test and any migration or rollback steps.
+
+## Local checks
+
+Run the checks relevant to the files you changed from the repository root. See [test prerequisites](docs/README.md#reproduce-the-release-checks) and the [test workflow](.github/workflows/tests.yml) for dependencies.
+
+```sh
+node --test tests/js/import.test.cjs
+python3 tests/docx/test_reader.py
+python3 -m pytest -q tests/python
+bash tools/build.sh
+git diff --check
+```
+
+Use a disposable WordPress site for integration tests. Run `wp eval-file tests/wp/run_docx.php` with the test fixtures installed. For changes to rendering or publication, verify English and Greek previews, contents anchors, downloads and version history.
+
+## Review criteria
+
+- Preserve PHP 8.0 compatibility and use WordPress APIs for permissions, escaping and database access.
+- Keep production documents, credentials and logs out of the repository. Use synthetic input for regression tests.
+- Document changes to the converter schema, post metadata and administrative settings.
+- Report security issues through the [private disclosure process](SECURITY.md).

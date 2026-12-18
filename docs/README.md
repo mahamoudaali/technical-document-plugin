@@ -3,7 +3,7 @@
 Start with the [installation guide](operations/INSTALLATION.md), [administrator guide](operations/ADMINISTRATOR_GUIDE.md) and [GOV.CY release checklist](../GOVCY-CHECKLIST.md).
 
 - [Operations](operations/) covers hosting, preflight, deployment and rollback.
-- [Engineering](engineering/) describes the data model, design decisions, privacy and trust boundaries.
+- [Engineering](engineering/) includes the [release history](engineering/RELEASE_HISTORY.md) and describes the data model, design decisions, privacy and trust boundaries.
 - [Assurance](assurance/) contains acceptance criteria, test plans and historical evidence. Results apply only to the builds and environments named in each report.
 
 ## Reproduce the release checks

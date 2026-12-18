@@ -1,6 +1,6 @@
 # Security
 
-**Concept — threat model.** The risky input is the PDF itself (attacker-controlled bytes parsed by complex code), and the risky actors are users with too little or too much privilege. The design therefore (1) validates the file before parsing, (2) parses in a confined process, (3) never trusts the parser's output (the IR is schema-validated and every string is escaped on output), (4) authorises every action by capability, not by "being logged in", and (5) **never leaves derived or unpublished data where a URL can reach it**. The full RC2 evidence is in `SECURITY_TEST_REPORT.md`.
+Treat each upload as untrusted. Validate the source, isolate conversion, validate the intermediate document and check capabilities before exposing content. Deployment-specific controls require verification on the target host. See the [threat model](docs/engineering/THREAT_MODEL.md) and [historical security report](docs/assurance/SECURITY_TEST_REPORT.md).
 
 ## Controls and the evidence for each
 | Area | Control | Evidence |

@@ -1,5 +1,7 @@
 # Installation
 
+For Word-only publishing, skip Python and the converter service. Configure protected storage and run the health checks before importing. The historical matrix below describes RC2. Revalidate it for each target site.
+
 ## Requirements
 | Component | Verified in RC2 | Notes |
 |---|---|---|
@@ -17,7 +19,8 @@ Not verified: WPML, Stackable, the real government theme, the real client hostin
 ## Install the plugin
 **From the ZIP** (the same installer the Upload form uses):
 ```bash
-wp plugin install release/technical-document-publisher.zip --activate
+bash tools/build.sh
+wp plugin install dist/technical-document-publisher.zip --activate
 ```
 or *Plugins → Add New → Upload Plugin*. (The Upload form itself was not driven in testing; the WP-CLI path was, on a clean single site and a clean multisite.)
 

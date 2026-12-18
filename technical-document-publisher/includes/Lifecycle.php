@@ -89,6 +89,32 @@ final class Lifecycle {
 		return $p ? $p[0] : null;
 	}
 
+	/** A title is only a hint. Never guess between documents or across languages. */
+	public static function match_title( $title, $lang, $user_id ) {
+		if ( ! trim( $title ) || ! $lang || ! $user_id ) {
+			return null;
+		}
+		$matches = get_posts( array(
+			'post_type' => Settings::cpt(), 'post_status' => 'publish',
+			'title' => $title, 'numberposts' => 2, 'suppress_filters' => true,
+			'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery
+				array( 'key' => self::M . 'lang', 'value' => $lang ),
+				array( 'key' => self::M . 'lifecycle', 'value' => 'current' ),
+			),
+		) );
+		if ( 1 !== count( $matches ) || $matches[0]->post_title !== $title || ! self::is_managed( $matches[0]->ID ) || ! user_can( $user_id, 'edit_post', $matches[0]->ID ) ) {
+			return null;
+		}
+		return $matches[0];
+	}
+
+	public static function is_older( $id, $current_id ) {
+		$a = self::meta( $id, 'version' );
+		$b = self::meta( $current_id, 'version' );
+		$number = '/^v?[0-9]+(?:\.[0-9]+)*$/i';
+		return preg_match( $number, $a ) && preg_match( $number, $b ) && version_compare( ltrim( $a, 'vV' ), ltrim( $b, 'vV' ), '<' );
+	}
+
 	/** Published historical revisions. The template excludes the revision currently being viewed. */
 	public static function history( $post_id ) {
 		$fam  = self::meta( $post_id, 'family_id' );
@@ -162,6 +188,35 @@ final class Lifecycle {
 			$cur = self::current_for( $fam, $lang );
 			if ( $cur && (int) $cur->ID === (int) $post_id && 'publish' === get_post_status( $post_id ) ) {
 				return array( 'post_id' => $post_id, 'superseded' => array(), 'idempotent' => true );
+			}
+			$base = (int) self::meta( $post_id, 'base_id' );
+			if ( $base && 'draft' === self::meta( $post_id, 'lifecycle' ) ) {
+				$conflict = ! $cur || $base !== (int) $cur->ID;
+				foreach ( self::versions( $fam, $lang, null, array( 'posts_per_page' => -1 ) ) as $other ) {
+					if ( (int) $other->ID !== (int) $post_id && self::meta( $other->ID, 'version' ) === self::meta( $post_id, 'version' ) ) {
+						$conflict = true;
+						break;
+					}
+				}
+				if ( $conflict ) {
+					if ( 'publish' === get_post_status( $post_id ) ) {
+						wp_update_post( array( 'ID' => $post_id, 'post_status' => 'draft' ) );
+					}
+					return new \WP_Error( 'tdpub_conflict', __( 'Check the version number and the current document. This number is already in use or the page has changed since import.', 'technical-document-publisher' ), array( 'status' => 409 ) );
+				}
+				if ( self::is_older( $post_id, $base ) ) {
+					if ( 'publish' !== get_post_status( $post_id ) ) {
+						$result = wp_update_post( array( 'ID' => $post_id, 'post_status' => 'publish' ), true );
+						if ( is_wp_error( $result ) ) {
+							return $result;
+						}
+					}
+					update_post_meta( $post_id, self::M . 'published_gmt', strtotime( self::meta( $post_id, 'pub_date' ) . ' UTC' ) ?: time() );
+					update_post_meta( $post_id, self::M . 'superseded_by', $base );
+					update_post_meta( $post_id, self::M . 'lifecycle', 'superseded' );
+					Audit::log( 'version_archived', $post_id, array( 'current' => $base ), 'done', $fam, $lang );
+					return array( 'post_id' => $post_id, 'superseded' => array(), 'archived' => true );
+				}
 			}
 			$olds = array();
 			foreach ( self::versions( $fam, $lang, 'current' ) as $o ) {

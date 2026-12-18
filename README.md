@@ -5,7 +5,7 @@
 
 Turn a DOCX or text-based PDF into an editable WordPress draft. Editors review the conversion in Gutenberg and publish each language at a stable URL. Readers can navigate sections and download earlier versions.
 
-**1.3.0-rc1** is ready for staging review. [Deployment checklist](GOVCY-CHECKLIST.md) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md)
+**1.3.0-rc2** is ready for staging review. [Deployment checklist](GOVCY-CHECKLIST.md) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md)
 
 ## Try it in WordPress Playground
 
@@ -29,9 +29,11 @@ On multisite, include the target site's `--url` and activate per site. Resolve b
 
 ## Editorial workflow
 
-1. **Import.** Open **Documents → Import document**. Set the target version family and language before dropping a file. Browsing and Media Library selection are also available.
+1. **Import.** Open **Documents → Import document**. Drop a file to match one editable current document by exact title and language. For a changed title, choose **Upload new version** beside the original document instead. Browsing and Media Library selection are also available.
 2. **Review.** Compare the draft with the original. Check tables, lists, images, footnotes and flagged content. The contents list follows saved heading blocks, using H2–H4 by default.
-3. **Publish.** Select **Publish as current version**. The previous revision moves into version history. Its archive page shows a short extract above the original download.
+3. **Publish.** Select **Publish as current version**. The old page moves into version history. WordPress selects up to 55 words from that edition or uses its excerpt. No AI account, per-document fee or external summary service is required.
+
+To add an older file, choose **Upload new version**, import it, check the lower number (for example 0.9 against 1.0), save the draft, reload the editor and select **Add to version history**. Only dotted numeric versions are compared automatically. Check the proposed document and number before publishing. If a match is missing or incorrect, discard the draft and choose the intended document explicitly.
 
 Publishing a new revision keeps the earlier source file accessible. Confirm that both the current and previous originals are suitable for publication.
 

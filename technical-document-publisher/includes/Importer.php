@@ -92,6 +92,15 @@ final class Importer {
 			$title = get_the_title( $att_id ) ?: __( 'Untitled technical document', 'technical-document-publisher' );
 			$flags[] = array( 'code' => 'title_missing', 'severity' => 'warning', 'page' => $page, 'message' => __( 'No title was found; the file name was used. Set the title before publishing.', 'technical-document-publisher' ) );
 		}
+		$current = null;
+		if ( ! empty( $opts['auto_match'] ) && ! empty( $md['title']['text'] ) ) {
+			$current = Lifecycle::match_title( $title, $lang, (int) $job['user_id'] );
+			if ( $current ) {
+				$job['family_id'] = Lifecycle::meta( $current->ID, 'family_id' );
+			}
+		} elseif ( $job['family_id'] ) {
+			$current = Lifecycle::current_for( $job['family_id'], $lang );
+		}
 		$family = $job['family_id'] ?: Lifecycle::uuid();
 		$slug   = '';
 		if ( $job['family_id'] ) {
@@ -101,8 +110,11 @@ final class Importer {
 		$slug    = $slug ?: Lifecycle::unique_slug( $title, $lang );
 		$version = $md['version']['text'] ?? '';
 		if ( '' === $version ) {
-			$version = '1.0';
-			$flags[] = array( 'code' => 'version_defaulted', 'severity' => 'warning', 'page' => $page, 'message' => __( 'No version number was found in the source document; "1.0" was used. Set the correct version.', 'technical-document-publisher' ) );
+			$previous = $current ? Lifecycle::meta( $current->ID, 'version' ) : '';
+			$version = preg_match( '/^v?[0-9]+(?:\.[0-9]+)*$/i', $previous ) ? preg_replace_callback( '/[0-9]+$/', static function ( $m ) {
+				return (string) ( (int) $m[0] + 1 );
+			}, $previous ) : '1.0';
+			$flags[] = array( 'code' => 'version_defaulted', 'severity' => 'warning', 'page' => $page, 'message' => __( 'Check the suggested version number before publishing. The file did not specify one.', 'technical-document-publisher' ) );
 		}
 		$date = self::parse_date( $md['date']['text'] ?? '' );
 		if ( ! $date ) {
@@ -144,6 +156,9 @@ final class Importer {
 		}
 		$M = Lifecycle::M;
 		update_post_meta( $post_id, $M . 'managed', 1 );
+		if ( $current ) {
+			update_post_meta( $post_id, $M . 'base_id', $current->ID );
+		}
 		update_post_meta( $post_id, $M . 'family_id', $family );
 		update_post_meta( $post_id, $M . 'family_slug', $slug );
 		update_post_meta( $post_id, $M . 'lang', $lang );
@@ -164,7 +179,12 @@ final class Importer {
 		) ) ) );
 		foreach ( array( 'category' => $opts['category'] ?? 0, 'classification' => $opts['classification'] ?? 0 ) as $which => $term_id ) {
 			$tax = Settings::taxonomies()[ $which ];
-			if ( $tax && $term_id ) {
+			if ( $tax && ! $term_id && $current ) {
+				$ids = wp_get_object_terms( $current->ID, $tax, array( 'fields' => 'ids' ) );
+				if ( ! is_wp_error( $ids ) ) {
+					wp_set_object_terms( $post_id, $ids, $tax );
+				}
+			} elseif ( $tax && $term_id ) {
 				wp_set_object_terms( $post_id, array( (int) $term_id ), $tax );
 			}
 		}

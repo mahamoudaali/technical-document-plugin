@@ -42,22 +42,7 @@ while ( have_posts() ) :
 	</nav>
 <?php if ( 'superseded' === $v['lifecycle'] && $v['pdf_url'] ) : ?>
 	<?php
-	// Derive the archive excerpt from this revision only. Keep the full blocks intact.
-	$summary = trim( wp_strip_all_tags( get_the_excerpt( get_post() ) ) );
-	if ( ! has_excerpt() ) {
-		$paragraphs = array();
-		foreach ( parse_blocks( get_post_field( 'post_content', get_the_ID(), 'raw' ) ) as $block ) {
-			if ( 'core/paragraph' === $block['blockName'] ) {
-				$paragraphs[] = wp_strip_all_tags( strip_shortcodes( $block['innerHTML'] ) );
-			}
-			if ( strlen( implode( ' ', $paragraphs ) ) > 1600 ) {
-				break;
-			}
-		}
-		$lead = trim( implode( ' ', $paragraphs ) );
-		$summary = $lead ?: ( $v['description'] ?: $summary );
-	}
-	$summary = wp_trim_words( html_entity_decode( $summary, ENT_QUOTES | ENT_HTML5, 'UTF-8' ), 55, '…' );
+	$summary = \TechDocPublisher\Summary::for_post( get_post() );
 	$details = array_filter( array( $v['date_long'], $v['category']->name ?? '', $v['class']->name ?? '', Labels::get( 'version', $v['lang'], $v['version'] ) ) );
 	$format = 'docx' === $v['src_type'] ? 'DOCX' : 'PDF';
 	?>

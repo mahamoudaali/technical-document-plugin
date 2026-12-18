@@ -106,7 +106,7 @@ final class Jobs {
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		add_filter( 'upload_mimes', array( Source::class, 'upload_mimes' ), 99 );
-		$id = Media::in_protected_dir( function () use ( $file ) {
+		$id = Media::in_protected_dir( function () use ( $file, $kind ) {
 			return media_handle_sideload( array( 'name' => sanitize_file_name( $file['name'] ), 'tmp_name' => $file['tmp_name'], 'type' => Source::mime( $kind ), 'error' => 0, 'size' => $file['size'] ), 0, null, array( 'test_form' => false, 'test_type' => true ) );
 		} );
 		remove_filter( 'upload_mimes', array( Source::class, 'upload_mimes' ), 99 );
@@ -202,7 +202,8 @@ final class Jobs {
 		global $wpdb;
 		$lang = in_array( $args['lang'] ?? '', array( 'en', 'el' ), true ) || preg_match( '/^[a-z]{2,3}(-[a-z]{2})?$/', $args['lang'] ?? '' ) ? $args['lang'] : '';
 		$fam  = '';
-		if ( ! empty( $args['family_id'] ) ) {
+		$auto = 'auto' === ( $args['family_id'] ?? '' );
+		if ( ! $auto && ! empty( $args['family_id'] ) ) {
 			$fam = sanitize_text_field( $args['family_id'] );
 			if ( ! preg_match( '/^[0-9a-f\-]{36}$/', $fam ) || ! get_posts( array( 'post_type' => Settings::cpt() ?: 'post', 'post_status' => 'any', 'posts_per_page' => 1, 'fields' => 'ids', 'meta_key' => Lifecycle::M . 'family_id', 'meta_value' => $fam ) ) ) { // phpcs:ignore
 				return new \WP_Error( 'tdpub_family', __( 'The selected document family does not exist.', 'technical-document-publisher' ), array( 'status' => 400 ) );
@@ -210,7 +211,7 @@ final class Jobs {
 		}
 		$wpdb->insert( self::t(), array(
 			'status' => 'queued', 'attachment_id' => (int) $attachment_id, 'sha256' => $sha, 'lang' => $lang, 'family_id' => $fam,
-			'user_id' => get_current_user_id(), 'options' => wp_json_encode( array( 'category' => (int) ( $args['category'] ?? 0 ), 'classification' => (int) ( $args['classification'] ?? 0 ) ) ),
+			'user_id' => get_current_user_id(), 'options' => wp_json_encode( array( 'auto_match' => $auto, 'category' => (int) ( $args['category'] ?? 0 ), 'classification' => (int) ( $args['classification'] ?? 0 ) ) ),
 			'created_gmt' => self::now(), 'updated_gmt' => self::now(), 'run_after_gmt' => self::now(),
 		) );
 		$id = (int) $wpdb->insert_id;

@@ -5,19 +5,23 @@ as a multiset against every token that reached the IR (blocks + metadata + remov
 Anything in the source but absent from the IR is reported, never silently dropped.
 """
 from collections import Counter
+from contextlib import closing
 
 import pypdfium2 as pdfium
 
 from .textutil import tokens
 
 
+def _page_text(path):
+    """Release PDFium handles deterministically, including when extraction fails."""
+    with closing(pdfium.PdfDocument(path)) as pdf:
+        for index in range(len(pdf)):
+            with closing(pdf[index]) as page, closing(page.get_textpage()) as text:
+                yield text.get_text_range()
+
+
 def source_tokens(path):
-    pdf = pdfium.PdfDocument(path)
-    per_page = []
-    for i in range(len(pdf)):
-        tp = pdf[i].get_textpage()
-        per_page.append(Counter(tokens(tp.get_text_range())))
-    return per_page
+    return [Counter(tokens(text)) for text in _page_text(path)]
 
 
 def ir_text(ir):
@@ -73,10 +77,9 @@ def typography_loss(path, ir):
     """Count typographic punctuation (curly quotes, en/em dash, ellipsis, soft hyphen) present in the PDF text layer but absent from
     the output. Word-token coverage ignores punctuation, so a converter that flattens “quotes” to "quotes" would still score 100%;
     this independent check makes that visible instead of silent."""
-    pdf = pdfium.PdfDocument(path)
     src = Counter()
-    for i in range(len(pdf)):
-        src.update(c for c in pdf[i].get_textpage().get_text_range() if c in _TYPO_CHARS)
+    for text in _page_text(path):
+        src.update(c for c in text if c in _TYPO_CHARS)
     out = Counter(c for c in ir_text(ir) if c in _TYPO_CHARS)
     lost = {c: src[c] - out.get(c, 0) for c in src if src[c] > out.get(c, 0)}
     # a soft hyphen is invisible layout metadata, not author-visible text: do not report it

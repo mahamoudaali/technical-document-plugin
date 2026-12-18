@@ -7,14 +7,8 @@ use TechDocPublisher\PrivateStorage;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Word (.docx) -> intermediate representation (IR schema 1.0): the same JSON the PDF converter produces, so everything after
- * this class (block compiler, lifecycle, versions, security, health) is shared and unchanged.
- *
- * Fundamental concept: a PDF stores WHERE glyphs sit on a page, so a converter must GUESS headings, tables and reading order.
- * A .docx stores the STRUCTURE (this is Heading 2, this cell spans two columns, this is footnote 3), so this reader does not guess:
- * it translates. Where Word cannot express something we need (charts, SmartArt, text in deleted tracked changes, ...), the reader
- * never drops it silently: it adds a review flag, and a built-in completeness check compares the characters in the Word XML with
- * the characters in the result. If they differ by more than 0.5 % NO draft is created (same rule as the PDF engines).
+ * Convert WordprocessingML into the document schema shared with the PDF converter.
+ * Record unsupported content for editorial review and check extraction coverage.
  */
 final class Reader {
 	const W   = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';

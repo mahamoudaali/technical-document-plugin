@@ -49,7 +49,12 @@ final class Lifecycle {
 		return $slug;
 	}
 
+	/** Retain the original public method for existing integrations. */
 	public static function family_url( $post_id ) {
+		return self::canonical_url( $post_id );
+	}
+
+	public static function canonical_url( $post_id ) {
 		$slug = self::meta( $post_id, 'family_slug' );
 		return $slug ? home_url( '/' . Settings::get( 'family_base' ) . '/' . $slug . '/' ) : get_permalink( $post_id );
 	}
@@ -84,16 +89,14 @@ final class Lifecycle {
 		return $p ? $p[0] : null;
 	}
 
-	/** Previously published, superseded versions of the same family+language; excludes drafts and the current version. */
+	/** Published historical revisions. The template excludes the revision currently being viewed. */
 	public static function history( $post_id ) {
 		$fam  = self::meta( $post_id, 'family_id' );
 		$lang = self::meta( $post_id, 'lang' );
 		if ( ! $fam ) {
 			return array();
 		}
-		return array_values( array_filter( self::versions( $fam, $lang, 'superseded' ), function ( $p ) use ( $post_id ) {
-			return (int) $p->ID !== (int) $post_id || true; // the page being viewed stays listed if it is itself historical
-		} ) );
+		return self::versions( $fam, $lang, 'superseded' );
 	}
 
 	/* ---------- publish / supersede ---------- */

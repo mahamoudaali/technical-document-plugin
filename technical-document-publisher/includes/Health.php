@@ -134,8 +134,11 @@ final class Health {
 		$st = PrivateStorage::status( false );
 		self::add( 'private_storage', $g, 'Private storage (IR, temp files)', $st['ok'] ? ( 'uploads_verified' === $st['mode'] ? self::WARN : self::PASS ) : self::FAIL,
 			( $st['ok'] ? 'mode: ' . $st['mode'] . ' · ' : 'UNSAFE · ' ) . $st['reason'], 'Define TDPUB_PRIVATE_DIR in wp-config.php as a writable absolute path outside the web root.', true );
-		$u = wp_upload_dir( null, false );
-		self::add( 'uploads', $g, 'Uploads folder writable', ! $u['error'] && wp_is_writable( $u['basedir'] ) ? self::PASS : self::FAIL, $u['error'] ? 'uploads error' : ( wp_is_writable( $u['basedir'] ) ? 'writable' : 'not writable' ), 'Fix permissions of the uploads folder.' );
+		// A fresh installation may have no uploads directory until the first write.
+		$u = wp_upload_dir();
+		$ok = ! $u['error'] && wp_is_writable( $u['path'] );
+		self::add( 'uploads', $g, 'Uploads folder writable', $ok ? self::PASS : self::FAIL,
+			$ok ? 'writable' : ( $u['error'] ? 'uploads error' : 'not writable' ), 'Check permissions on the active uploads directory.' );
 		$free = @disk_free_space( $st['ok'] ? $st['path'] : $u['basedir'] ); // phpcs:ignore
 		if ( false === $free ) {
 			self::add( 'disk', $g, 'Free disk space', self::UNV, 'disk_free_space() unavailable', '' );

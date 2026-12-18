@@ -4,15 +4,8 @@ namespace TechDocPublisher\Docx;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Safe access to the parts of a .docx file.
- *
- * Fundamental concept: a .docx is a ZIP archive of XML files, and an uploaded file is UNTRUSTED INPUT. Three classic attacks apply:
- *  1. ZIP bomb      - a tiny archive that expands to gigabytes. Defence: cap entry count, claimed size, compression ratio, and
- *                     (because claimed sizes can lie) cap the bytes actually READ.
- *  2. XML entities  - "billion laughs" / external entities (XXE) that read local files or call remote servers. Defence: a Word
- *                     file never needs a DTD, so any <!DOCTYPE or <!ENTITY is rejected before the parser sees it; LIBXML_NONET.
- *  3. Path tricks   - entry names such as ../../x. Defence: nothing is ever extracted to disk by name; parts are read by exact
- *                     name and images are re-written under names this plugin chooses. Odd names reject the whole file.
+ * Read OOXML parts without extracting archive paths. Enforce entry, expansion and read limits,
+ * and reject unsafe names, DTDs and entity declarations before XML parsing.
  */
 final class Package {
 	const MAX_ENTRIES   = 5000;

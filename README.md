@@ -1,40 +1,47 @@
 # Technical Document Publisher
 
-A standalone WordPress plugin that turns an uploaded PDF into an **editable, unpublished Gutenberg draft** laid out in one fixed template ("Template B – Technical Document", reproducing the reference page), and manages each document as a **versioned family** (Draft → Current → Superseded) behind a stable authoritative URL.
+[![Tests](https://github.com/mahamoudaali/technical-document-plugin/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/mahamoudaali/technical-document-plugin/actions/workflows/tests.yml)
+[![Security checks](https://github.com/mahamoudaali/technical-document-plugin/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/mahamoudaali/technical-document-plugin/actions/workflows/security.yml)
 
-> **Status: RC2 — PARTIALLY COMPLETE, offline engineering verified; target-environment acceptance NOT done. Not verified for production.** RC2 closes the two RC1 known issues (Docker image, private-file exposure) and adds System Health, a compatibility matrix, failure injection, a security review and upgrade/rollback evidence — all executed in an offline test environment. WPML, Stackable, the real government theme, reference-site visual parity and client infrastructure are **unverified**. See `HANDOVER.md` and `ACCEPTANCE_CRITERIA.md` for exactly what was and was not verified. Nothing here has been deployed or tested against the live reference-site/government systems.
+Turn a DOCX or text-based PDF into an editable WordPress draft. Editors review the conversion in Gutenberg and publish each language at a stable URL. Readers can navigate sections and download earlier versions.
 
-> **1.2.0:** Word (.docx) is now the zero-setup default; PDF import is optional. See [DOCX_FIRST.md](DOCX_FIRST.md).
+**1.3.0-rc1** is ready for staging review. [Deployment checklist](GOVCY-CHECKLIST.md) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md)
 
-## What it does
-1. An administrator uploads a PDF (or picks one in the Media Library) under *Documents → Import PDF*.
-2. A **local** converter (Docling preferred, pdfplumber fallback; no external services) extracts structure into a validated intermediate representation (IR) with source-page references, removes repeated headers/footers/page numbers (and records them), and flags anything uncertain.
-3. The plugin compiles the IR into **core Gutenberg blocks** and creates a draft. Nothing is published automatically.
-4. A reviewer edits the draft in the normal block editor, then presses *Publish as current version*. The previous current version of that family and language becomes **Superseded**; its URL, HTML and PDF stay available, with a notice pointing to the current version.
+## Try it in WordPress Playground
 
-## Languages, scope
-English and Greek. **OCR is out of scope** (product-owner decision); scanned, image-only PDFs are rejected with the code `OCR_UNAVAILABLE`.
+[Launch the demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fmahamoudaali%2Ftechnical-document-plugin%2Fmain%2Ftests%2Fplayground%2Fblueprint.json) with synthetic documents. Four drafts and one deliberately empty document appear in **Recent imports**. Select `d06_greek.docx` from the Media Library to try a Greek import.
 
-## Repository layout
-| Path | Contents |
-|---|---|
-| `technical-document-publisher/` | The plugin (this directory becomes the ZIP) incl. `converter/` Python service |
-| `tests/` | Python converter tests, WordPress integration runner, Playwright browser tests, multisite scripts, test-only fixtures (never shipped) |
-| `tools/` | `build.sh` (ZIP + checksums), `acceptance.py` (generates the acceptance documents) |
-| `*.md` | Documentation set (see below) |
+The demo uses a temporary Documents post type. PDF conversion requires a Python service outside Playground.
 
-## Documents
-`PREFLIGHT_GUIDE.md` · `COMPATIBILITY_MATRIX.md` · `FAILURE_INJECTION_REPORT.md` · `SECURITY_TEST_REPORT.md` · `PDF_FIDELITY_REPORT.md` · `UPGRADE_AND_ROLLBACK.md` · `MANUAL_ACCESSIBILITY_TESTS.md` · `RC1_VS_RC2.md` · `RC1_CLOSURE.md` · `STAGING_DEPLOYMENT.md` · `UAT_PLAN.md` · `INFRASTRUCTURE_REQUIREMENTS.md` · `PBI.md` · `INSTALLATION.md` · `ADMINISTRATOR_GUIDE.md` · `ARCHITECTURE.md` · `SECURITY.md` · `TEST_REPORT.md` · `ACCEPTANCE_CRITERIA.md` · `TRACEABILITY_MATRIX.md` · `DECISIONS.md` · `ROLLBACK.md` · `CHANGELOG.md` · `HANDOVER.md`
+## Install on staging
 
-## Quick start
-```bash
-tools/build.sh                       # builds dist/ and release/
-wp plugin install release/technical-document-publisher.zip --activate
-wp tdpub system_health           # RC2 preflight (run before the first import)
+Requires WordPress 6.2+, PHP 8.0+, a block-enabled Documents post type and private storage. See the [installation guide](docs/operations/INSTALLATION.md) for PHP extensions, filesystem permissions and optional PDF processing.
+
+From the repository root, build the ZIP and point WP-CLI at the target WordPress installation.
+
+```sh
+bash tools/build.sh
+wp --path=/path/to/wordpress plugin install dist/technical-document-publisher.zip --activate
+wp --path=/path/to/wordpress tdpub system_health
 ```
-Details: `INSTALLATION.md`.
 
-## Try it in a browser (no install)
-Open this link: https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/main/blueprint.json
-It starts a throw-away WordPress inside your browser tab with the plugin active and a stand-in "Documents" post type. Nothing is saved on any server. Sample Word files are in `tests/fixtures/docx/`.
-Status: the blueprint is **untested** (written, not yet run). WordPress Playground's PHP build may lack an extension the Word reader needs; the plugin's Health page (Settings -> Tech Docs Health) shows which checks fail.
+On multisite, include the target site's `--url` and activate per site. Resolve blocking health checks before importing.
+
+## Editorial workflow
+
+1. **Import.** Open **Documents → Import document**. Set the target version family and language before dropping a file. Browsing and Media Library selection are also available.
+2. **Review.** Compare the draft with the original. Check tables, lists, images, footnotes and flagged content. The contents list follows saved heading blocks, using H2–H4 by default.
+3. **Publish.** Select **Publish as current version**. The previous revision moves into version history. Its archive page shows a short extract above the original download.
+
+Publishing a new revision keeps the earlier source file accessible. Confirm that both the current and previous originals are suitable for publication.
+
+## Developer guide
+
+| Area | Implementation |
+| --- | --- |
+| Ingestion | [Job queue](technical-document-publisher/includes/Jobs.php) · [DOCX reader](technical-document-publisher/includes/Docx/) · [PDF converter](technical-document-publisher/converter/) |
+| Editing | [Importer](technical-document-publisher/includes/Importer.php) · [Block compiler](technical-document-publisher/includes/BlockCompiler.php) |
+| Presentation | [Document template](technical-document-publisher/templates/single-technical-document.php) · [Contents](technical-document-publisher/includes/Toc.php) |
+| Publishing | [Version lifecycle](technical-document-publisher/includes/Lifecycle.php) · [Public URLs](technical-document-publisher/includes/Frontend.php) |
+
+[Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Tests](tests/) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Licence](LICENSE)

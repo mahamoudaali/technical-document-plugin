@@ -75,6 +75,8 @@ final class Admin {
 			wp_enqueue_media();
 			wp_enqueue_script( 'tdpub-admin', TDPUB_URL . 'assets/js/admin.js', array(), VERSION, true );
 			wp_localize_script( 'tdpub-admin', 'TDPUB', array(
+				'refresh' => esc_url_raw( admin_url( 'admin-ajax.php?action=rest-nonce' ) ),
+				'maxBytes' => min( wp_max_upload_size(), (int) Settings::get( 'max_upload_mb' ) * MB_IN_BYTES ),
 				'rest' => esc_url_raw( rest_url( Rest::NS ) ), 'nonce' => wp_create_nonce( 'wp_rest' ),
 				'i18n' => array( 'queued' => __( 'Queued…', 'technical-document-publisher' ), 'running' => __( 'Converting…', 'technical-document-publisher' ), 'succeeded' => __( 'Draft created.', 'technical-document-publisher' ), 'failed' => __( 'Failed', 'technical-document-publisher' ), 'open' => __( 'Open draft for review', 'technical-document-publisher' ), 'pick' => __( 'Choose a Word or PDF file from the Media Library', 'technical-document-publisher' ), 'publishing' => __( 'Publishing…', 'technical-document-publisher' ), 'published' => __( 'Published as the current version.', 'technical-document-publisher' ), 'confirm' => __( 'Publish this version? Any current version of this document in this language will be marked as superseded.', 'technical-document-publisher' ) ),
 			) );
@@ -90,10 +92,7 @@ final class Admin {
 		} ) );
 	}
 
-	/**
-	 * Concept: WordPress "autoloads" options into memory on EVERY request. A secret has no business being loaded by
-	 * requests that never use it (it widens exposure to object-cache dumps, debug output, and plugins that read all options).
-	 */
+	/** Keep the converter secret out of the shared autoload cache. */
 	public static function secret_no_autoload() {
 		if ( function_exists( 'wp_set_option_autoload' ) ) {
 			wp_set_option_autoload( 'tdpub_service_secret', false );
@@ -114,9 +113,7 @@ final class Admin {
 		};
 		$health = ConverterClient::health();
 		echo '<div class="wrap"><h1>' . esc_html__( 'Technical Document Publisher', 'technical-document-publisher' ) . '</h1>';
-		// Concept: the Word reader is built into PHP and needs no setup, so a missing PDF converter is an OPTION that is
-		// not switched on, not a fault. Only a converter the admin has explicitly pointed at (HTTP service URL) and that then
-		// fails is an error worth showing in red.
+		// An unavailable PDF service is actionable only after configuration.
 		$http_configured = 'http' === $s['transport'] && '' !== trim( (string) $s['service_url'] );
 		echo '<h2>' . esc_html__( 'Word (.docx) import', 'technical-document-publisher' ) . '</h2><p>' . esc_html__( 'Ready. Word files are read directly by WordPress and need no extra software.', 'technical-document-publisher' ) . '</p>';
 		echo '<h2>' . esc_html__( 'PDF converter (optional)', 'technical-document-publisher' ) . '</h2><p>';
@@ -177,7 +174,7 @@ final class Admin {
 		echo '<div class="wrap tdpub-admin"><h1>' . esc_html__( 'Import technical document from Word or PDF', 'technical-document-publisher' ) . '</h1>';
 		echo '<p>' . esc_html__( 'A Word (.docx) file is converted into an editable draft with no extra software. PDF files also work if the optional converter is installed. Nothing is published until you review the draft and publish it.', 'technical-document-publisher' ) . '</p>';
 		echo '<form id="tdpub-import" class="tdpub-form" enctype="multipart/form-data" novalidate><table class="form-table" role="presentation">';
-		echo '<tr><th scope="row"><label for="tdp-file">' . esc_html__( 'Word or PDF file', 'technical-document-publisher' ) . '</label></th><td><input type="file" id="tdp-file" accept=".docx,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"> <button type="button" class="button" id="tdp-pick">' . esc_html__( 'Choose from Media Library', 'technical-document-publisher' ) . '</button> <span id="tdp-picked" aria-live="polite"></span><input type="hidden" id="tdp-att" value=""></td></tr>';
+		echo '<tr><th scope="row"><label for="tdp-file">' . esc_html__( 'Word or PDF file', 'technical-document-publisher' ) . '</label></th><td><div id="tdp-drop"><strong>' . esc_html__( 'Drop one DOCX or PDF here to create a draft immediately', 'technical-document-publisher' ) . '</strong><p>' . esc_html__( 'Set options below before dropping, or browse and select Start import.', 'technical-document-publisher' ) . ' ' . esc_html( size_format( min( wp_max_upload_size(), (int) Settings::get( 'max_upload_mb' ) * MB_IN_BYTES ) ) ) . '</p><input type="file" id="tdp-file" accept=".docx,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"> <button type="button" class="button" id="tdp-pick">' . esc_html__( 'Choose from Media Library', 'technical-document-publisher' ) . '</button> <span id="tdp-picked" aria-live="polite"></span><input type="hidden" id="tdp-att" value=""></div></td></tr>';
 		echo '<tr><th scope="row"><label for="tdp-lang">' . esc_html__( 'Document language', 'technical-document-publisher' ) . '</label></th><td><select id="tdp-lang"><option value="">' . esc_html__( 'Detect automatically', 'technical-document-publisher' ) . '</option>';
 		foreach ( self::languages() as $c => $n ) {
 			echo '<option value="' . esc_attr( $c ) . '">' . esc_html( $n ) . '</option>';
@@ -187,7 +184,7 @@ final class Admin {
 		foreach ( $docs as $d ) {
 			echo '<option value="' . esc_attr( Lifecycle::meta( $d->ID, 'family_id' ) ) . '">' . esc_html( sprintf( '%s — v%s (%s)', $d->post_title, Lifecycle::meta( $d->ID, 'version' ), Lifecycle::meta( $d->ID, 'lang' ) ) ) . '</option>';
 		}
-		echo '</select><p class="description">' . esc_html__( 'Choose an existing document to create a NEW VERSION (or a translation) in the same family.', 'technical-document-publisher' ) . '</p></td></tr>';
+		echo '</select><p class="description">' . esc_html__( 'Choose an existing document to create a new version (or a translation) in the same family.', 'technical-document-publisher' ) . '</p></td></tr>';
 		foreach ( array( 'category' => __( 'Category', 'technical-document-publisher' ), 'classification' => __( 'Classification', 'technical-document-publisher' ) ) as $k => $label ) {
 			if ( $tx[ $k ] ) {
 				echo '<tr><th scope="row"><label for="tdp-' . esc_attr( $k ) . '">' . esc_html( $label ) . '</label></th><td>' . wp_dropdown_categories( array( 'taxonomy' => $tx[ $k ], 'hide_empty' => 0, 'show_option_none' => '—', 'option_none_value' => 0, 'name' => $k, 'id' => 'tdp-' . $k, 'echo' => 0, 'hierarchical' => 1 ) ) . '</td></tr>'; // phpcs:ignore
@@ -207,7 +204,7 @@ final class Admin {
 	public static function metabox() {
 		$cpt = Settings::cpt();
 		if ( $cpt ) {
-			add_meta_box( 'tdpub', __( 'Technical document (reference-site template)', 'technical-document-publisher' ), array( __CLASS__, 'render_box' ), $cpt, 'normal', 'high' );
+			add_meta_box( 'tdpub', __( 'Document details and conversion review', 'technical-document-publisher' ), array( __CLASS__, 'render_box' ), $cpt, 'normal', 'high' );
 		}
 	}
 
@@ -237,6 +234,15 @@ final class Admin {
 		if ( $rev ) {
 			$cov = $rev['verification']['coverage'] ?? null;
 			echo '<h3>' . esc_html__( 'Conversion review', 'technical-document-publisher' ) . '</h3><p>' . esc_html( sprintf( 'Engine: %s · content coverage: %s', $rev['engine']['engine'] ?? '?', null === $cov ? 'n/a' : round( $cov * 100, 2 ) . '%' ) ) . '</p>';
+			if ( ! empty( $rev['reconciliation'] ) ) {
+				$report = $rev['reconciliation'];
+				echo '<details open><summary>' . esc_html__( 'Structure at import', 'technical-document-publisher' ) . '</summary>';
+				echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Element', 'technical-document-publisher' ) . '</th><th>' . esc_html__( 'Extracted', 'technical-document-publisher' ) . '</th><th>' . esc_html__( 'Saved', 'technical-document-publisher' ) . '</th></tr></thead><tbody>';
+				foreach ( $report['extracted'] as $name => $count ) {
+					printf( '<tr><th scope="row">%s</th><td>%d</td><td>%d</td></tr>', esc_html( ucfirst( $name ) ), (int) $count, (int) $report['saved'][ $name ] );
+				}
+				echo '</tbody></table><p>' . esc_html( $report['text_ok'] ? __( 'Compiled text matches the initial saved draft.', 'technical-document-publisher' ) : __( 'Text changed when the draft was saved.', 'technical-document-publisher' ) ) . '</p></details>';
+			}
 			if ( ! empty( $rev['flags'] ) ) {
 				echo '<ul class="tdp-flags">';
 				foreach ( $rev['flags'] as $f ) {

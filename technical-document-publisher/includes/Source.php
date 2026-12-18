@@ -4,11 +4,7 @@ namespace TechDocPublisher;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * What kind of source document is this? The plugin accepts Word (.docx, works with no extra software) and PDF (optional converter).
- *
- * Fundamental concept: never trust a file's NAME or the browser-supplied type. Both are chosen by the sender. The first bytes of a
- * file ("magic bytes") say what it really is: PDFs start with "%PDF-", and every .docx (a ZIP archive) starts with "PK\x03\x04".
- * We check the bytes, then ask the matching reader to validate the structure, and only then accept the file.
+ * Classify PDF and DOCX uploads by extension and signature before format-specific validation.
  */
 final class Source {
 	const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';

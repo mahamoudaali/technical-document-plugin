@@ -89,28 +89,27 @@ final class Toc {
 			return '';
 		}
 		$html = '';
-		$prev = $min - 1;
-		$open = 0;
-		foreach ( $items as $i => $it ) {
-			$lvl = $it['level'];
-			if ( $i === 0 ) {
-				$html .= '<ul>';
-				$open = 1;
-				$prev = $lvl;
-			} elseif ( $lvl > $prev ) {
-				$html .= '<ul>';
-				$open++;
-			} elseif ( $lvl < $prev ) {
-				$steps = min( $prev - $lvl, $open - 1 );
-				$html .= str_repeat( '</li></ul>', $steps ) . '</li>';
-				$open -= $steps;
-			} else {
+		// Track actual ancestors so a skipped level (H2, H4, H3) never closes the wrong list.
+		$levels = array();
+		foreach ( $items as $it ) {
+			$level = $it['level'];
+			$sibling = false;
+			while ( $levels && end( $levels ) >= $level ) {
+				array_pop( $levels );
 				$html .= '</li>';
+				if ( ! $levels || end( $levels ) < $level ) {
+					$sibling = true;
+					break;
+				}
+				$html .= '</ul>';
 			}
+			if ( ! $sibling ) {
+				$html .= '<ul>';
+			}
+			$levels[] = $level;
 			$html .= '<li><a href="#' . esc_attr( $it['id'] ) . '">' . esc_html( $it['text'] ) . '</a>';
-			$prev  = $lvl;
 		}
-		$html .= str_repeat( '</li></ul>', $open );
+		$html .= str_repeat( '</li></ul>', count( $levels ) );
 		return '<nav class="tdpub__toc" aria-labelledby="tdpub-toc-title"><h2 id="tdpub-toc-title" class="tdpub__toc-title">' . esc_html( Labels::get( 'toc', $lang ) ) . '</h2>' . $html . '</nav>';
 	}
 }

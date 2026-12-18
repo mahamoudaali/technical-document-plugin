@@ -115,3 +115,10 @@ A PARTIAL, UNVERIFIED or INSPECTED criterion is **not** counted as passed.
 | S-15 | CSRF and capability separation | Nonce required, and not sufficient without capability; import without publish | PASS |  |
 | S-16 | Dependency and static analysis | PHPCS WordPress + PHPCompatibilityWP 8.0-, PHPStan 5, WordPress Plugin Check, pip-audit | PASS | Plugin Check style/i18n findings accepted and listed; torch/torchvision CPU builds cannot be audited from PyPI |
 | S-17 | Malicious PDF | JavaScript/Launch/embedded files rejected; hostile bytes inside streams do not false-positive | PASS |  |
+
+## Previous versions
+
+- A superseded revision with an original file uses a centred GOV.CY document page. Show the title and metadata, followed by a short summary immediately above the linked original, format and file size. Include a route back to the current revision.
+- Use an editorial excerpt when present. Otherwise derive an extractive summary of up to 55 words from that revision’s own paragraphs, falling back to its description or text. Never borrow the current document’s content or send text to external services.
+- Preserve the full stored content. The archive view omits the full body, contents and publication table. Keep the current version’s automatic contents and history unchanged.
+- Verify English and Greek, long titles, missing metadata, correct original file and a working return link. Preserve the actual file type when the original is DOCX.

@@ -11,10 +11,7 @@ use TechDocPublisher\Labels;
 
 $is_block = function_exists( 'wp_is_block_theme' ) && wp_is_block_theme();
 if ( $is_block ) {
-	// Concept: rendering a block can ENQUEUE assets as a side effect (the Navigation block enqueues a script module that
-	// needs the page's import map). wp_head() prints the import map from what is enqueued SO FAR, so header/footer template
-	// parts must be rendered BEFORE wp_head() - exactly what core does for block-theme templates. Rendering them after it
-	// (RC1 behaviour) left the module without an import map: "Failed to resolve module specifier @wordpress/interactivity".
+	// Render template parts before wp_head() so their script modules enter the import map.
 	$tdpub_header = do_blocks( '<!-- wp:template-part {"slug":"header","tagName":"header"} /-->' );
 	$tdpub_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->' );
 	?><!DOCTYPE html><html <?php language_attributes(); ?>><head><meta charset="<?php bloginfo( 'charset' ); ?>"><meta name="viewport" content="width=device-width, initial-scale=1"><?php wp_head(); ?></head><body <?php body_class(); ?>><?php wp_body_open(); ?>
@@ -25,24 +22,68 @@ if ( $is_block ) {
 while ( have_posts() ) :
 	the_post();
 	$v = Frontend::view( get_post() );
+	$native = apply_filters( 'tdpub_use_govcy', wp_style_is( 'govcy-cms-css', 'enqueued' ) || wp_style_is( 'govcy-cms-css', 'done' ) );
+	$classes = static function ( $fallback, $govcy ) use ( $native ) {
+		return $native ? $govcy : $fallback;
+	};
 	?>
-<main id="tdpub-main" class="tdpub" lang="<?php echo esc_attr( $v['lang'] ); ?>" data-lifecycle="<?php echo esc_attr( $v['lifecycle'] ); ?>">
-	<nav class="tdpub__crumbs" aria-label="<?php echo esc_attr( Labels::get( 'breadcrumb', $v['lang'] ) ); ?>">
-		<ol>
-			<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></a></li>
-			<li>
+<main id="tdpub-main" class="<?php echo esc_attr( $classes( 'tdpub', 'tdpub-govcy govcy-container govcy-mb-10' ) ); ?>" lang="<?php echo esc_attr( $v['lang'] ); ?>" data-lifecycle="<?php echo esc_attr( $v['lifecycle'] ); ?>">
+	<nav class="<?php echo esc_attr( $classes( 'tdpub__crumbs', 'tdpub-govcy-crumbs' ) ); ?>" aria-label="<?php echo esc_attr( Labels::get( 'breadcrumb', $v['lang'] ) ); ?>">
+		<ol class="<?php echo esc_attr( $classes( '', 'govcy-breadcrumb govcy-breadcrumbs-collapse-on-mobile' ) ); ?>">
+			<li class="<?php echo esc_attr( $classes( '', 'govcy-breadcrumb-item' ) ); ?>"><a class="<?php echo esc_attr( $classes( '', 'govcy-breadcrumb-link' ) ); ?>" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></a></li>
+			<li class="<?php echo esc_attr( $classes( '', 'govcy-breadcrumb-item' ) ); ?>">
 			<?php if ( $v['crumb2'][0] && ! is_wp_error( $v['crumb2'][0] ) ) : ?>
-				<a href="<?php echo esc_url( $v['crumb2'][0] ); ?>"><?php echo esc_html( $v['crumb2'][1] ); ?></a>
+				<a class="<?php echo esc_attr( $classes( '', 'govcy-breadcrumb-link' ) ); ?>" href="<?php echo esc_url( $v['crumb2'][0] ); ?>"><?php echo esc_html( $v['crumb2'][1] ); ?></a>
 			<?php else : ?>
 				<span aria-current="page"><?php echo esc_html( $v['crumb2'][1] ); ?></span>
 			<?php endif; ?>
 			</li>
 		</ol>
 	</nav>
+<?php if ( 'superseded' === $v['lifecycle'] && $v['pdf_url'] ) : ?>
+	<?php
+	// Derive the archive excerpt from this revision only. Keep the full blocks intact.
+	$summary = trim( wp_strip_all_tags( get_the_excerpt( get_post() ) ) );
+	if ( ! has_excerpt() ) {
+		$paragraphs = array();
+		foreach ( parse_blocks( get_post_field( 'post_content', get_the_ID(), 'raw' ) ) as $block ) {
+			if ( 'core/paragraph' === $block['blockName'] ) {
+				$paragraphs[] = wp_strip_all_tags( strip_shortcodes( $block['innerHTML'] ) );
+			}
+			if ( strlen( implode( ' ', $paragraphs ) ) > 1600 ) {
+				break;
+			}
+		}
+		$lead = trim( implode( ' ', $paragraphs ) );
+		$summary = $lead ?: ( $v['description'] ?: $summary );
+	}
+	$summary = wp_trim_words( html_entity_decode( $summary, ENT_QUOTES | ENT_HTML5, 'UTF-8' ), 55, '…' );
+	$details = array_filter( array( $v['date_long'], $v['category']->name ?? '', $v['class']->name ?? '', Labels::get( 'version', $v['lang'], $v['version'] ) ) );
+	$format = 'docx' === $v['src_type'] ? 'DOCX' : 'PDF';
+	?>
+	<article class="tdpub-archive govcy-row">
+		<div class="govcy-col-8 govcy-m-auto">
+			<h1 class="govcy-fw-500 govcy-text-center"><?php echo esc_html( $v['title'] ); ?></h1>
+			<hr>
+			<p class="govcy-hint govcy-text-center"><?php echo esc_html( implode( ' | ', $details ) ); ?></p>
+			<hr>
+			<?php if ( $summary ) : ?><p class="tdpub-summary"><?php echo esc_html( $summary ); ?></p><?php endif; ?>
+			<div class="tdpub-attachment govcy-bg-main-shade-3 govcy-p-2 govcy-rounded-3 govcy-mb-6">
+				<span class="tdpub-format" aria-hidden="true"><?php echo esc_html( $format ); ?></span>
+				<div>
+					<p class="govcy-mb-0 govcy-attachment-file-title"><a href="<?php echo esc_url( $v['pdf_url'] ); ?>" download><?php echo esc_html( $v['title'] ); ?></a></p>
+					<span class="govcy-attachment-type-text"><?php echo esc_html( $format . ( $v['pdf_size'] ? ', ' . $v['pdf_size'] : '' ) ); ?></span>
+				</div>
+			</div>
+			<?php if ( $v['current_url'] ) : ?><p><a href="<?php echo esc_url( $v['current_url'] ); ?>"><?php echo esc_html( Labels::get( 'view_current', $v['lang'] ) ); ?></a></p><?php endif; ?>
+		</div>
+	</article>
+<?php else : ?>
 
-	<h1 class="tdpub__title"><?php echo esc_html( $v['title'] ); ?></h1>
+	<?php if ( $native ) : ?><div class="govcy-row"><div class="govcy-col-8"><?php endif; ?>
+	<h1 class="<?php echo esc_attr( $classes( 'tdpub__title', 'tdpub-govcy-title' ) ); ?>"><?php echo esc_html( $v['title'] ); ?></h1>
 
-	<p class="tdpub__meta">
+	<p class="<?php echo esc_attr( $classes( 'tdpub__meta', 'govcy-mt-3 govcy-mb-6 govcy-hint' ) ); ?>">
 		<?php
 		$parts = array();
 		if ( $v['date_short'] ) {
@@ -57,9 +98,12 @@ while ( have_posts() ) :
 		echo implode( '<span class="tdpub__sep" aria-hidden="true">|</span>', $parts ); // phpcs:ignore WordPress.Security.EscapeOutput -- parts escaped above.
 		?>
 	</p>
+	<?php if ( $native ) : ?></div></div><?php endif; ?>
 
-	<div class="tdpub__layout">
-		<div class="tdpub__main">
+	<div class="<?php echo esc_attr( $classes( 'tdpub__layout', 'govcy-row' ) ); ?>">
+		<div class="<?php echo esc_attr( $classes( 'tdpub__main', 'govcy-col-8' ) ); ?>">
+
+		<?php if ( $native ) : ?><div class="govcy-cms-section-wrapper"><div class="govcy-cms-section tdpub-section"><?php endif; ?>
 			<?php if ( 'superseded' === $v['lifecycle'] ) : ?>
 				<div class="tdpub__notice" role="note">
 					<p><strong><?php echo esc_html( Labels::get( 'superseded', $v['lang'] ) ); ?></strong>
@@ -82,7 +126,7 @@ while ( have_posts() ) :
 
 			<?php echo $v['toc']; // phpcs:ignore WordPress.Security.EscapeOutput -- built and escaped in Toc::render ?>
 
-			<div class="tdpub__body entry-content"><?php echo $v['body']; // phpcs:ignore WordPress.Security.EscapeOutput -- the_content output ?></div>
+			<div class="<?php echo esc_attr( $classes( 'tdpub__body entry-content', 'tdpub-govcy-body' ) ); ?>"><?php echo $v['body']; // phpcs:ignore WordPress.Security.EscapeOutput -- the_content output ?></div>
 
 			<?php if ( $v['pdf_url'] ) : ?>
 			<p class="tdpub__download">
@@ -94,12 +138,15 @@ while ( have_posts() ) :
 				<span class="tdpub__filemeta">(<?php echo 'docx' === $v['src_type'] ? 'DOCX' : 'PDF'; echo $v['pdf_size'] ? ', ' . esc_html( $v['pdf_size'] ) : ''; ?>)</span>
 			</p>
 			<?php endif; ?>
+		<?php if ( $native ) : ?></div></div><?php endif; ?>
 		</div>
 
-		<aside class="tdpub__side" aria-labelledby="tdpub-history-title">
-			<h2 id="tdpub-history-title" class="tdpub__side-title"><?php echo esc_html( Labels::get( 'history', $v['lang'] ) ); ?></h2>
+		<aside class="<?php echo esc_attr( $classes( 'tdpub__side', 'govcy-col-4' ) ); ?>" aria-labelledby="tdpub-history-title">
+
+		<?php if ( $native ) : ?><div class="govcy-cms-section-wrapper"><div class="govcy-cms-section tdpub-section"><?php endif; ?>
+			<h2 id="tdpub-history-title" class="<?php echo esc_attr( $classes( 'tdpub__side-title', 'tdpub-govcy-history' ) ); ?>"><?php echo esc_html( Labels::get( 'history', $v['lang'] ) ); ?></h2>
 			<?php if ( $v['history'] ) : ?>
-				<ul class="tdpub__history">
+				<ul class="<?php echo esc_attr( $classes( 'tdpub__history', 'govcy-list-unstyled govcy-list-medium' ) ); ?>">
 					<?php foreach ( $v['history'] as $h ) : ?>
 						<li><a href="<?php echo esc_url( $h['url'] ); ?>"><?php echo esc_html( $h['label'] ); ?></a></li>
 					<?php endforeach; ?>
@@ -107,8 +154,10 @@ while ( have_posts() ) :
 			<?php else : ?>
 				<p class="tdpub__nohistory"><?php echo esc_html( Labels::get( 'no_history', $v['lang'] ) ); ?></p>
 			<?php endif; ?>
+		<?php if ( $native ) : ?></div></div><?php endif; ?>
 		</aside>
 	</div>
+<?php endif; ?>
 </main>
 	<?php
 endwhile;

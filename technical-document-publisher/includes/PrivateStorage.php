@@ -4,18 +4,8 @@ namespace TechDocPublisher;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Private working storage for everything that must never be web-readable: the structured IR (full text of
- * unpublished documents), converter temp/output directories and troubleshooting files.
- *
- * Fundamental concept: a web server only serves files that live under its document root, and only when no rule
- * forbids them. ".htaccess" is a *rule*, honoured by Apache alone; nginx, Caddy and IIS ignore it. The only
- * protection that works on every server is *location*: put the files where the server has no URL for them.
- *
- * Resolution order
- *   1. constant TDPUB_PRIVATE_DIR (absolute path) or filter `tdpub_private_dir`
- *   2. "<parent of ABSPATH>/tdpub-private/site-<id>-<hash>"  (outside the document root)
- *   3. the uploads folder, ONLY if a real loopback HTTP probe proves the web server denies it
- * Otherwise the plugin FAILS CLOSED: imports are refused with PRIVATE_STORAGE_UNSAFE and System Health reports FAIL.
+ * Resolve storage for unpublished text, job output and diagnostics. Prefer an explicit
+ * directory outside the web root. The uploads fallback requires a successful denial probe.
  */
 final class PrivateStorage {
 	const PROBE_OPT = 'tdpub_storage_probe';

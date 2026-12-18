@@ -4,12 +4,7 @@ namespace TechDocPublisher\Docx;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Automatic numbering ("1.", "1.1", "a)", bullets).
- *
- * Fundamental concept: Word does NOT store the number "3.2" in the paragraph text. It stores "this paragraph belongs to list N at
- * level L" and computes the label when it draws the page. If we copied only the text we would silently lose every number, so we
- * replay Word's counters: each list has one counter per level; using level L increments counter L and resets all deeper counters.
- * The label pattern (e.g. "%1.%2") says which counters to print and how.
+ * Reconstruct list markers from Word numbering definitions and per-level counters.
  */
 final class Numbering {
 	const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';

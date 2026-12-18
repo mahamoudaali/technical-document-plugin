@@ -92,10 +92,7 @@ final class Admin {
 		} ) );
 	}
 
-	/**
-	 * Concept: WordPress "autoloads" options into memory on EVERY request. A secret has no business being loaded by
-	 * requests that never use it (it widens exposure to object-cache dumps, debug output, and plugins that read all options).
-	 */
+	/** Keep the converter secret out of the shared autoload cache. */
 	public static function secret_no_autoload() {
 		if ( function_exists( 'wp_set_option_autoload' ) ) {
 			wp_set_option_autoload( 'tdpub_service_secret', false );
@@ -116,9 +113,7 @@ final class Admin {
 		};
 		$health = ConverterClient::health();
 		echo '<div class="wrap"><h1>' . esc_html__( 'Technical Document Publisher', 'technical-document-publisher' ) . '</h1>';
-		// Concept: the Word reader is built into PHP and needs no setup, so a missing PDF converter is an OPTION that is
-		// not switched on, not a fault. Only a converter the admin has explicitly pointed at (HTTP service URL) and that then
-		// fails is an error worth showing in red.
+		// An unavailable PDF service is actionable only after configuration.
 		$http_configured = 'http' === $s['transport'] && '' !== trim( (string) $s['service_url'] );
 		echo '<h2>' . esc_html__( 'Word (.docx) import', 'technical-document-publisher' ) . '</h2><p>' . esc_html__( 'Ready. Word files are read directly by WordPress and need no extra software.', 'technical-document-publisher' ) . '</p>';
 		echo '<h2>' . esc_html__( 'PDF converter (optional)', 'technical-document-publisher' ) . '</h2><p>';

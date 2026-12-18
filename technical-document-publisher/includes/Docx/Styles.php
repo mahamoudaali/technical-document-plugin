@@ -4,13 +4,7 @@ namespace TechDocPublisher\Docx;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Word style lookup.
- *
- * Fundamental concept: in a .docx the paragraph itself usually says only "I am style X". What X means (bold? a heading? level 2?)
- * lives in styles.xml, and styles INHERIT (basedOn) from other styles. To know whether a run is bold or a paragraph is a
- * heading we therefore walk the inheritance chain from the most specific style up to the document defaults.
- * Style NAMES such as "heading 1" are stored in English by Word whatever the interface language, so they are reliable;
- * style IDs ("Heading1", "Επικεφαλίδα1") are not.
+ * Resolve inherited Word paragraph and run properties before applying direct formatting.
  */
 final class Styles {
 	const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';

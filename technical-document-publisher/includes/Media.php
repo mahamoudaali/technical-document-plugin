@@ -4,13 +4,8 @@ namespace TechDocPublisher;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Files the plugin itself creates in the Media Library (uploaded source PDFs, extracted images).
- *
- * Fundamental concept: WordPress stores attachments at predictable URLs (uploads/2026/12/<original-name>.pdf).
- * "Draft" is a database flag; the web server knows nothing about it and serves the file to anyone who requests the
- * URL. A 128-bit random folder name makes the URL unguessable, so an unpublished document's PDF/images cannot be
- * found by guessing or enumeration; directory listing is switched off in that folder. A leaked URL still works, so
- * the admin UI links drafts through an authorised download handler instead of the direct URL.
+ * Store imported attachments under randomised paths. Draft download links check capabilities,
+ * but anyone who knows a direct media URL may still retrieve the underlying file.
  */
 final class Media {
 	const DIR = 'tdpub-media';

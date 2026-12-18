@@ -6,10 +6,10 @@ jobs:
   docx-reader:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: shivammathur/setup-php@v2
         with: { php-version: '8.3', extensions: 'zip, dom, mbstring, fileinfo, gd' }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with: { python-version: '3.12' }
       - run: pip install pillow
       - run: sudo apt-get update && sudo apt-get install -y pandoc
@@ -19,20 +19,20 @@ jobs:
     runs-on: ubuntu-latest
     strategy: { matrix: { php: ['8.0', '8.1', '8.2', '8.3', '8.4'] } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: shivammathur/setup-php@v2
         with: { php-version: '${{ matrix.php }}' }
       - run: find technical-document-publisher -name '*.php' -print0 | xargs -0 -n1 php -l
   import-ui:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: node --test tests/js/import.test.cjs
   pdf-native:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
       - run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
@@ -42,6 +42,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: [php-lint, docx-reader, import-ui, pdf-native]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: bash tools/build.sh
       - run: unzip -t dist/technical-document-publisher.zip && (cd dist && sha256sum -c SHA256SUMS.txt)

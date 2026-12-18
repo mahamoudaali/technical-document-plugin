@@ -64,7 +64,7 @@ final class Frontend {
 
 	public static function canonical( $url, $post ) {
 		if ( $post && Lifecycle::is_managed( $post->ID ) && 'current' === Lifecycle::meta( $post->ID, 'lifecycle' ) ) {
-			return Lifecycle::family_url( $post->ID );
+			return Lifecycle::canonical_url( $post->ID );
 		}
 		return $url;
 	}
@@ -99,7 +99,7 @@ final class Frontend {
 		$current_url = '';
 		if ( 'superseded' === $lifecycle ) {
 			$cur_post    = Lifecycle::current_for( Lifecycle::meta( $id, 'family_id' ), Lifecycle::meta( $id, 'lang' ) );
-			$current_url = $cur_post ? Lifecycle::family_url( $id ) : ''; // never link to a family URL that has no live current version
+			$current_url = $cur_post ? Lifecycle::canonical_url( $id ) : ''; // never link to a family URL that has no live current version
 		}
 		$lang_of_view = (string) Lifecycle::meta( $id, 'lang' );
 		$hist = array();

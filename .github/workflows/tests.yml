@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with: { php-version: '8.3', extensions: 'zip, dom, mbstring, fileinfo, gd' }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: '3.12' }
       - run: pip install pillow
       - run: sudo apt-get update && sudo apt-get install -y pandoc

@@ -33,3 +33,8 @@ wp plugin install release/technical-document-publisher.zip --activate
 wp tdpub system_health           # RC2 preflight (run before the first import)
 ```
 Details: `INSTALLATION.md`.
+
+## Try it in a browser (no install)
+Open this link: https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/main/blueprint.json
+It starts a throw-away WordPress inside your browser tab with the plugin active and a stand-in "Documents" post type. Nothing is saved on any server. Sample Word files are in `tests/fixtures/docx/`.
+Status: the blueprint is **untested** (written, not yet run). WordPress Playground's PHP build may lack an extension the Word reader needs; the plugin's Health page (Settings -> Tech Docs Health) shows which checks fail.

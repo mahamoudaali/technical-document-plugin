@@ -7,7 +7,7 @@ jobs:
   docx-reader:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with: { php-version: '8.3', extensions: 'zip, dom, mbstring, fileinfo, gd' }
       - uses: actions/setup-python@v5
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy: { matrix: { php: ['8.0', '8.1', '8.2', '8.3', '8.4'] } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with: { php-version: '${{ matrix.php }}' }
       - run: find technical-document-publisher -name '*.php' -print0 | xargs -0 -n1 php -l

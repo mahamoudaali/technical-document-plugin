@@ -7,7 +7,7 @@ jobs:
   php-static:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with: { php-version: '8.3', tools: composer }
       - run: composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
@@ -19,7 +19,7 @@ jobs:
   python-static:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install bandit pip-audit
@@ -29,7 +29,7 @@ jobs:
   secrets:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - uses: gitleaks/gitleaks-action@v2
         env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
@@ -38,7 +38,7 @@ jobs:
     permissions: { security-events: write, contents: read }
     strategy: { matrix: { language: [python, javascript-typescript] } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: github/codeql-action/init@v3
         with: { languages: '${{ matrix.language }}' }
       - uses: github/codeql-action/analyze@v3

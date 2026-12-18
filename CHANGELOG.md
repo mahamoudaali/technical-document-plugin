@@ -7,7 +7,8 @@
 - **Fixed:** one-column or all-empty framed boxes (ads, footers) are no longer turned into empty "tables"; their text, if any, stays as normal paragraphs.
 - **Tests:** `tests/python/test_native_greek_fixes.py` (5 synthetic cases). The 13-document corpus gives identical results before and after (0 differences).
 - **Fixed:** paragraphs were cut mid-sentence when body text ran into the top/bottom 8.5% of a page (web pages printed with almost no margin), because lines in those margin zones were never merged. A line there now continues the open paragraph only when it is body-sized, closely spaced, aligned, not a page number, and the previous line did not end a sentence, so real footers and running headers are still kept apart. On the real test article the paragraph blocks dropped from 63 to 52 and the cut sentences are whole again.
-- **Known, not fixed:** short bold sub-headings in such web-page PDFs can still be typed as paragraphs (their text is complete). Docling was not available to compare.
+- Converter: short sub-headings that are set apart only by space (same font as the body, so no "bold" hint exists, as in web pages printed to PDF) are now typed as headings. Rule: at most 45 characters, no sentence-ending punctuation, extra space above (1.2-3.5 line heights), the line above finished a sentence, left-aligned, and a body-text line follows. They are flagged `heading_inferred_from_layout` for review and are never promoted to the document title.
+- **Known, not fixed:** a sub-heading that lands in the page's top or bottom margin zone is still typed as a paragraph (running headers share that position, so it is not guessed). Its text is complete. Docling was not available to compare.
 
 ## 1.2.0 — DOCX-first import (see DOCX_FIRST.md)
 - **Added:** built-in pure-PHP Word (.docx) reader: no Python/Docker/service. PDF import stays as an optional path. Same IR, lifecycle, template and security model.

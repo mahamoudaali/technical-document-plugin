@@ -116,6 +116,36 @@ def _next_is_seq(seq, k, n):
     return False
 
 
+def _isolated_short_line(seq, k, b, text, size, gap, prev_line, body, cur):
+    """Concept: many web pages and word processors make a sub-heading look like one only through SPACE: the font is the
+    body font, but the line is short, ends without a full stop, has a clearly larger gap above than the normal line
+    spacing, and a body-text line follows. Font names carry no 'bold' hint there, so layout is the only evidence.
+    Every condition below must hold, because a wrong guess turns a paragraph into a heading (it is flagged for review)."""
+    if b.get("ocr") or b.get("zone") or len(text.strip()) > 45 or len(text.strip()) < 3:
+        return False
+    if abs(size - body) > 0.06 * body or SENT_END.search(text) or PAGE_NUM_RE.match(text.strip()):
+        return False
+    if prev_line is None or gap < 1.2 * size or gap > 3.5 * size:
+        return False
+    # the line above must have finished its sentence, otherwise this line is a stray continuation
+    if cur and cur["role"] == "paragraph" and not SENT_END.search(runs_text(cur["lines"][-1]["runs"])):
+        return False
+    if cur and cur["role"] != "paragraph":
+        return False
+    # the line must start at the paragraph's left edge (not an indented quote or a list continuation)
+    if cur and abs(b["bbox"][0] - cur["x0"]) > 0.5 * size:
+        return False
+    nxt = seq[k + 1] if k + 1 < len(seq) else None
+    if not nxt or nxt["kind"] != "line" or nxt.get("zone"):
+        return False
+    ntext = runs_text(nxt["runs"])
+    ngap = nxt["bbox"][1] - b["bbox"][3]
+    if not ntext.strip() or ngap > 3.5 * size or ngap < 0 or abs(nxt["size"] - size) > 0.06 * size:
+        return False
+    # the next line must be real body text, long enough to start a paragraph
+    return len(ntext.strip()) >= 25 and line_marker(ntext)[0] is None
+
+
 def group_lines(pages, body, flags):
     units = []
     for p in pages:
@@ -174,6 +204,9 @@ def group_lines(pages, body, flags):
             elif bold >= 0.8 and len(text) <= 100 and not SENT_END.search(text) and gap > 0.6 * size and not b.get("ocr"):
                 role = "heading"
                 b["_bold_heading"] = True
+            elif _isolated_short_line(seq, k, b, text, size, gap, prev_line, body, cur):
+                role = "heading"
+                b["_gap_heading"] = True
             else:
                 role = "paragraph"
             if b.get("ocr") and role == "paragraph" and size >= body * 1.12 and len(text) <= 160:
@@ -233,6 +266,8 @@ def group_lines(pages, body, flags):
                     cur["lines"] = [dict(b, runs=strip_prefix_runs(b["runs"], m.end()))]
             if role == "heading" and b.get("_bold_heading"):
                 cur["kw"]["bold_heading"] = True
+            if role == "heading" and b.get("_gap_heading"):
+                cur["kw"]["gap_heading"] = True
             prev_line = b
         flush()
     # post: propagate hyphen flag
@@ -380,6 +415,9 @@ def assign_heading_levels(units, flags):
             u["conf"] = 0.6 if not u.get("bold_heading") else 0.5
             flags.append({"code": "heading_level_inferred", "severity": "warning", "page": u["page"],
                           "message": "Heading level for '%s' was inferred from font size; verify the hierarchy." % clean_ws(text_of(u))[:80]})
+        if u.get("gap_heading"):
+            flags.append({"code": "heading_inferred_from_layout", "severity": "warning", "page": u["page"],
+                          "message": "'%s' was treated as a heading because it is a short line set apart by extra space above it and closely followed by body text (its font is not bold); confirm it is a heading." % clean_ws(text_of(u))[:80]})
         if u.get("bold_heading"):
             flags.append({"code": "heading_inferred_from_bold", "severity": "warning", "page": u["page"],
                           "message": "'%s' was treated as a heading because it is a short bold line; confirm it is a heading." % clean_ws(text_of(u))[:80]})
@@ -423,7 +461,8 @@ def extract_front_matter(units, flags, pdf_title):
         md["title"] = {"text": pdf_title, "page": 1, "confidence": 0.3, "source": "pdf_metadata"} if pdf_title else None
         return md, set()
     # candidate title: the largest-size heading-role unit on page 1 within the front matter
-    p1 = [(i, u) for i, u in enumerate(units) if u["kind"] == "text" and u["page"] == 1 and u.get("role") == "heading"]
+    p1 = [(i, u) for i, u in enumerate(units) if u["kind"] == "text" and u["page"] == 1 and u.get("role") == "heading"
+          and not u.get("gap_heading")]  # a body-size line set apart by space is a sub-heading, never the document title
     title_idx = None
     if p1:
         i0, u0 = max(p1, key=lambda t: (t[1]["size"], -t[0]))

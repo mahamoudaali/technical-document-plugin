@@ -127,3 +127,40 @@ def test_paragraph_running_into_bottom_margin_zone_stays_one_paragraph(tmp_path)
 def test_small_footer_is_not_merged_into_the_last_paragraph(tmp_path):
     paras = convert_margin(tmp_path)
     assert not any("τέλος." in t and "Σελίδα" in t for t in paras)
+
+
+# --- sub-headings that are only set apart by space (same font as the body) ---------------------------------------
+def make_subheading_pdf(path, short_last_line=False):
+    """Concept: a heading is not always bold. Here the sub-heading uses the BODY font and size; only the extra space
+    around it and its shortness mark it. With short_last_line=True the short line ends a sentence-less paragraph
+    tail instead (no extra space above it), which must stay ordinary text."""
+    pdfmetrics.registerFont(TTFont("DV", FONT))
+    c = canvas.Canvas(path, pagesize=A4)
+    c.setFont("DV", 12)
+    body = ["Η εθνική ομάδα έπαιξε καλά και δημιούργησε ευκαιρίες στο ημίχρονο.",
+            "Οι παίκτες πίεσαν ψηλά και κέρδισαν πολλές μπάλες στο κέντρο."]
+    y = 700
+    for ln in body:
+        c.drawString(60, y, ln); y -= 15
+    y -= 20 if not short_last_line else 0
+    c.drawString(60, y, "Ψυχρολουσία" if not short_last_line else "Ψυχρολουσία δεν")
+    y -= 15 if short_last_line else 35
+    for ln in body:
+        c.drawString(60, y, ln); y -= 15
+    c.showPage(); c.save()
+
+
+def convert_sub(tmp_path, **kw):
+    p = str(tmp_path / "s.pdf"); make_subheading_pdf(p, **kw)
+    ir = cv.convert(p, str(tmp_path / "o"), {"engine": "native", "language": "el", "ocr": "off"})
+    return [(b["type"], "".join(r["text"] for r in b["runs"])) for b in ir["blocks"] if b["type"] in ("paragraph", "heading")]
+
+
+def test_short_line_set_apart_by_space_becomes_a_heading(tmp_path):
+    out = convert_sub(tmp_path)
+    assert ("heading", "Ψυχρολουσία") in out
+
+
+def test_short_line_inside_a_paragraph_is_not_a_heading(tmp_path):
+    out = convert_sub(tmp_path, short_last_line=True)
+    assert not any(t == "heading" for t, _ in out)

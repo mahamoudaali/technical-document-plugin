@@ -18,12 +18,12 @@ final class Jobs {
 
 	public static function get( $id ) {
 		global $wpdb;
-		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::t() . ' WHERE id=%d', $id ), ARRAY_A );
+		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::t() . ' WHERE id=%d', $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
 	}
 
 	public static function recent( $n = 20 ) {
 		global $wpdb;
-		return $wpdb->get_results( $wpdb->prepare( 'SELECT id,status,attempts,attachment_id,lang,post_id,error_code,message,created_gmt,updated_gmt FROM ' . self::t() . ' ORDER BY id DESC LIMIT %d', $n ), ARRAY_A );
+		return $wpdb->get_results( $wpdb->prepare( 'SELECT id,status,attempts,attachment_id,lang,post_id,error_code,message,created_gmt,updated_gmt FROM ' . self::t() . ' ORDER BY id DESC LIMIT %d', $n ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
 	}
 
 	public static function now( $offset = 0 ) {
@@ -187,7 +187,7 @@ final class Jobs {
 		if ( apply_filters( 'tdpub_allow_duplicate_import', false, $sha, $lang ) ) {
 			return true;
 		}
-		$job = $wpdb->get_row( $wpdb->prepare( 'SELECT id FROM ' . self::t() . " WHERE sha256=%s AND status IN ('queued','running') LIMIT 1", $sha ), ARRAY_A );
+		$job = $wpdb->get_row( $wpdb->prepare( 'SELECT id FROM ' . self::t() . " WHERE sha256=%s AND status IN ('queued','running') LIMIT 1", $sha ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
 		if ( $job ) {
 			return new \WP_Error( 'tdpub_duplicate', sprintf( /* translators: %d job id */ __( 'This file is already being imported (job #%d).', 'technical-document-publisher' ), $job['id'] ), array( 'status' => 409 ) );
 		}
@@ -225,7 +225,7 @@ final class Jobs {
 	public static function claim( $id ) {
 		global $wpdb;
 		self::reap();
-		$n = $wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='running', attempts=attempts+1, updated_gmt=%s WHERE id=%d AND status='queued' AND run_after_gmt<=%s", self::now(), $id, self::now() ) );
+		$n = $wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='running', attempts=attempts+1, updated_gmt=%s WHERE id=%d AND status='queued' AND run_after_gmt<=%s", self::now(), $id, self::now() ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
 		return (bool) $n;
 	}
 
@@ -234,8 +234,8 @@ final class Jobs {
 		global $wpdb;
 		ConverterClient::gc_work_dirs( (int) Settings::get( 'timeout' ) + 300 );
 		$cut = self::now( - ( (int) Settings::get( 'timeout' ) + 180 ) );
-		$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='queued', message='Recovered after an interrupted run', updated_gmt=%s WHERE status='running' AND updated_gmt<%s AND attempts<%d", self::now(), $cut, (int) Settings::get( 'max_attempts' ) ) );
-		$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='failed', error_code='INTERRUPTED', message='The conversion was interrupted too many times.', updated_gmt=%s WHERE status='running' AND updated_gmt<%s", self::now(), $cut ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='queued', message='Recovered after an interrupted run', updated_gmt=%s WHERE status='running' AND updated_gmt<%s AND attempts<%d", self::now(), $cut, (int) Settings::get( 'max_attempts' ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
+		$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='failed', error_code='INTERRUPTED', message='The conversion was interrupted too many times.', updated_gmt=%s WHERE status='running' AND updated_gmt<%s", self::now(), $cut ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
 	}
 
 	public static function process( $id ) {
@@ -304,12 +304,12 @@ final class Jobs {
 
 	public static function retry( $id ) {
 		global $wpdb;
-		$n = $wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='queued', attempts=0, run_after_gmt=%s, updated_gmt=%s WHERE id=%d AND status IN ('failed','cancelled')", self::now(), self::now(), $id ) );
+		$n = $wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='queued', attempts=0, run_after_gmt=%s, updated_gmt=%s WHERE id=%d AND status IN ('failed','cancelled')", self::now(), self::now(), $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
 		return (bool) $n;
 	}
 
 	public static function cancel( $id ) {
 		global $wpdb;
-		return (bool) $wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='cancelled', updated_gmt=%s WHERE id=%d AND status='queued'", self::now(), $id ) );
+		return (bool) $wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='cancelled', updated_gmt=%s WHERE id=%d AND status='queued'", self::now(), $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
 	}
 }

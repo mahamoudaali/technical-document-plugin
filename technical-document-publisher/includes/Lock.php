@@ -15,9 +15,9 @@ final class Lock {
 		$key   = substr( $key, 0, 120 );
 		$now   = time();
 		$suppress = $wpdb->suppress_errors( true );
-		$ok = $wpdb->query( $wpdb->prepare( "INSERT INTO $t (lock_key, owner, expires_at) VALUES (%s,%s,%d)", $key, $owner, $now + $ttl ) );
+		$ok = $wpdb->query( $wpdb->prepare( "INSERT INTO $t (lock_key, owner, expires_at) VALUES (%s,%s,%d)", $key, $owner, $now + $ttl ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
 		if ( ! $ok ) {
-			$ok = $wpdb->query( $wpdb->prepare( "UPDATE $t SET owner=%s, expires_at=%d WHERE lock_key=%s AND expires_at < %d", $owner, $now + $ttl, $key, $now ) );
+			$ok = $wpdb->query( $wpdb->prepare( "UPDATE $t SET owner=%s, expires_at=%d WHERE lock_key=%s AND expires_at < %d", $owner, $now + $ttl, $key, $now ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
 		}
 		$wpdb->suppress_errors( $suppress );
 		return $ok ? $owner : false;

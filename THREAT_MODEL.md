@@ -17,4 +17,4 @@
 | T7 | Content silently altered or lost in conversion (T) | Independent completeness check, review flags, no-draft below 99.5 %, original file kept, SHA-256 | Visual/semantic errors that preserve the characters (e.g. wrong reading order) need human review |
 | T8 | Denial of service by repeated large imports (D) | Size/page/entry caps, timeouts, background jobs, duplicate lock | No rate limiting beyond capability (accepted) |
 | T9 | Deleting history / repudiation (R) | Audit log with user ID, immutable family/versions, superseded not deleted | Database admins can alter rows |
-| T10 | Supply chain (T) | Pinned constraints, pip-audit, SBOM, no PHP dependencies | Wheels not on PyPI advisories; CI not yet run on GitHub |
+| T10 | Supply chain (T) | Pinned constraints, pip-audit, SBOM, no PHP dependencies | Wheels not on PyPI advisories; CI runs on GitHub (see Actions tab) |

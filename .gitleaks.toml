@@ -1,0 +1,12 @@
+# Extends the default gitleaks rules; adds ONE narrow allowlist entry.
+# Concept: a secret scanner flags anything that LOOKS like a key (long, random-ish, assigned to a "secret" variable).
+# tests/security/run.php deliberately plants a fake canary value to prove the plugin never leaks the real service secret into
+# logs, pages or reports. It is not a credential for any system. The allowlist is limited to that file AND that exact pattern,
+# so a real secret added anywhere (including in that file) is still caught.
+title = "technical-document-publisher gitleaks config"
+[extend]
+useDefault = true
+[[allowlists]]
+description = "Fake canary value used by the security test-suite"
+paths = ['''tests/security/run\.php$''']
+regexes = ['''SECRET-CANARY-[0-9A-Za-z]+''']

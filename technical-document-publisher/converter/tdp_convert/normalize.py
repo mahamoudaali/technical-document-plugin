@@ -179,6 +179,19 @@ def group_lines(pages, body, flags):
             if b.get("ocr") and role == "paragraph" and size >= body * 1.12 and len(text) <= 160:
                 role = "heading"
             # continuation / merge decisions
+            # Concept: "zones" (top/bottom 8.5% of the page) exist to spot running headers and footers. A web page printed to
+            # PDF has almost no margins, so ordinary body text runs INTO those zones, and a paragraph was cut at the zone
+            # boundary mid-sentence. A line in or next to a zone may therefore continue the open paragraph, but only with
+            # strong evidence that it is body text and not furniture: body-sized (footers are usually smaller), tight
+            # line gap, the previous line did not finish a sentence, not a page number, and aligned with the paragraph.
+            if cur and (zone or not same_zone) and role == "paragraph" and cur["role"] == "paragraph" \
+                    and size >= body * 0.97 and cur["size"] >= body * 0.97 and gap <= 0.8 * size \
+                    and same_size(size, cur["size"], b.get("ocr")) \
+                    and not SENT_END.search(runs_text(cur["lines"][-1]["runs"])) \
+                    and not PAGE_NUM_RE.match(text.strip()) and abs(b["bbox"][0] - cur["x0"]) <= 1.5 * size:
+                cur["lines"].append(b)
+                prev_line = b
+                continue
             if cur and same_zone and not zone:
                 c = cur
                 if role == "heading" and c["role"] == "heading" and same_size(size, c["size"], b.get("ocr")) and gap < 0.9 * size \

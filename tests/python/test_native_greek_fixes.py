@@ -86,3 +86,44 @@ def test_large_multi_letter_title_is_not_treated_as_drop_cap():
 def test_empty_single_column_box_is_not_a_table():
     _, blocks = convert_text(box=True)
     assert not [b for b in blocks if b["kind"] == "table"]
+
+
+# ---- paragraphs that run into the top/bottom margin zones (web pages printed with almost no page margin) -------------
+from tdp_convert import convert as cv  # noqa: E402
+
+
+def make_margin_pdf(path, footer=True):
+    """Two pages. Each has ONE long paragraph that runs down into the bottom margin zone (last 8.5% of the page).
+    With footer=True each page also has a small-print footer, which must NOT be merged into the paragraph."""
+    pdfmetrics.registerFont(TTFont("DV", FONT))
+    c = canvas.Canvas(path, pagesize=A4)
+    words = "η εθνική ομάδα έπαιξε καλά και δημιούργησε αρκετές ευκαιρίες στο πρώτο ημίχρονο του αγώνα".split()
+    for pg in range(2):
+        c.setFont("DV", 11)
+        y = 228  # 14 lines of 16pt: the last lines end near y=20, i.e. inside the bottom 8.5% of the A4 page
+        for i in range(14):  # 14 lines, no full stop until the very end; the last 4 lines fall in the bottom zone
+            line = " ".join(words[(i + j) % len(words)] for j in range(9))
+            c.drawString(60, y, line + (" τέλος." if i == 13 else "")); y -= 16
+        if footer:
+            c.setFont("DV", 8); c.drawString(60, 6, "Εμπιστευτικό έγγραφο footer-line"); c.drawString(300, 6, "Σελίδα %d" % (pg + 1))
+        c.showPage()
+    c.save()
+
+
+def convert_margin(tmp_path, footer=True):
+    p = str(tmp_path / "m.pdf"); make_margin_pdf(p, footer)
+    ir = cv.convert(p, str(tmp_path / "o"), {"engine": "native", "language": "el", "ocr": "off"})
+    return ["".join(r["text"] for r in b["runs"]) for b in ir["blocks"] if b["type"] in ("paragraph", "heading")]
+
+
+def test_paragraph_running_into_bottom_margin_zone_stays_one_paragraph(tmp_path):
+    paras = convert_margin(tmp_path)
+    big = [t for t in paras if "τέλος." in t]
+    assert len(big) == 2                                   # one paragraph per page, not cut at the zone boundary
+    assert all(len(t.split()) == 14 * 9 + 1 for t in big)   # all 14 lines (9 words each) plus "τέλος." are present
+    assert not any("footer-line" in t for t in big)         # the small-print footer was NOT glued to the paragraph
+
+
+def test_small_footer_is_not_merged_into_the_last_paragraph(tmp_path):
+    paras = convert_margin(tmp_path)
+    assert not any("τέλος." in t and "Σελίδα" in t for t in paras)

@@ -6,7 +6,8 @@
 - **Fixed:** a decorative drop cap no longer interleaves the letters of the paragraph's first lines (the conversion was refused with PARTIAL_RESULT at 97.3% coverage; it now passes at 99.78%). Large multi-letter titles are not treated as drop caps.
 - **Fixed:** one-column or all-empty framed boxes (ads, footers) are no longer turned into empty "tables"; their text, if any, stays as normal paragraphs.
 - **Tests:** `tests/python/test_native_greek_fixes.py` (5 synthetic cases). The 13-document corpus gives identical results before and after (0 differences).
-- **Known, not fixed:** on this kind of web-page PDF some sentences are still split across paragraph blocks (text is complete and in order). Docling was not available to compare.
+- **Fixed:** paragraphs were cut mid-sentence when body text ran into the top/bottom 8.5% of a page (web pages printed with almost no margin), because lines in those margin zones were never merged. A line there now continues the open paragraph only when it is body-sized, closely spaced, aligned, not a page number, and the previous line did not end a sentence, so real footers and running headers are still kept apart. On the real test article the paragraph blocks dropped from 63 to 52 and the cut sentences are whole again.
+- **Known, not fixed:** short bold sub-headings in such web-page PDFs can still be typed as paragraphs (their text is complete). Docling was not available to compare.
 
 ## 1.2.0 — DOCX-first import (see DOCX_FIRST.md)
 - **Added:** built-in pure-PHP Word (.docx) reader: no Python/Docker/service. PDF import stays as an optional path. Same IR, lifecycle, template and security model.

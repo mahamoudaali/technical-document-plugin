@@ -34,7 +34,7 @@ final class ConverterClient {
 			}
 		}
 		$cmd[0] = self::resolve_binary( $cmd[0], $env['PATH'] );
-		$proc   = proc_open( $cmd, array( 1 => array( 'pipe', 'w' ), 2 => array( 'pipe', 'w' ) ), $pipes, $cwd, $env );
+		$proc   = proc_open( $cmd, array( 1 => array( 'pipe', 'w' ), 2 => array( 'pipe', 'w' ) ), $pipes, $cwd, $env ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open -- intentional: argv ARRAY (no shell), fixed binary path, bounded by timeout; see SECURITY.md.
 		if ( ! is_resource( $proc ) ) {
 			return self::err( 'SPAWN_FAILED', __( 'The conversion process could not be started.', 'technical-document-publisher' ), true );
 		}

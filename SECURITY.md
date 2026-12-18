@@ -51,13 +51,13 @@
 8. The RC2 hardening was verified on Apache 2.4, nginx and PHP-FPM **in a test container**, not on the client production stack.
 
 ## Static analysis and supply chain (1.2.0)
-Executed locally; results and triage in `SECURITY_TEST_REPORT.md`. Summary: WordPress security sniffs (escaping, nonces, capabilities, sanitising, direct file/system functions) clean; 25 "SQL not prepared" findings all reviewed = constant table names with bound values, no injection; PHP 8.0 compatibility clean (one false positive); Bandit 0 high / 0 medium / 10 low (reviewed); `pip-audit` 0 known vulnerabilities in 9 + 116 pinned packages; secrets scan clean after triage. SBOMs (CycloneDX 1.6) in `sbom/`. CI definitions are in `.github/` and have **not yet run on GitHub**.
+Executed locally; results and triage in `SECURITY_TEST_REPORT.md`. Summary: WordPress security sniffs (escaping, nonces, capabilities, sanitising, direct file/system functions) clean; 25 "SQL not prepared" findings all reviewed = constant table names with bound values, no injection; PHP 8.0 compatibility clean (one false positive); Bandit 0 high / 0 medium / 10 low (reviewed); `pip-audit` 0 known vulnerabilities in 9 + 116 pinned packages; secrets scan clean after triage. SBOMs (CycloneDX 1.6) in `sbom/`. CI definitions are in `.github/`; both workflows (`tests`, `security`) pass on `main` on GitHub.
 
 ## Vulnerability disclosure
-* Report privately to the security contact: **`<TO BE SET BY THE OWNER — e-mail or GitHub private vulnerability reporting>`**. Do not open a public issue for a vulnerability.
+* Report privately through GitHub: **https://github.com/mahamoudaali/technical-document-plugin/security/advisories/new** ("Report a vulnerability" on the repository's Security tab). Only the maintainers can see it. Do not open a public issue for a vulnerability.
 * Please include version, steps to reproduce and impact. Do not include real personal data.
 * Intended handling targets (owner to confirm): acknowledge within 5 working days, assess and give a fix plan within 30 days, coordinated public disclosure after a fix.
 * Supported version: the latest release (currently 1.2.x). RC1/RC2 packages are not supported.
 
 ## Reporting
-Raise issues through the process in the disclosure section above.
+Report vulnerabilities through the private process in the disclosure section above; ordinary bugs can use public issues.

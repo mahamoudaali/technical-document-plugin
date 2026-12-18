@@ -108,6 +108,32 @@ final class Lifecycle {
 		return $matches[0];
 	}
 
+	/** Only link a unique editable counterpart when the target language has no editions. */
+	public static function translation_family( $title, $lang, $user_id ) {
+		if ( ! in_array( $lang, array( 'en', 'el' ), true ) || ! trim( $title ) ) {
+			return '';
+		}
+		$matches = get_posts( array(
+			'post_type' => Settings::cpt(), 'post_status' => 'publish', 'title' => $title,
+			'numberposts' => 2, 'suppress_filters' => true,
+			'meta_key' => self::M . 'lifecycle', 'meta_value' => 'current',
+		) );
+		if ( 1 !== count( $matches ) ) {
+			return '';
+		}
+		$post = $matches[0];
+		$other = 'en' === $lang ? 'el' : 'en';
+		if ( $post->post_title !== $title || ! self::is_managed( $post->ID ) ||
+			$other !== self::meta( $post->ID, 'lang' ) || ! user_can( $user_id, 'edit_post', $post->ID ) ) {
+			return '';
+		}
+		$family = self::meta( $post->ID, 'family_id' );
+		if ( ! $family || self::versions( $family, $lang, null, array( 'post_status' => 'any', 'posts_per_page' => 1 ) ) ) {
+			return '';
+		}
+		return $family;
+	}
+
 	public static function is_older( $id, $current_id ) {
 		$a = self::meta( $id, 'version' );
 		$b = self::meta( $current_id, 'version' );

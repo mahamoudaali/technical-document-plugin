@@ -15,7 +15,29 @@ final class Rest {
 		return Caps::can_import();
 	}
 
+	/** Check the configured engine without sending any document. */
+	public static function pdf_ready() {
+		$status = get_transient( 'tdpub_pdf_ready' );
+		if ( false === $status ) {
+			$health = ConverterClient::health();
+			$engine = Settings::get( 'engine' );
+			$ready  = is_array( $health ) && ( 'auto' === $engine
+				? ! empty( $health['native'] ) || ! empty( $health['docling'] )
+				: ! empty( $health[ $engine ] ) );
+			if ( $ready && 'http' === Settings::get( 'transport' ) ) {
+				$ready = ! is_wp_error( ConverterClient::auth_probe() );
+			}
+			$status = $ready ? 'yes' : 'no';
+			set_transient( 'tdpub_pdf_ready', $status, 60 );
+		}
+		return array( 'available' => 'yes' === $status );
+	}
+
 	public static function routes() {
+		register_rest_route( self::NS, '/pdf-ready', array(
+			'methods' => 'GET', 'callback' => array( __CLASS__, 'pdf_ready' ),
+			'permission_callback' => array( __CLASS__, 'can_import' ),
+		) );
 		register_rest_route( self::NS, '/imports', array(
 			array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'create' ), 'permission_callback' => array( __CLASS__, 'can_import' ) ),
 			array( 'methods' => 'GET', 'callback' => function () { return Jobs::recent( 30 ); }, 'permission_callback' => array( __CLASS__, 'can_import' ) ),

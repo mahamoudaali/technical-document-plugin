@@ -97,6 +97,11 @@ final class Importer {
 			$current = Lifecycle::match_title( $title, $lang, (int) $job['user_id'] );
 			if ( $current ) {
 				$job['family_id'] = Lifecycle::meta( $current->ID, 'family_id' );
+			} else {
+				$job['family_id'] = Lifecycle::translation_family( $title, $lang, (int) $job['user_id'] );
+				if ( $job['family_id'] ) {
+					$flags[] = array( 'code' => 'translation_match', 'severity' => 'warning', 'page' => $page, 'message' => __( 'We found the same title in another language. Check that this is a translation before publishing.', 'technical-document-publisher' ) );
+				}
 			}
 		} elseif ( $job['family_id'] ) {
 			$current = Lifecycle::current_for( $job['family_id'], $lang );

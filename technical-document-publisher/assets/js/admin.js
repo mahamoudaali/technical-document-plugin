@@ -28,7 +28,13 @@
   const form = document.getElementById('tdpub-import');
   if (form) {
     const status = el('status'), pick = el('pick'), input = el('file'), zone = el('drop');
-    let file = null, busy = false;
+    let file = null, busy = false, pdf = false;
+    const unavailable = 'PDF import is unavailable. Use a Word (.docx) file or contact your site administrator.';
+    const readiness = api('/pdf-ready').then(result => result.available === true).catch(() => false).then(ready => {
+      el('ready').textContent = ready ? 'Word and PDF files are supported.' : unavailable;
+      if (!ready) input.accept = '.docx';
+      return ready;
+    });
     function say(t, cls = '') {
       status.className = 'tdp-status ' + cls;
       status.textContent = t;
@@ -42,6 +48,7 @@
       const f = files[0];
       if (!/\.(docx|pdf)$/i.test(f.name)) return say('Choose a DOCX or PDF file.', 'err');
       if (!media && (!f.size || f.size > C.maxBytes)) return say('File empty or larger than the upload limit.', 'err');
+      pdf = /\.pdf$/i.test(f.name);
       if (media) el('att').value = media.id;
       else file = f;
       el('picked').textContent = f.name;
@@ -93,9 +100,11 @@
       const controls = Array.from(form.elements).filter(c => !c.disabled);
       controls.forEach(c => { c.disabled = true; });
       form.setAttribute('aria-busy','true');
-      say(C.i18n.queued);
+      say(pdf ? 'Checking PDF availability…' : 'Uploading your document…');
       let id;
       try {
+        if (pdf && !(await readiness)) return say(unavailable, 'err');
+        say('Uploading your document…');
         let job = await api('/imports', { method:'POST', body:fd });
         id = Number(job.id);
         if (!Number.isSafeInteger(id) || id < 1) throw new Error('Missing import ID. Check import history.');
@@ -104,7 +113,7 @@
           if (job.status === 'succeeded') {
             say(C.i18n.succeeded, 'ok');
             link(job.edit_url, C.i18n.open);
-            link(job.preview_url, 'Preview');
+            link(job.preview_url, ' Preview saved draft');
             return;
           }
           if (['failed','cancelled'].includes(job.status)) throw new Error([C.i18n.failed,job.error_code,job.message].filter(Boolean).join(' '));
@@ -114,7 +123,7 @@
         }
         throw new Error('Check import history for completion.');
       } catch (e) {
-        say((id ? '#' + id + ' ' : '') + e.message, 'err');
+        say((id ? '#' + id + ' ' : '') + (e instanceof TypeError ? 'Connection interrupted. Check Recent imports before trying again.' : e.message), 'err');
       } finally {
         controls.forEach(c => { c.disabled = false; });
         form.setAttribute('aria-busy','false');

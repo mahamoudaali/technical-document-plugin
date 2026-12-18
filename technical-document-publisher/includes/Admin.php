@@ -191,7 +191,8 @@ final class Admin {
 			echo '<h2>' . esc_html__( 'Updating', 'technical-document-publisher' ) . ' ' . esc_html( get_the_title( $target ) ) . '</h2>';
 		}
 		echo '<div class="wrap tdpub-admin"><h1>' . esc_html__( 'Import technical document from Word or PDF', 'technical-document-publisher' ) . '</h1>';
-		echo '<p>' . esc_html__( 'A Word (.docx) file is converted into an editable draft with no extra software. PDF files also work if the optional converter is installed. Nothing is published until you review the draft and publish it.', 'technical-document-publisher' ) . '</p>';
+		echo '<p>' . esc_html__( 'Upload one file to create a private draft. Preview the page and check its language and version before publishing.', 'technical-document-publisher' ) . '</p>';
+		echo '<p id="tdp-ready" role="status">' . esc_html__( 'Checking PDF availability… You can upload Word files now.', 'technical-document-publisher' ) . '</p>';
 		echo '<form id="tdpub-import" class="tdpub-form" enctype="multipart/form-data" novalidate><table class="form-table" role="presentation">';
 		echo '<tr><th scope="row"><label for="tdp-file">' . esc_html__( 'Word or PDF file', 'technical-document-publisher' ) . '</label></th><td><div id="tdp-drop"><strong>' . esc_html__( 'Drop one DOCX or PDF here to create a draft immediately', 'technical-document-publisher' ) . '</strong><p>' . esc_html__( 'Set options below before dropping, or browse and select Start import.', 'technical-document-publisher' ) . ' ' . esc_html( size_format( min( wp_max_upload_size(), (int) Settings::get( 'max_upload_mb' ) * MB_IN_BYTES ) ) ) . '</p><input type="file" id="tdp-file" accept=".docx,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"> <button type="button" class="button" id="tdp-pick">' . esc_html__( 'Choose from Media Library', 'technical-document-publisher' ) . '</button> <span id="tdp-picked" aria-live="polite"></span><input type="hidden" id="tdp-att" value=""></div></td></tr>';
 		echo '<tr><th scope="row"><label for="tdp-lang">' . esc_html__( 'Document language', 'technical-document-publisher' ) . '</label></th><td><select id="tdp-lang"><option value="">' . esc_html__( 'Detect automatically', 'technical-document-publisher' ) . '</option>';
@@ -203,7 +204,7 @@ final class Admin {
 		foreach ( $docs as $d ) {
 			echo '<option value="' . esc_attr( Lifecycle::meta( $d->ID, 'family_id' ) ) . '"' . selected( $target, $d->ID, false ) . '>' . esc_html( sprintf( '%s — v%s (%s)', $d->post_title, Lifecycle::meta( $d->ID, 'version' ), Lifecycle::meta( $d->ID, 'lang' ) ) ) . '</option>';
 		}
-		echo '</select><p class="description">' . esc_html__( 'One exact match creates a version of that document. Otherwise you get a separate draft. Choose New document to keep similar titles separate.', 'technical-document-publisher' ) . '</p></td></tr>';
+		echo '</select><p class="description">' . esc_html__( 'An exact title can identify a new version or translation. For a translated title, select the original document and the new language. Choose New document to keep it separate.', 'technical-document-publisher' ) . '</p></td></tr>';
 		foreach ( array( 'category' => __( 'Category', 'technical-document-publisher' ), 'classification' => __( 'Classification', 'technical-document-publisher' ) ) as $k => $label ) {
 			if ( $tx[ $k ] ) {
 				echo '<tr><th scope="row"><label for="tdp-' . esc_attr( $k ) . '">' . esc_html( $label ) . '</label></th><td>' . wp_dropdown_categories( array( 'taxonomy' => $tx[ $k ], 'hide_empty' => 0, 'show_option_none' => '—', 'option_none_value' => 0, 'name' => $k, 'id' => 'tdp-' . $k, 'echo' => 0, 'hierarchical' => 1 ) ) . '</td></tr>'; // phpcs:ignore
@@ -259,6 +260,9 @@ final class Admin {
 			echo '<p>' . esc_html__( 'Original document:', 'technical-document-publisher' ) . ' <a href="' . esc_url( 'publish' === $post->post_status ? wp_get_attachment_url( $pdf ) : Media::download_url( $post->ID ) ) . '">' . esc_html( basename( get_attached_file( $pdf ) ) ) . '</a> · SHA-256 <code>' . esc_html( substr( $m( 'pdf_sha256' ), 0, 16 ) ) . '…</code></p>';
 		}
 		if ( 'current' !== $m( 'lifecycle' ) && Caps::can_publish( $post->ID ) ) {
+			if ( 'draft' === $post->post_status && current_user_can( 'edit_post', $post->ID ) ) {
+				echo '<p><a class="button" target="_blank" rel="noopener" href="' . esc_url( get_preview_post_link( $post ) ) . '">' . esc_html__( 'Preview saved draft in a new tab', 'technical-document-publisher' ) . '</a></p>';
+			}
 			echo '<p><button type="button" class="button button-primary" id="tdp-publish" data-version="' . esc_attr( $m( 'version' ) ) . '" data-id="' . (int) $post->ID . '">' . esc_html( $older ? __( 'Add to version history', 'technical-document-publisher' ) : __( 'Publish as current version', 'technical-document-publisher' ) ) . '</button> <span id="tdp-publish-status" role="status" aria-live="polite"></span></p>';
 		}
 		$rev = json_decode( (string) $m( 'review' ), true );

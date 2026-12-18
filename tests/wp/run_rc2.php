@@ -234,4 +234,105 @@ if ( ! is_wp_error( $g ) && 'succeeded' === $g['status'] ) {
 	t( 'FAM-0', 'Greek fixture imports', false, is_wp_error( $g ) ? $g->get_error_message() : wp_json_encode( $g ) );
 }
 
+// ---- SUP: the superseded-version page as RC1 redesigned it (GOV.CY archive card)
+// RC1 replaced the full document layout on a superseded page with an archive card: title, publication details, a
+// local summary, and that edition's OWN original file. tests/wp/run.php still asserts the 1.2.0 layout here, so
+// these assertions are what currently covers the behaviour: a reader who follows an old link must land on the right
+// edition, in that document's language, with a way back to the current version and no newer text mixed in.
+$s1 = import( 'guidelines_en.pdf', 'en' );
+$s2 = is_wp_error( $s1 ) ? $s1 : null;
+if ( ! is_wp_error( $s1 ) && ! empty( $s1['post_id'] ) ) {
+	$old_id = (int) $s1['post_id'];
+	Lifecycle::publish_version( $old_id );
+	$old_url = get_permalink( $old_id );
+	$old_pdf = wp_get_attachment_url( (int) Lifecycle::meta( $old_id, 'pdf_id' ) );
+	$fam_url = Lifecycle::canonical_url( $old_id );
+	// a second edition of the SAME family supersedes it
+	$tmp2 = wp_tempnam( 'guidelines_en_v2.pdf' );
+	copy( FIXD . '/guidelines_en_v2.pdf', $tmp2 );
+	file_put_contents( $tmp2, "\n%unique-" . wp_generate_uuid4(), FILE_APPEND );
+	$jid = Jobs::from_upload( array( 'name' => 'guidelines_en_v2.pdf', 'tmp_name' => $tmp2, 'size' => filesize( $tmp2 ), 'error' => 0 ),
+		array( 'lang' => 'en', 'family_id' => Lifecycle::meta( $old_id, 'family_id' ) ) );
+	$new = is_wp_error( $jid ) ? $jid : Jobs::run( $jid );
+	$new_id = is_wp_error( $new ) ? 0 : (int) $new['post_id'];
+	if ( $new_id ) {
+		Lifecycle::publish_version( $new_id );
+	}
+	t( 'SUP-0', 'fixture: two published editions of one family, the newer one current',
+		$new_id && 'current' === Lifecycle::meta( $new_id, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $old_id, 'lifecycle' ),
+		wp_json_encode( array( Lifecycle::meta( $old_id, 'lifecycle' ), $new_id ? Lifecycle::meta( $new_id, 'lifecycle' ) : 'no draft' ) ) );
+	list( $sc, $sb ) = http( $old_url );
+	t( 'SUP-1', 'the superseded edition keeps its own permanent URL and is served, marked as superseded',
+		200 === $sc && false !== strpos( $sb, 'data-lifecycle="superseded"' ), "HTTP $sc" );
+	t( 'SUP-2', 'it offers a route back to the current version (the family URL), so an old link is never a dead end',
+		false !== strpos( $sb, esc_url( $fam_url ) ) && false !== strpos( $sb, 'View the current version' ) );
+	t( 'SUP-3', 'it presents THAT edition\'s own original file, not the newer edition\'s',
+		$old_pdf && false !== strpos( $sb, esc_url( $old_pdf ) ) && false === strpos( $sb, 'Updated in this revision' ),
+		'links own file: ' . ( $old_pdf && false !== strpos( $sb, esc_url( $old_pdf ) ) ? 'yes' : 'NO' ) );
+	t( 'SUP-4', 'it states the edition it is (version number and date), so two archived editions cannot be confused',
+		false !== strpos( $sb, 'Version ' . Lifecycle::meta( $old_id, 'version' ) ) );
+	list( $fc, $fb ) = http( $fam_url );
+	t( 'SUP-5', 'the family URL still serves the CURRENT edition, not the archived one',
+		200 === $fc && false !== strpos( $fb, 'data-lifecycle="current"' ), "HTTP $fc" );
+	list( $oc ) = http( $old_pdf );
+	t( 'SUP-6', 'the archived edition\'s original file is still downloadable after being superseded', 200 === $oc, "HTTP $oc" );
+
+	// the same page in Greek: an archived Greek edition must not fall back to English chrome
+	$gl = import( 'guidelines_el.pdf', 'el' );
+	if ( ! is_wp_error( $gl ) && ! empty( $gl['post_id'] ) ) {
+		$gold = (int) $gl['post_id'];
+		Lifecycle::publish_version( $gold );
+		$tmp3 = wp_tempnam( 'guidelines_el_v2.pdf' );
+		copy( FIXD . '/guidelines_el_v2.pdf', $tmp3 );
+		file_put_contents( $tmp3, "\n%unique-" . wp_generate_uuid4(), FILE_APPEND );
+		$gj = Jobs::from_upload( array( 'name' => 'guidelines_el_v2.pdf', 'tmp_name' => $tmp3, 'size' => filesize( $tmp3 ), 'error' => 0 ),
+			array( 'lang' => 'el', 'family_id' => Lifecycle::meta( $gold, 'family_id' ) ) );
+		$gnew = is_wp_error( $gj ) ? $gj : Jobs::run( $gj );
+		if ( ! is_wp_error( $gnew ) && ! empty( $gnew['post_id'] ) ) {
+			Lifecycle::publish_version( (int) $gnew['post_id'] );
+		}
+		list( $gc, $gb ) = http( get_permalink( $gold ) );
+		t( 'SUP-7', 'an archived GREEK edition declares Greek and uses Greek chrome, with no English leaking in',
+			200 === $gc && 1 === preg_match( '/<main[^>]*lang="el"/', $gb ) && false !== strpos( $gb, 'Προβολή της τρέχουσας έκδοσης' ) && false === strpos( $gb, 'View the current version' ),
+			"HTTP $gc" );
+	} else {
+		t( 'SUP-7', 'an archived GREEK edition declares Greek and uses Greek chrome, with no English leaking in', false, is_wp_error( $gl ) ? $gl->get_error_message() : 'no draft' );
+	}
+
+	// ---- ROLL: withdrawing the current edition and putting it back
+	// An editor who unpublishes the live edition must be able to restore it. RC2's conflict guard treated "this family
+	// has no current version" as a reason to refuse, which made that one-way: the page stayed down and the family had
+	// no current edition at all.
+	wp_update_post( array( 'ID' => $new_id, 'post_status' => 'draft' ) );
+	clean_post_cache( $new_id );
+	wp_cache_flush();
+	t( 'ROLLBACK-1', 'unpublishing the current edition leaves the family with no current version (no stale flag)',
+		'current' !== Lifecycle::meta( $new_id, 'lifecycle' ) && null === Lifecycle::current_for( Lifecycle::meta( $new_id, 'family_id' ), 'en' ) );
+	wp_update_post( array( 'ID' => $new_id, 'post_status' => 'publish' ) );
+	clean_post_cache( $new_id );
+	wp_cache_flush();
+	t( 'ROLLBACK-2', 're-publishing the withdrawn edition restores it as current rather than being refused as a conflict',
+		'publish' === get_post_status( $new_id ) && 'current' === Lifecycle::meta( $new_id, 'lifecycle' ),
+		get_post_status( $new_id ) . '/' . Lifecycle::meta( $new_id, 'lifecycle' ) );
+	list( $rc2, $rb2 ) = http( $fam_url );
+	t( 'ROLLBACK-3', 'the family URL serves the restored edition again', 200 === $rc2 && false !== strpos( $rb2, 'data-lifecycle="current"' ), "HTTP $rc2" );
+	// a genuine conflict must still be refused: a FRESH import whose base page is gone
+	$orphan = import( 'guidelines_en_notoc_nohf.pdf', 'en' );
+	if ( ! is_wp_error( $orphan ) && ! empty( $orphan['post_id'] ) ) {
+		$oid = (int) $orphan['post_id'];
+		update_post_meta( $oid, Lifecycle::M . 'family_id', Lifecycle::meta( $new_id, 'family_id' ) );
+		update_post_meta( $oid, Lifecycle::M . 'base_id', 999999 );      // based on a page that is not the current one
+		update_post_meta( $oid, Lifecycle::M . 'lifecycle', 'draft' );
+		delete_post_meta( $oid, Lifecycle::M . 'published_gmt' );         // never published: not a rollback
+		$res = Lifecycle::publish_version( $oid );
+		t( 'ROLLBACK-4', 'a never-published draft whose base page has changed is still refused (the guard was narrowed, not removed)',
+			is_wp_error( $res ) && 'tdpub_conflict' === $res->get_error_code(), is_wp_error( $res ) ? $res->get_error_code() : wp_json_encode( $res ) );
+	} else {
+		t( 'ROLLBACK-4', 'a never-published draft whose base page has changed is still refused (the guard was narrowed, not removed)', false, 'fixture import failed' );
+	}
+} else {
+	t( 'SUP-0', 'fixture: two published editions of one family, the newer one current', false, is_wp_error( $s1 ) ? $s1->get_error_message() : 'no draft' );
+}
+unset( $s2 );
+
 echo "\nRESULT pass={$GLOBALS['R']['pass']} fail={$GLOBALS['R']['fail']}\n";

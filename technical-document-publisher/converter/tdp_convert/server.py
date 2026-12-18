@@ -5,6 +5,12 @@ POST /v1/convert   body = raw PDF bytes; headers: X-TDP-Timestamp, X-TDP-Signatu
                    -> 200 application/zip (ir.json + images/*) | 4xx/5xx application/json {code,message,retryable}
 GET  /v1/health    -> engine status (no secret material)
 Each conversion runs in a fresh worker *process* (rlimits + wall-clock timeout); the server never parses PDFs itself.
+
+The signature covers the body, so the body must be read before it can be authenticated. An UNAUTHENTICATED caller
+therefore decides how much work the read costs, which is why the read is bounded on three axes: the concurrency
+permit is taken BEFORE the first byte is read (so at most TDP_CONCURRENCY requests are ever in flight), the body is
+streamed to a temporary file in fixed-size chunks (so memory use is constant, not proportional to Content-Length),
+and the socket carries a read timeout (so a sender that stalls cannot hold a permit open).
 """
 import hashlib
 import hmac
@@ -12,6 +18,7 @@ import io
 import json
 import os
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -28,6 +35,8 @@ TIMEOUT = int(os.environ.get("TDP_TIMEOUT", "900"))
 CONCURRENCY = threading.BoundedSemaphore(int(os.environ.get("TDP_CONCURRENCY", "2")))
 SKEW = 300
 GRACE = int(os.environ.get("TDP_SHUTDOWN_GRACE", "120"))  # seconds in-flight conversions may finish after SIGTERM
+READ_TIMEOUT = int(os.environ.get("TDP_READ_TIMEOUT", "60"))  # seconds a client may stall while sending the body
+READ_CHUNK = 1 << 20
 _SEEN = {}  # signature -> expiry. Replay protection: a valid signed request is accepted ONCE inside the skew window.
 _SEEN_LOCK = threading.Lock()
 _SEEN_MAX = 20000
@@ -68,6 +77,7 @@ def verify_sig(ts, sig, body_sha, nonce=None):
 class H(BaseHTTPRequestHandler):
     server_version = "tdp-convert"
     sys_version = ""
+    timeout = READ_TIMEOUT
 
     def log_message(self, fmt, *a):
         sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % a))
@@ -95,22 +105,36 @@ class H(BaseHTTPRequestHandler):
             n = -1
         if n <= 0 or n > MAX_BYTES:
             return self._json(413 if n > MAX_BYTES else 400, {"code": "BAD_SIZE", "message": "Missing or oversized body", "retryable": False})
-        body = self.rfile.read(n)
-        sha = hashlib.sha256(body).hexdigest()
-        if not verify_sig(self.headers.get("X-TDP-Timestamp"), self.headers.get("X-TDP-Signature"), sha, self.headers.get("X-TDP-Nonce")):
-            return self._json(401, {"code": "UNAUTHORIZED", "message": "Bad, expired or replayed signature", "retryable": False})
         lang = self.headers.get("X-TDP-Language", "auto")
         eng = self.headers.get("X-TDP-Engine", "auto")
         ocr = self.headers.get("X-TDP-OCR", "off")
         if lang not in ("auto", "en", "el") or eng not in ("auto", "docling", "native") or ocr not in ("auto", "off"):
             return self._json(400, {"code": "BAD_OPTIONS", "message": "Invalid options", "retryable": False})
+        # The permit is taken before the body is read: reading is the first point at which an unauthenticated
+        # caller can make this process spend memory, file handles and time.
         if not CONCURRENCY.acquire(blocking=False):
             return self._json(503, {"code": "BUSY", "message": "Converter is busy", "retryable": True})
         try:
             with tempfile.TemporaryDirectory(prefix="tdp-") as td:
                 src = os.path.join(td, "in.pdf")
-                with open(src, "wb") as f:
-                    f.write(body)
+                h = hashlib.sha256()
+                left = n
+                try:
+                    with open(src, "wb") as f:
+                        while left > 0:
+                            chunk = self.rfile.read(min(READ_CHUNK, left))
+                            if not chunk:
+                                break
+                            left -= len(chunk)
+                            h.update(chunk)
+                            f.write(chunk)
+                except (socket.timeout, TimeoutError, OSError):
+                    return self._json(408, {"code": "BODY_TIMEOUT", "message": "The request body was not delivered in time", "retryable": False})
+                if left > 0:
+                    return self._json(400, {"code": "BAD_SIZE", "message": "The request body was shorter than Content-Length", "retryable": False})
+                sha = h.hexdigest()
+                if not verify_sig(self.headers.get("X-TDP-Timestamp"), self.headers.get("X-TDP-Signature"), sha, self.headers.get("X-TDP-Nonce")):
+                    return self._json(401, {"code": "UNAUTHORIZED", "message": "Bad, expired or replayed signature", "retryable": False})
                 out = os.path.join(td, "out")
                 cmd = [sys.executable, "-s", "-B", "-m", "tdp_convert.cli", "convert", "--input", src, "--output-dir", out,
                        "--language", lang, "--engine", eng, "--ocr", ocr, "--max-bytes", str(MAX_BYTES)]

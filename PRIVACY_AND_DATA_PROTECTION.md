@@ -34,3 +34,6 @@ Role-based access (two capabilities), nonces, escaping, prepared SQL, private st
 2. Whether a DPIA is required for the documents you will process.
 3. Registering the audit log with WordPress privacy export/erase hooks, if staff data-subject requests apply.
 4. Hosting location and any processor agreement if the converter runs off-site.
+
+## Fonts on the public page
+The template uses Roboto, **bundled inside the plugin** (see `THIRD_PARTY_NOTICES.md`). The public document page therefore loads its fonts from your own server and sends no request, and no visitor IP address, to a third-party font service. Your theme may still load its own fonts; that is outside this plugin.

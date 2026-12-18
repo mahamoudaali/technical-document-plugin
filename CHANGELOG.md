@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased — PDF converter fixes found on a real Greek article
+## Unreleased — Roboto typeface; PDF converter fixes found on a real Greek article
+- **Changed:** the document template now uses **Roboto** (regular, italic, bold; Latin and Greek), self-hosted in `assets/fonts/` under the SIL OFL (licence file included), with weight pinned to 400/700. No third-party font requests. Theme header, navigation and footer are unchanged and remain the theme's job; the sidebar stays "Version history".
 - **Fixed:** Greek `μ` stored as the MICRO SIGN (U+00B5) by many PDF fonts is now written as the Greek letter (U+03BC) when it sits inside Greek text; a real unit such as "5 µm" is untouched.
 - **Fixed:** a decorative drop cap no longer interleaves the letters of the paragraph's first lines (the conversion was refused with PARTIAL_RESULT at 97.3% coverage; it now passes at 99.78%). Large multi-letter titles are not treated as drop caps.
 - **Fixed:** one-column or all-empty framed boxes (ads, footers) are no longer turned into empty "tables"; their text, if any, stays as normal paragraphs.

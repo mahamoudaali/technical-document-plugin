@@ -1,8 +1,28 @@
 /* Technical Document Publisher — Template B. Everything is scoped under .tdpub.
    Metrics measured from the reference screenshot at 1280px: container 940, columns 616 | 32 gap | 292, 20px/32px text,
    44px/55px H1, 1px #bbbcbe rules, 5px description bar, TOC box #ecf1f5 / 1px #45545b. */
+/* Roboto (SIL Open Font License 1.1, see assets/fonts/LICENSE-Roboto-OFL.txt), self-hosted.
+   Concept: loading a font from a third-party font service makes every visitor's browser contact that company (an IP
+   address leak, a GDPR problem). Shipping the font files inside the plugin means the page makes no outside requests.
+   unicode-range makes the browser download only the sets it needs: a Greek page fetches the Greek file, an English
+   page does not. font-display:swap shows text immediately in a fallback font and swaps when Roboto has loaded. */
+@font-face{font-family:"TDPub Roboto";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/roboto-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"TDPub Roboto";font-style:italic;font-weight:400;font-display:swap;src:url(../fonts/roboto-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"TDPub Roboto";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/roboto-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"TDPub Roboto";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/roboto-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"TDPub Roboto";font-style:italic;font-weight:400;font-display:swap;src:url(../fonts/roboto-latin-ext-400-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"TDPub Roboto";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/roboto-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"TDPub Roboto";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/roboto-greek-400-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:"TDPub Roboto";font-style:italic;font-weight:400;font-display:swap;src:url(../fonts/roboto-greek-400-italic.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:"TDPub Roboto";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/roboto-greek-700-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:"TDPub Roboto";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/roboto-greek-ext-400-normal.woff2) format("woff2");unicode-range:U+1F00-1FFF}
+@font-face{font-family:"TDPub Roboto";font-style:italic;font-weight:400;font-display:swap;src:url(../fonts/roboto-greek-ext-400-italic.woff2) format("woff2");unicode-range:U+1F00-1FFF}
+@font-face{font-family:"TDPub Roboto";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/roboto-greek-ext-700-normal.woff2) format("woff2");unicode-range:U+1F00-1FFF}
+
 .tdpub{--dt-text:#242424;--dt-muted:#6c6c6e;--dt-rule:#bbbcbe;--dt-link:#1f62a0;--dt-box:#ecf1f5;--dt-box-border:#45545b;
-  box-sizing:border-box;max-width:972px;margin:0 auto;padding:88px 16px 96px;color:var(--dt-text);background:#fff;font-size:20px;line-height:1.6;font-family:inherit;text-align:left}
+  box-sizing:border-box;max-width:972px;margin:0 auto;padding:88px 16px 96px;color:var(--dt-text);background:#fff;font-size:20px;line-height:1.6;font-family:"TDPub Roboto",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:400;text-align:left}
+/* Theme heading/table/button rules would otherwise override the font set above (:where() adds no specificity). Code stays monospace. */
+.tdpub :where(*:not(code,pre,kbd,samp,svg,svg *)){font-family:inherit}
 /* Concept (WCAG 1.4.3): a stylesheet that fixes foreground colours must also fix the background they are measured against, otherwise a theme's
    tinted page colour silently changes the contrast ratio (RC2: Twenty Twenty-One's green #d1e4dd gave 3.95:1). White is the reference background. */
 .tdpub *,.tdpub *::before,.tdpub *::after{box-sizing:border-box}

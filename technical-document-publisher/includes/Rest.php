@@ -36,6 +36,9 @@ final class Rest {
 		}
 		unset( $j['options'] );
 		$j['edit_url'] = ! empty( $j['post_id'] ) ? get_edit_post_link( (int) $j['post_id'], 'raw' ) : '';
+		if ( $j['edit_url'] && current_user_can( 'edit_post', (int) $j['post_id'] ) ) {
+			$j['preview_url'] = get_preview_post_link( (int) $j['post_id'] );
+		}
 		return $j;
 	}
 

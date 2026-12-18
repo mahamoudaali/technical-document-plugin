@@ -114,8 +114,19 @@ final class Admin {
 		};
 		$health = ConverterClient::health();
 		echo '<div class="wrap"><h1>' . esc_html__( 'Technical Document Publisher', 'technical-document-publisher' ) . '</h1>';
-		echo '<h2>' . esc_html__( 'Conversion service status', 'technical-document-publisher' ) . '</h2><p>';
-		echo is_wp_error( $health ) ? '<strong style="color:#b32d2e">' . esc_html( $health->get_error_message() ) . '</strong>' : esc_html( sprintf( 'Converter %s · Docling: %s · native engine: yes', $health['converter'] ?? '?', ! empty( $health['docling'] ) ? $health['docling'] : 'not installed' ) );
+		// Concept: the Word reader is built into PHP and needs no setup, so a missing PDF converter is an OPTION that is
+		// not switched on, not a fault. Only a converter the admin has explicitly pointed at (HTTP service URL) and that then
+		// fails is an error worth showing in red.
+		$http_configured = 'http' === $s['transport'] && '' !== trim( (string) $s['service_url'] );
+		echo '<h2>' . esc_html__( 'Word (.docx) import', 'technical-document-publisher' ) . '</h2><p>' . esc_html__( 'Ready. Word files are read directly by WordPress and need no extra software.', 'technical-document-publisher' ) . '</p>';
+		echo '<h2>' . esc_html__( 'PDF converter (optional)', 'technical-document-publisher' ) . '</h2><p>';
+		if ( ! is_wp_error( $health ) ) {
+			echo esc_html( sprintf( 'Converter %s · Docling: %s · native engine: yes', $health['converter'] ?? '?', ! empty( $health['docling'] ) ? $health['docling'] : 'not installed' ) );
+		} elseif ( $http_configured ) {
+			echo '<strong style="color:#b32d2e">' . esc_html( $health->get_error_message() ) . '</strong>';
+		} else {
+			echo esc_html__( 'Not set up. This is fine: Word (.docx) import works without it. Set it up below only if you also want to import PDF files.', 'technical-document-publisher' );
+		}
 		echo '</p><form method="post" action="options.php">';
 		settings_fields( 'tdpub' );
 		echo '<table class="form-table" role="presentation">';

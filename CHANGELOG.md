@@ -5,6 +5,7 @@
 - **Added:** `Source` intake (content must match extension), `source_type` meta, Word-specific review flags, completeness gate, Health "Word import" check and `OPTIONAL` status.
 - **Changed:** admin/REST/CLI wording says "Word or PDF"; front end says "original Word document (DOCX)" for Word sources (PDF pages unchanged); flags show page numbers only when a page exists; image alt text is now emitted; compiler supports line breaks, subscripts, roman list types.
 - **Changed:** a missing local converter is OPTIONAL, not FAIL, in System Health.
+- **Fixed:** the settings page no longer shows a red "Converter did not respond" error when no PDF converter is set up. It now shows "Word (.docx) import: Ready" and a neutral "PDF converter (optional): not set up" note; red is kept only for an HTTP service the admin configured that then fails.
 - Schema unchanged (DB version 2). Version 1.1.0 → 1.2.0.
 
 ## RC2 — reliability, compatibility and deployment assurance (plugin 1.1.0, converter 1.1.0, schema 2)

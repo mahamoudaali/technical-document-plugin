@@ -45,3 +45,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: bash tools/build.sh
       - run: unzip -t dist/technical-document-publisher.zip && (cd dist && sha256sum -c SHA256SUMS.txt)
+  pdf-reader:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare local PDF text reader
+        run: |
+          npm pack --ignore-scripts pdfjs-dist@6.5.438
+          tar -xzf pdfjs-dist-6.5.438.tgz package/LICENSE package/build/pdf.min.mjs package/build/pdf.worker.min.mjs
+          mkdir reader
+          cp package/LICENSE reader/
+          cp package/build/pdf.min.mjs reader/pdf.min.js
+          cp package/build/pdf.worker.min.mjs reader/pdf.worker.min.js
+          cd reader && sha256sum * > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pdf-reader
+          path: reader/
+          retention-days: 7

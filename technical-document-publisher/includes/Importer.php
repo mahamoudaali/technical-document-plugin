@@ -5,6 +5,45 @@ defined( 'ABSPATH' ) || exit;
 
 /** Turns a validated IR into an UNPUBLISHED draft. Never modifies any existing document. */
 final class Importer {
+	/** Compare extracted structures with the saved draft, before editorial changes. */
+	private static function reconcile( array $blocks, $compiled, $saved ) {
+		$source = array_fill_keys( array( 'heading', 'paragraph', 'list', 'table', 'image', 'footnote', 'cell', 'link' ), 0 );
+		$draft  = $source;
+		foreach ( $blocks as $block ) {
+			$type = $block['type'];
+			if ( isset( $source[ $type ] ) ) {
+				++$source[ $type ];
+			}
+			foreach ( $block['rows'] ?? array() as $row ) {
+				$source['cell'] += count( $row );
+			}
+		}
+		array_walk_recursive( $blocks, static function ( $value, $key ) use ( &$source ) {
+			if ( 'href' === $key && ! empty( $value ) ) {
+				++$source['link'];
+			}
+		} );
+		foreach ( parse_blocks( $saved ) as $block ) {
+			$type = substr( (string) $block['blockName'], 5 );
+			if ( 'paragraph' === $type && str_starts_with( $block['attrs']['anchor'] ?? '', 'fn-' ) ) {
+				$type = 'footnote';
+			}
+			if ( isset( $draft[ $type ] ) ) {
+				++$draft[ $type ];
+			}
+		}
+		$draft['cell'] = preg_match_all( '/<t[hd]\\b/i', $saved );
+		$draft['link'] = preg_match_all( '/<a\\s+href="(?!#)/i', $saved );
+		$normalise = static function ( $html ) {
+			return preg_replace( '/\\s+/u', ' ', trim( html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+		};
+		return array(
+			'extracted' => $source,
+			'saved'     => $draft,
+			'text_ok'   => $normalise( $compiled ) === $normalise( $saved ),
+		);
+	}
+
 	public static function create_draft( array $ir, $dir, array $job ) {
 		$cpt = Settings::cpt();
 		if ( ! $cpt ) {
@@ -94,6 +133,15 @@ final class Importer {
 		foreach ( $made as $m ) {
 			wp_update_post( array( 'ID' => $m, 'post_parent' => $post_id ) );
 		}
+		$report = self::reconcile( $ir['blocks'], $content, get_post_field( 'post_content', $post_id, 'raw' ) );
+		if ( $report['extracted'] !== $report['saved'] || ! $report['text_ok'] ) {
+			$flags[] = array(
+				'code'     => 'draft_mismatch',
+				'severity' => 'warning',
+				'page'     => null,
+				'message'  => __( 'Check the saved draft against the original before publishing. The structure or text changed during import.', 'technical-document-publisher' ),
+			);
+		}
 		$M = Lifecycle::M;
 		update_post_meta( $post_id, $M . 'managed', 1 );
 		update_post_meta( $post_id, $M . 'family_id', $family );
@@ -109,6 +157,7 @@ final class Importer {
 		update_post_meta( $post_id, $M . 'pdf_sha256', $job['sha256'] );
 		update_post_meta( $post_id, $M . 'job_id', (int) $job['id'] );
 		update_post_meta( $post_id, $M . 'review', wp_slash( wp_json_encode( array(
+			'reconciliation' => $report,
 			'summary' => $ir['summary'] ?? array(), 'flags' => $flags, 'verification' => $ir['verification'] ?? array(),
 			'removed' => array_map( function ( $r ) { return array( 'kind' => $r['kind'], 'text' => mb_substr( $r['text'], 0, 200 ), 'pages' => $r['pages'], 'reason' => $r['reason'] ?? '' ); }, $ir['removed'] ),
 			'engine'  => $ir['generator'] ?? array(),

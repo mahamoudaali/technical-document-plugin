@@ -32,7 +32,7 @@ Check **Settings → Tech Docs Health**. Resolve blocking checks before importin
 
 ## Try the release candidate
 
-[Open WordPress Playground](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fmahamoudaali%2Ftechnical-document-plugin%2F90929d3896ece3d7c941bc53f950ccf4e241cd85%2Ftests%2Fplayground%2Fblueprint.json) with synthetic fixtures. Four Word drafts and one expected empty-file failure appear in Recent imports. Select the Greek sample from Media Library to test the editor workflow. Python is unavailable in this sandbox.
+[Open WordPress Playground](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fmahamoudaali%2Ftechnical-document-plugin%2F6c52b692818d7bd677ffbc210e8100e09560441a%2Ftests%2Fplayground%2Fblueprint.json) with synthetic fixtures. Four Word drafts and one expected empty-file failure appear in Recent imports. Select the Greek sample from Media Library to test the editor workflow. Python is unavailable in this sandbox.
 
 ## Architecture
 

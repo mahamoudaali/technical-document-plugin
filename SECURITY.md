@@ -22,6 +22,19 @@
 | Packaging | ZIP holds runtime files only; reproducible build; SHA-256 manifest | `tools/build.sh`, `SHA256SUMS.txt` |
 | Data retention | Uninstall keeps data unless `TDPUB_REMOVE_ALL_DATA` is defined; the private directory is never deleted automatically | `uninstall.php` |
 
+## Word (.docx) import controls (1.2.0)
+**Concept.** A .docx is a ZIP archive of XML files, so the attacks are the archive's (zip bomb, path traversal) and the XML parser's (XXE, entity expansion), plus active content (macros). Word never writes a DOCTYPE, so the safest rule is to refuse it instead of parsing it carefully.
+| Area | Control | Evidence |
+|---|---|---|
+| Type confusion | File extension and magic bytes (`%PDF-` / `PK\x03\x04`) must agree; old OLE `.doc`, text, PDF-as-docx and docx-as-pdf refused | `tests/wp/run_docx.php` DX-3i..3l, DX-76 |
+| Zip bomb / size | ≤5 000 entries, ≤256 MB expanded, ratio ≤250 on entries >1 MB, ≤32 MB per XML part, bounded stream reads | m03, DX-3c |
+| Path traversal | Names with `..`, `\\`, leading `/`, NUL or duplicates refused; nothing is extracted by name; relationship targets resolve inside the package only | m06, m13, m14 |
+| XXE / entity expansion | `DOCTYPE`/`ENTITY` refused at upload for every XML part; `LIBXML_NONET` | m01, m02, DX-3a/3b |
+| Macros | `vbaProject.bin`, macro-enabled content type and executable embeddings refused | m04, m05 |
+| Unsupported format | Strict OOXML namespace and encrypted/legacy containers refused with advice | m07, m09 |
+| Resource limits | ≤500 images, ≤25 MB each, ≤120 M pixels, ≤20 000 blocks; 300-deep nesting survives | m16, m17, DX-42 |
+| Output | Same block compiler: escaping, link scheme allow-list (http/https/mailto/tel) | SEC suite |
+
 ## What is and is not protected (be precise)
 * **Protected (access-controlled):** the IR/job/temp/log files (outside the web root), the REST and admin actions, the signed converter channel.
 * **Unlisted, not access-controlled:** the *source PDF and extracted images of an unpublished document*. They must be in the WordPress Media Library, which WordPress serves as static files. RC2 puts them at an unguessable URL with no directory listing; anyone **given** the exact URL can still fetch it. If that is unacceptable, serve the uploads folder behind the web server's own authorisation.
@@ -36,6 +49,15 @@
 6. **Container image CVE scan not run** (no scanner reachable); `torch`/`torchvision` CPU wheels are not auditable on PyPI. `pip-audit` of the shipped pins found no known vulnerabilities in the auditable packages.
 7. A shared secret stored in the database (fallback when the constant is absent) is readable by anyone with database access; System Health warns.
 8. The RC2 hardening was verified on Apache 2.4, nginx and PHP-FPM **in a test container**, not on the client production stack.
+
+## Static analysis and supply chain (1.2.0)
+Executed locally; results and triage in `SECURITY_TEST_REPORT.md`. Summary: WordPress security sniffs (escaping, nonces, capabilities, sanitising, direct file/system functions) clean; 25 "SQL not prepared" findings all reviewed = constant table names with bound values, no injection; PHP 8.0 compatibility clean (one false positive); Bandit 0 high / 0 medium / 10 low (reviewed); `pip-audit` 0 known vulnerabilities in 9 + 116 pinned packages; secrets scan clean after triage. SBOMs (CycloneDX 1.6) in `sbom/`. CI definitions are in `.github/` and have **not yet run on GitHub**.
+
+## Vulnerability disclosure
+* Report privately to the security contact: **`<TO BE SET BY THE OWNER — e-mail or GitHub private vulnerability reporting>`**. Do not open a public issue for a vulnerability.
+* Please include version, steps to reproduce and impact. Do not include real personal data.
+* Intended handling targets (owner to confirm): acknowledge within 5 working days, assess and give a fix plan within 30 days, coordinated public disclosure after a fix.
+* Supported version: the latest release (currently 1.2.x). RC1/RC2 packages are not supported.
 
 ## Reporting
 Raise issues with the client technical owner named in `HANDOVER.md` (the contact is not known to this project).

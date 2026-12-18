@@ -1,0 +1,26 @@
+# Offline tests that need no WordPress site. The WordPress/browser suites (tests/wp, tests/e2e) need a provisioned site and are run
+# with tests/compat/*.sh; they are NOT part of this workflow. Not yet executed on GitHub (see security.yml note).
+name: tests
+on: { push: {}, pull_request: {} }
+permissions: { contents: read }
+jobs:
+  docx-reader:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'zip, dom, mbstring, fileinfo, gd' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pillow
+      - run: sudo apt-get update && sudo apt-get install -y pandoc
+      - run: python3 tests/docx/generate_docx.py
+      - run: python3 tests/docx/test_reader.py
+  php-lint:
+    runs-on: ubuntu-latest
+    strategy: { matrix: { php: ['8.0', '8.1', '8.2', '8.3', '8.4'] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '${{ matrix.php }}' }
+      - run: find technical-document-publisher -name '*.php' -print0 | xargs -0 -n1 php -l

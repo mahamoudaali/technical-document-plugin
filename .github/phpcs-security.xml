@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<ruleset name="sec"><config name="minimum_wp_version" value="6.2"/>
+<rule ref="WordPress.Security"/><rule ref="WordPress.DB.PreparedSQL"/><rule ref="WordPress.DB.PreparedSQLPlaceholders"/><rule ref="WordPress.WP.Capabilities"/><rule ref="WordPress.PHP.DiscouragedPHPFunctions"/><rule ref="WordPress.PHP.DontExtract"/></ruleset>

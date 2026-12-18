@@ -74,3 +74,17 @@ wp eval-file tests/security/run.php --user=admin          # 33 checks, inside an
 python3 tests/http/private_exposure.py <wp_dir>           # needs tests/http/servers.sh (nginx + Apache + PHP-FPM)
 php phpcs.phar --standard=WordPress-Extra,PHPCompatibilityWP --runtime-set testVersion 8.0- technical-document-publisher
 ```
+
+## Static analysis and supply chain (1.2.0) — executed in the authoring environment
+| Check | Tool | Result |
+|---|---|---|
+| WordPress security sniffs (output escaping, nonce, capability, input sanitising, `extract`, discouraged system functions) | PHPCS 3.x + WPCS | **0 violations**, except 1 reviewed: `proc_open` in `ConverterClient` (intentional, argument array, no shell, fixed interpreter path) |
+| SQL preparation | WPCS `PreparedSQL` | 25 findings, **all reviewed**: constant plugin table name concatenated, every value bound (`%s`/`%d`); `Audit::recent` interpolates a fragment already built by `prepare()` with an integer. No injection |
+| PHP 8.0 compatibility | PHPCompatibilityWP | 2 "errors" = **false positive** (`Lifecycle::family_url(` matched as a removed PHP extension named `fam`); no real incompatibility |
+| Python static security | Bandit 1.9 | 0 high, 0 medium, 10 low: `subprocess` use (B404/B603/B607, arguments are arrays, no shell, the interpreter/tool names are fixed), and 3 deliberate `try/except/pass` in the preflight (best-effort probing). Accepted |
+| Dependency vulnerabilities | pip-audit (PyPI advisory data) | 9 native + 116 Docling pinned packages: **0 known vulnerabilities** at the time of the run. Not covered: OS packages, container base image, PyTorch wheels outside PyPI advisories |
+| Secrets | detect-secrets | 5 files flagged, all false positives: documentation placeholders, throw-away local test DB credentials in `tests/compat/make_site.sh`, test canary strings. Generated hash file removed from the repo |
+| SBOM | cyclonedx-bom | `sbom/converter-native.cdx.json` (9), `sbom/converter-docling.cdx.json` (116). PHP side has **no third-party runtime dependencies** (WordPress core only) |
+| DOCX attack corpus | `tests/docx/test_reader.py`, `tests/wp/run_docx.php` | 17 hostile/broken files refused or contained (see SECURITY.md table) |
+**Not done:** CodeQL/gitleaks/Actions on GitHub, container image scan, DAST against a deployed site, fuzzing, third-party penetration test.
+

@@ -76,7 +76,7 @@ final class Admin {
 			wp_enqueue_script( 'tdpub-admin', TDPUB_URL . 'assets/js/admin.js', array(), VERSION, true );
 			wp_localize_script( 'tdpub-admin', 'TDPUB', array(
 				'refresh' => esc_url_raw( admin_url( 'admin-ajax.php?action=rest-nonce' ) ),
-				'maxBytes' => wp_max_upload_size(),
+				'maxBytes' => min( wp_max_upload_size(), (int) Settings::get( 'max_upload_mb' ) * MB_IN_BYTES ),
 				'rest' => esc_url_raw( rest_url( Rest::NS ) ), 'nonce' => wp_create_nonce( 'wp_rest' ),
 				'i18n' => array( 'queued' => __( 'Queued…', 'technical-document-publisher' ), 'running' => __( 'Converting…', 'technical-document-publisher' ), 'succeeded' => __( 'Draft created.', 'technical-document-publisher' ), 'failed' => __( 'Failed', 'technical-document-publisher' ), 'open' => __( 'Open draft for review', 'technical-document-publisher' ), 'pick' => __( 'Choose a Word or PDF file from the Media Library', 'technical-document-publisher' ), 'publishing' => __( 'Publishing…', 'technical-document-publisher' ), 'published' => __( 'Published as the current version.', 'technical-document-publisher' ), 'confirm' => __( 'Publish this version? Any current version of this document in this language will be marked as superseded.', 'technical-document-publisher' ) ),
 			) );
@@ -179,7 +179,7 @@ final class Admin {
 		echo '<div class="wrap tdpub-admin"><h1>' . esc_html__( 'Import technical document from Word or PDF', 'technical-document-publisher' ) . '</h1>';
 		echo '<p>' . esc_html__( 'A Word (.docx) file is converted into an editable draft with no extra software. PDF files also work if the optional converter is installed. Nothing is published until you review the draft and publish it.', 'technical-document-publisher' ) . '</p>';
 		echo '<form id="tdpub-import" class="tdpub-form" enctype="multipart/form-data" novalidate><table class="form-table" role="presentation">';
-		echo '<tr><th scope="row"><label for="tdp-file">' . esc_html__( 'Word or PDF file', 'technical-document-publisher' ) . '</label></th><td><div id="tdp-drop"><strong>' . esc_html__( 'Drop one DOCX or PDF here to create a draft immediately', 'technical-document-publisher' ) . '</strong><p>' . esc_html__( 'Set options below before dropping, or browse and select Start import.', 'technical-document-publisher' ) . ' ' . esc_html( size_format( wp_max_upload_size() ) ) . '</p><input type="file" id="tdp-file" accept=".docx,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"> <button type="button" class="button" id="tdp-pick">' . esc_html__( 'Choose from Media Library', 'technical-document-publisher' ) . '</button> <span id="tdp-picked" aria-live="polite"></span><input type="hidden" id="tdp-att" value=""></div></td></tr>';
+		echo '<tr><th scope="row"><label for="tdp-file">' . esc_html__( 'Word or PDF file', 'technical-document-publisher' ) . '</label></th><td><div id="tdp-drop"><strong>' . esc_html__( 'Drop one DOCX or PDF here to create a draft immediately', 'technical-document-publisher' ) . '</strong><p>' . esc_html__( 'Set options below before dropping, or browse and select Start import.', 'technical-document-publisher' ) . ' ' . esc_html( size_format( min( wp_max_upload_size(), (int) Settings::get( 'max_upload_mb' ) * MB_IN_BYTES ) ) ) . '</p><input type="file" id="tdp-file" accept=".docx,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"> <button type="button" class="button" id="tdp-pick">' . esc_html__( 'Choose from Media Library', 'technical-document-publisher' ) . '</button> <span id="tdp-picked" aria-live="polite"></span><input type="hidden" id="tdp-att" value=""></div></td></tr>';
 		echo '<tr><th scope="row"><label for="tdp-lang">' . esc_html__( 'Document language', 'technical-document-publisher' ) . '</label></th><td><select id="tdp-lang"><option value="">' . esc_html__( 'Detect automatically', 'technical-document-publisher' ) . '</option>';
 		foreach ( self::languages() as $c => $n ) {
 			echo '<option value="' . esc_attr( $c ) . '">' . esc_html( $n ) . '</option>';
@@ -189,7 +189,7 @@ final class Admin {
 		foreach ( $docs as $d ) {
 			echo '<option value="' . esc_attr( Lifecycle::meta( $d->ID, 'family_id' ) ) . '">' . esc_html( sprintf( '%s — v%s (%s)', $d->post_title, Lifecycle::meta( $d->ID, 'version' ), Lifecycle::meta( $d->ID, 'lang' ) ) ) . '</option>';
 		}
-		echo '</select><p class="description">' . esc_html__( 'Choose an existing document to create a NEW VERSION (or a translation) in the same family.', 'technical-document-publisher' ) . '</p></td></tr>';
+		echo '</select><p class="description">' . esc_html__( 'Choose an existing document to create a new version (or a translation) in the same family.', 'technical-document-publisher' ) . '</p></td></tr>';
 		foreach ( array( 'category' => __( 'Category', 'technical-document-publisher' ), 'classification' => __( 'Classification', 'technical-document-publisher' ) ) as $k => $label ) {
 			if ( $tx[ $k ] ) {
 				echo '<tr><th scope="row"><label for="tdp-' . esc_attr( $k ) . '">' . esc_html( $label ) . '</label></th><td>' . wp_dropdown_categories( array( 'taxonomy' => $tx[ $k ], 'hide_empty' => 0, 'show_option_none' => '—', 'option_none_value' => 0, 'name' => $k, 'id' => 'tdp-' . $k, 'echo' => 0, 'hierarchical' => 1 ) ) . '</td></tr>'; // phpcs:ignore
@@ -209,7 +209,7 @@ final class Admin {
 	public static function metabox() {
 		$cpt = Settings::cpt();
 		if ( $cpt ) {
-			add_meta_box( 'tdpub', __( 'Technical document (reference-site template)', 'technical-document-publisher' ), array( __CLASS__, 'render_box' ), $cpt, 'normal', 'high' );
+			add_meta_box( 'tdpub', __( 'Document details and conversion review', 'technical-document-publisher' ), array( __CLASS__, 'render_box' ), $cpt, 'normal', 'high' );
 		}
 	}
 

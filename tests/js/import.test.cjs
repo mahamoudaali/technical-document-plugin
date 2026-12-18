@@ -7,7 +7,7 @@ const src = fs.readFileSync(path.resolve(__dirname, '../../technical-document-pu
 
 function setup(responses) {
   const elements = {}, requests = [], links = [];
-  for (const id of ['tdpub-import','tdp-drop','tdp-go','tdp-file','tdp-pick','tdp-status','tdp-att','tdp-picked','tdp-lang']) {
+  for (const id of ['tdpub-import','tdp-drop','tdp-go','tdp-file','tdp-pick','tdp-status','tdp-att','tdp-picked','tdp-lang','tdp-ready']) {
     elements[id] = {
       value: '', disabled: false, classList: { add() {}, remove() {} },
       setAttribute() {}, addEventListener(event, handler) { this[event] = handler; },
@@ -21,6 +21,7 @@ function setup(responses) {
     FormData: class extends Map { append(key,val) { this.set(key,val); } },
     setTimeout: fn => fn(),
     fetch: async (url,opt) => {
+      if (url === '/api/pdf-ready') return { ok:true, json:async()=>({available:true}), headers:{get:()=>null} };
       requests.push([url,opt]);
       const [status,data] = responses.shift();
       return { status, ok:status<400, json:async()=>data, text:async()=>data, headers:{ get:()=>null } };
@@ -76,3 +77,5 @@ test('failed polling re-enables controls without repeating the upload',async()=>
   assert.equal(ui.requests.length,2);
   assert.match(ui.elements['tdp-status'].textContent,/#5 Unavailable/);
 });
+
+require('../import-review.test.cjs');

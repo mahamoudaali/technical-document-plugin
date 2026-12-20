@@ -181,3 +181,68 @@ feedback route (§A3), the DPO's applicability decision (§B), private storage o
 converter off the public network (§E), and a penetration test against staging (§F).
 
 **Before you fork or redistribute:** the CRA question in §C, which is cheap to answer now and expensive later.
+
+---
+
+## H. Cyprus and Greece specifically
+
+Both are Greek-language jurisdictions, which suits this plugin: the Greek label table is built in, the
+document language is declared on the plugin's own region while the site locale is left alone, and the browser
+suite covers Greek and English (166 checks). The legal layer differs more than the technical one.
+
+**Verify every law number below against the primary source before you rely on it.** The secondary sources
+conflict, and this document is not legal advice. For Cyprus: CyLaw and the official gazette. For Greece: the
+consolidated text in the Government Gazette (ΦΕΚ).
+
+### Cyprus
+
+- **Transposing law — sources conflict.** The EU's own AccessibleEU platform names *The Accessibility of
+  Websites and Mobile Applications of Public Sector Organizations Law of 2019*, **50(I)/2019**. Another
+  secondary source names **L119(I)/2018** instead. Resolve this on CyLaw; do not quote either in a statement
+  until you have.
+- **You already have the national layer in this repository.** `GOVCY-CHECKLIST.md` maps the Deputy Ministry's
+  Digital Services Factory (DSF) guidance and Final Assessment Checklist to this plugin, and
+  `docs/assurance/GOVCY-CHECKLIST-STAGING-RUN.md` is a worked run of it with the technical items evidenced.
+  Start there: it is more specific than anything generic about the directive. Ask DSF which controls apply to
+  this change and record accepted exceptions, as that checklist says.
+- **Monitoring body:** not confirmed by the sources I could check, and one report suggests Cyprus had been
+  slow to publish its monitoring report. Confirm who maintains the national register of accessibility
+  statements before you publish yours.
+- **Language.** Greek and Turkish are the Republic's official languages under the Constitution, and English
+  is widely used in practice. The plugin publishes one language per document under a stable family URL per
+  language, so this is a content decision — decide which languages each document family must exist in, and
+  who produces them.
+
+### Greece
+
+This is the better-documented of the two.
+
+- **Where the obligations live now.** Law **4591/2019** (ΦΕΚ 19/Α/12.2.2019) transposed the directive, but
+  the operative provisions sit in the **Digital Governance Code, Law 4727/2020**, in its Digital
+  Accessibility chapter — amended since, most recently by Law 5188/2025. Greek public bodies' own
+  accessibility statements cite its articles directly, which is the most reliable guide to the numbering:
+  - **Article 39** — the accessibility requirements;
+  - **Article 40** — disproportionate burden;
+  - **Article 37(3)** — the third-party content exemption;
+  - **Article 42** — the accessibility statement;
+  - **Article 45** — public comments and requests for information.
+  Whether 4591/2019 was expressly repealed is **not confirmed**; cite 4727/2020 and check.
+- **Write the statement against those articles**, not against a generic template. Look at how comparable Greek
+  bodies word theirs (AADE and the Ministry of Digital Governance both publish one) and match the structure.
+- **Standard cited in Greek practice:** EN 301 549 **V3.2.1**, i.e. **WCAG 2.1 AA**. The plugin is tested
+  against WCAG 2.2 AA, so it is ahead of that baseline — but your theme and your documents are what get
+  measured.
+- **Deadlines, long past:** websites 23 September 2020, mobile applications 23 June 2021. There is no grace
+  period for something published now.
+- **Monitoring** is run through the Ministry of Digital Governance and GSIS, which publishes Greece's
+  monitoring-period reports. Expect your site to be sampled.
+
+### Two traps that apply to both
+
+1. **Article 37(3)-style third-party exemptions will not cover your imported documents.** The exemption is
+   for content the body neither funds, develops, nor controls. A document you imported and published is
+   squarely under your control, so the accessibility of the downloadable original is yours.
+2. **Disproportionate burden (Article 40 in Greece) is an assessment, not a sentence.** If you invoke it for
+   legacy untagged PDFs you must carry out and record the assessment, state it in the statement, and offer the
+   feedback route to request an accessible version. Writing the phrase without the assessment is the single
+   most common finding in national monitoring reports.

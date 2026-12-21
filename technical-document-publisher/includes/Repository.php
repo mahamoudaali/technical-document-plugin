@@ -122,7 +122,13 @@ final class Repository {
 						$args['tax_query'][] = array( 'taxonomy' => $tax, 'terms' => array( $term ) );
 					}
 					echo '<label>' . esc_html( 'type' === $key ? $t( 'Document type', 'Τύπος εγγράφου' ) : $t( 'Category', 'Κατηγορία' ) );
-					wp_dropdown_categories( array( 'taxonomy' => $tax, 'name' => $name, 'selected' => $term, 'show_option_all' => $t( 'All', 'Όλα' ), 'hide_empty' => false, 'hierarchical' => true ) );
+					$options = get_terms( array( 'taxonomy' => $tax, 'hide_empty' => false ) );
+					echo '<select name="' . esc_attr( $name ) . '"><option value="0">' . esc_html( $t( 'All', 'Όλα' ) ) . '</option>';
+					foreach ( is_wp_error( $options ) ? array() : $options as $option ) {
+						$label = 'type' === $key ? Record::type_label( $option->name, $lang ) : $option->name;
+						echo '<option value="' . (int) $option->term_id . '" ' . selected( $term, $option->term_id, false ) . '>' . esc_html( $label ) . '</option>';
+					}
+					echo '</select>';
 					echo '</label>';
 				}
 				?>

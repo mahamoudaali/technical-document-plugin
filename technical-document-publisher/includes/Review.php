@@ -94,15 +94,19 @@ final class Review {
 			echo '<p>' . esc_html( sprintf( 'Approved for external publication by %s (#%d), %s UTC.', $user ? $user->display_name : 'User', $proof['authority'], $proof['date'] ) ) . '</p>';
 		}
 		if ( ! $live ) {
+			echo '<p><button class="button" type="button" id="tdp-save-review" hidden>Save and check details</button></p>';
 			$missing = Record::missing( $id );
 			echo '<p role="status">' . esc_html( $missing ? 'Still needed — ' . implode( ', ', $missing ) : 'Check the original and preview both desktop and mobile layouts.' ) . '</p>';
-			echo '<p>Save your changes first. Use the controls here for review and publication. Changes to approved details require fresh approval.</p>';
+			echo '<p>Save changes first. Use these controls to submit, approve and publish this edition. Editing approved details requires fresh approval.</p>';
 		}
 		$actions = $live ? array( 'unpublish' => 'Unpublish', 'archive' => 'Archive', 'retire' => 'Retire' ) : array( 'review' => 'Submit for review', 'approve' => 'Approve for external publication' );
 		if ( 'retired' === Lifecycle::meta( $id, 'lifecycle' ) ) {
 			return;
 		}
 		foreach ( $actions as $op => $label ) {
+			if ( ! $live && 'approved' === Lifecycle::meta( $id, 'lifecycle' ) && self::approved( $id ) ) {
+				break;
+			}
 			if ( self::allowed( $id, $op ) ) {
 				echo '<button type="button" class="button tdp-transition" data-id="' . (int) $id . '" data-op="' . esc_attr( $op ) . '">' . esc_html( $label ) . '</button> ';
 			}

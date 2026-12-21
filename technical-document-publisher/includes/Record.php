@@ -8,6 +8,15 @@ final class Record {
 	const TAX = array( 'tdpub_type' => 'Document type', 'tdpub_domain' => 'Architecture domain', 'tdpub_standard' => 'Standards family' );
 	const TYPES = array( 'Policy', 'Standard', 'Principle', 'Guideline', 'Template', 'Checklist', 'Reference Architecture', 'Architecture Statement', 'Architecture Decision Record', 'Horizontal Component', 'Government Platform', 'Shared Service', 'Asset', 'API Reference' );
 
+	public static function type_label( $name, $lang ) {
+		$labels = array_combine( self::TYPES, array(
+			'Πολιτική', 'Πρότυπο', 'Αρχή', 'Κατευθυντήρια γραμμή', 'Υπόδειγμα', 'Κατάλογος ελέγχου',
+			'Αρχιτεκτονική αναφοράς', 'Δήλωση αρχιτεκτονικής', 'Καταγραφή αρχιτεκτονικής απόφασης',
+			'Οριζόντιο στοιχείο', 'Κυβερνητική πλατφόρμα', 'Κοινόχρηστη υπηρεσία', 'Πόρος', 'Αναφορά API',
+		) );
+		return 'el' === $lang ? ( $labels[ $name ] ?? $name ) : $name;
+	}
+
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register' ), 99 );
 	}
@@ -57,7 +66,11 @@ final class Record {
 		if ( 'tdpub_category' === Settings::taxonomies()['category'] ) {
 			$taxes = array( 'tdpub_category' => 'Category' ) + $taxes;
 		}
+		echo '<h3>Classification and ownership</h3>';
 		foreach ( $taxes as $tax => $label ) {
+			if ( in_array( $tax, array( 'tdpub_domain', 'tdpub_standard' ), true ) && ! wp_count_terms( array( 'taxonomy' => $tax, 'hide_empty' => false ) ) ) {
+				continue;
+			}
 			echo '<p><label>' . esc_html( $label ) . ' ';
 			wp_dropdown_categories( array(
 				'taxonomy' => $tax, 'name' => $tax, 'hide_empty' => false, 'hierarchical' => true,

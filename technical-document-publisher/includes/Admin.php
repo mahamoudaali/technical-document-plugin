@@ -239,6 +239,9 @@ final class Admin {
 			return Lifecycle::meta( $post->ID, $k );
 		};
 		echo '<div class="tdpub-admin">';
+		if ( 'publish' === $post->post_status ) {
+			echo '<p>This edition is live. Choose Upload new version in the Documents list to make changes.</p>';
+		}
 		$base = (int) $m( 'base_id' );
 		$older = $base && 'publish' !== $post->post_status && Lifecycle::is_older( $post->ID, $base );
 		echo '<p><strong>' . esc_html( Lifecycle::status_label( $post->ID ) ) . '</strong> · ' . esc_html( $m( 'lang' ) ) . '</p>';
@@ -264,7 +267,7 @@ final class Admin {
 			Record::fields( $post->ID );
 		}
 		Review::controls( $post->ID );
-		if ( 'publish' !== $post->post_status && 'retired' !== $m( 'lifecycle' ) && Caps::can_publish( $post->ID ) ) {
+		if ( 'approved' === $m( 'lifecycle' ) && Review::approved( $post->ID ) && Caps::can_publish( $post->ID ) ) {
 			echo '<p><button type="button" class="button button-primary" id="tdp-publish" data-version="' . esc_attr( $m( 'version' ) ) . '" data-id="' . (int) $post->ID . '">' . esc_html( $older ? __( 'Add to version history', 'technical-document-publisher' ) : __( 'Publish as current version', 'technical-document-publisher' ) ) . '</button> <span id="tdp-publish-status" role="status" aria-live="polite"></span></p>';
 		}
 		$rev = json_decode( (string) $m( 'review' ), true );

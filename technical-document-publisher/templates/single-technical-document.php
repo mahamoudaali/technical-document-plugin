@@ -93,6 +93,10 @@ while ( have_posts() ) :
 		if ( $v['class'] ) {
 			$parts[] = '<span>' . esc_html( $v['class']->name ) . '</span>';
 		}
+		$types = get_the_terms( get_the_ID(), 'tdpub_type' );
+		if ( $types && ! is_wp_error( $types ) ) {
+			$parts[] = '<span>' . esc_html( \TechDocPublisher\Record::type_label( $types[0]->name, $v['lang'] ) ) . '</span>';
+		}
 		$parts[] = '<span>' . ( $el ? 'Ελληνικά' : 'English' ) . '</span>';
 		if ( 'current' === $v['lifecycle'] ) {
 			$parts[] = '<span>' . ( $el ? 'Τρέχουσα έκδοση' : 'Current version' ) . '</span>';

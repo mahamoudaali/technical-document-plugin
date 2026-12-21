@@ -131,9 +131,30 @@
   const result = document.getElementById('tdp-review-result');
   if (!result) return;
   const panel = result.closest('.tdpub-admin');
+  const save = document.getElementById('tdp-save-review');
+  const data = window.wp?.data;
+  if (save && data?.dispatch('core/editor')?.savePost) {
+    save.hidden = false;
+    save.addEventListener('click', async () => {
+      save.disabled = true;
+      result.textContent = 'Saving…';
+      try {
+        await data.dispatch('core/editor').savePost();
+        const editor = data.select('core/editor');
+        if (!editor.didPostSaveRequestSucceed() || editor.isEditedPostDirty()) {
+          throw new Error('Review the editor warnings and save again.');
+        }
+        location.reload();
+      } catch (error) {
+        result.textContent = error.message;
+        save.disabled = false;
+      }
+    });
+  }
   let dirty = false;
-  panel.addEventListener('change', () => { dirty = true; });
-  panel.addEventListener('input', () => { dirty = true; });
+  const markDirty = event => { if (event.target.name) dirty = true; };
+  panel.addEventListener('change', markDirty);
+  panel.addEventListener('input', markDirty);
   panel.querySelectorAll('.tdp-transition, #tdp-publish').forEach(button => {
     button.addEventListener('click', async () => {
       const editor = window.wp?.data?.select('core/editor');

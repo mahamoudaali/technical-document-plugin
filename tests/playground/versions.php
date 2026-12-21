@@ -68,11 +68,12 @@ verify_revision(count(Repository::records('en', ['tax_query'=>[['taxonomy'=>'tdp
 verify_revision(count(Repository::records('en', ['s'=>'nonexistent'])->posts) === 0, 'No results');
 verify_revision(str_contains(Repository::render(['lang'=>'el']), 'Αναζήτηση εγγράφων'), 'Greek controls');
 if (getenv('WP_ROOT')) {
+    $_SERVER['SERVER_NAME'] = 'localhost';
     global $wp_query, $wp_the_query;
     foreach (['en'=>$two, 'el'=>$el, 'old'=>$old] as $name=>$doc) {
         $wp_query = $wp_the_query = new WP_Query(['post_type'=>Settings::cpt(),'p'=>$doc]);
         ob_start();
-        include TDPUB_DIR . 'templates/single-technical-document.php';
+        (static function () { include TDPUB_DIR . 'templates/single-technical-document.php'; })();
         $html = ob_get_clean();
         verify_revision(str_contains($html, 'id="tdpub-main"') && !str_contains($html, '<header') && !str_contains($html, '<footer'), 'Standalone document');
         verify_revision(str_contains($html, ['en'=>'Version history','el'=>'Ιστορικό εκδόσεων','old'=>'has been superseded'][$name]), 'Localised version history');

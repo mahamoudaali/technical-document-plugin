@@ -22,6 +22,15 @@ final class Rest {
 		) );
 		register_rest_route( self::NS, '/imports/(?P<id>\d+)', array( 'methods' => 'GET', 'callback' => array( __CLASS__, 'job' ), 'permission_callback' => array( __CLASS__, 'can_import' ), 'args' => array( 'id' => array( 'validate_callback' => static function ( $value ) { return is_numeric( $value ); } ) ) ) );
 		register_rest_route( self::NS, '/imports/(?P<id>\d+)/(?P<op>run|retry|cancel)', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'job_op' ), 'permission_callback' => array( __CLASS__, 'can_import' ) ) );
+		register_rest_route( self::NS, '/documents/(?P<id>\d+)/(?P<action>review|approve|archive|retire|unpublish)', array(
+			'methods' => 'POST',
+			'permission_callback' => static function ( $r ) {
+				return Review::allowed( (int) $r['id'], $r['action'] );
+			},
+			'callback' => static function ( $r ) {
+				return Review::change( (int) $r['id'], $r['action'] );
+			},
+		) );
 		register_rest_route( self::NS, '/documents/(?P<id>\d+)/publish', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'publish' ), 'permission_callback' => function ( $r ) {
 			return Caps::can_publish( (int) $r['id'] );
 		} ) );

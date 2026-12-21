@@ -1,0 +1,43 @@
+name: WordPress document review
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: zip, dom, mbstring, fileinfo, gd, mysqli
+          tools: wp-cli
+      - name: Run document lifecycle against disposable WordPress
+        run: |
+          sudo systemctl start mysql
+          wp core download --path="$RUNNER_TEMP/wp"
+          cp -r technical-document-publisher "$RUNNER_TEMP/wp/wp-content/plugins/"
+          mkdir -p "$RUNNER_TEMP/wp/wp-content/mu-plugins"
+          python3 -c 'import json;print(json.load(open("tests/playground/blueprint.json"))["steps"][0]["data"])' > "$RUNNER_TEMP/wp/wp-content/mu-plugins/document.php"
+          cd "$RUNNER_TEMP/wp"
+          wp config create --dbname=review --dbuser=root --dbpass=root
+          wp db create
+          wp core install --url=http://localhost --title=Review --admin_user=editor --admin_email=fixture@example.org --skip-email
+          wp plugin activate technical-document-publisher
+          WP_ROOT="$PWD" php "$GITHUB_WORKSPACE/tests/playground/versions.php"
+      - name: Build installable plugin
+        run: bash tools/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: technical-document-publisher
+          path: |
+            dist/technical-document-publisher.zip
+            dist/SHA256SUMS.txt
+      - name: Check standalone layout and accessibility
+        run: |
+          npm install --ignore-scripts --no-save playwright-core@1.55.1 axe-core@4.10.3
+          node tests/js/reading.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reading-page-screenshots
+          path: ${{ runner.temp }}/document-*.png

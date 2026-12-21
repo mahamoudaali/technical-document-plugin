@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0-rc1
+
+- Require saved metadata and approval for each published edition. Add review, archive, retirement and withdrawal actions.
+- Add a bilingual document repository, translation links and a standalone DSF-style reading template.
+- Test WordPress publication and search with synthetic records and verify the reading template in Chrome.
+
 ## 1.3.0-rc2
 
 - Match current documents by exact title and language, with a direct update action for renamed files.

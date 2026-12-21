@@ -5,7 +5,7 @@
 
 Turn a DOCX or text-based PDF into an editable WordPress draft. Editors review the conversion in Gutenberg and publish each language at a stable URL. Readers can navigate sections and download earlier versions.
 
-**1.3.0-rc2** is ready for staging review. [Deployment checklist](GOVCY-CHECKLIST.md) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md)
+**1.4.0-rc1** is a staging candidate. [Deployment checklist](GOVCY-CHECKLIST.md) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md)
 
 ## Try it in WordPress Playground
 
@@ -31,11 +31,19 @@ On multisite, include the target site's `--url` and activate per site. Resolve b
 
 1. **Import.** Open **Documents → Import document**. Drop a file to match one editable current document by exact title and language. For a changed title, choose **Upload new version** beside the original document instead. Browsing and Media Library selection are also available.
 2. **Review.** Compare the draft with the original. Check tables, lists, images, footnotes and flagged content. The contents list follows saved heading blocks, using H2–H4 by default.
-3. **Publish.** Select **Publish as current version**. The old page moves into version history. WordPress selects up to 55 words from that edition or uses its excerpt. No AI account, per-document fee or external summary service is required.
+3. **Complete details.** Confirm the title, category, version, date, language and description. Choose a document type, enter the content owner and keywords, then select **Save and check details** or save the draft and reload. Revisions inherit the previous edition's classifications and ownership. Confirm these are still accurate.
+4. **Approve.** Select **Submit for review** to hand off a saved draft. An authorised approver can also review it directly and choose **Approve for external publication**. Check the original file, links, version and language first. The approval records the WordPress user, time in UTC, decision and a fingerprint of the edition. A changed edition needs fresh approval.
+5. **Publish.** Use **Publish as current version** in Document details. For an older numbered edition, confirm **Add to version history**. Only dotted numeric versions are compared automatically. The normal WordPress Publish button cannot release a managed draft.
 
-To add an older file, choose **Upload new version**, import it, check the lower number (for example 0.9 against 1.0), save the draft, reload the editor and select **Add to version history**. Only dotted numeric versions are compared automatically. Check the proposed document and number before publishing. If a match is missing or incorrect, discard the draft and choose the intended document explicitly.
+Use **Upload translation** in the Documents list for the opposite language. Both editions share a document family and have separate approvals and version histories. Readers see the available current translation or a localised message. The standalone document template omits theme headers and footers. The right column contains version history only.
 
-Publishing a new revision keeps the earlier source file accessible. Confirm that both the current and previous originals are suitable for publication.
+## One-time site setup
+
+- Assign `tdpub_import` and upload/edit permissions to editors, `tdpub_approve` and edit access to approvers, and `tdpub_publish` and edit access to publishers. Administrators receive all three. Follow the site's delegation policy when combining roles.
+- Open the admin area as an administrator to initialise the 15 document types. Confirm the category and classification mappings under Settings. Create approved categories, domains and standards families before rollout. The `tdpub_requires_element` filter receives a boolean and document ID for site-specific rules.
+- Add a Shortcode block containing `[tdpub_repository]` to the repository page. The language follows WPML or the site locale. Use `[tdpub_repository lang="el"]` or `[tdpub_repository lang="en"]` to choose explicitly. Translate site-specific taxonomy terms in the CMS.
+- Test on the target theme with real WPML mappings, approved translation labels and any external search provider. The repository uses WordPress queries. Earlier editions are accessible through history until withdrawn.
+- Page approval does not protect original media URLs. Use only material cleared for public storage until the host enforces private downloads. Existing live records are not automatically withdrawn or re-approved on upgrade.
 
 ## Developer guide
 

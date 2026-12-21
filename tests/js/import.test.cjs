@@ -76,3 +76,39 @@ test('failed polling re-enables controls without repeating the upload',async()=>
   assert.equal(ui.requests.length,2);
   assert.match(ui.elements['tdp-status'].textContent,/#5 Unavailable/);
 });
+
+function reviewPanel(dirty = false) {
+  const calls = [];
+  const submit = {dataset:{id:'17',op:'review'}, textContent:'Submit for review',
+    addEventListener(event, callback) { this[event] = callback; }};
+  const panel = {addEventListener(event, callback) {this[event] = callback;}, querySelectorAll:()=>[submit]};
+  const status = {closest:()=>panel};
+  vm.runInNewContext(src, {
+    document:{getElementById:key=>key==='tdp-review-result'?status:null},
+    window:{TDPUB:{rest:'/api',nonce:'example'}, confirm:()=>true,
+      wp:{data:{select:()=>({isEditedPostDirty:()=>dirty,isSavingPost:()=>false})}}},
+    fetch:async (url, opts)=>{calls.push({url,opts});return {ok:true,status:200,headers:{get:()=>null},json:async()=>({state:'review'})};},
+    location:{reload:()=>calls.push('reloaded')}
+  });
+  return {calls,submit,status,panel};
+}
+
+test('unsaved body and metadata changes both prevent submission', async()=>{
+  for (const dirty of [true,false]) {
+    const ui = reviewPanel(dirty);
+    if (!dirty) ui.panel.input({target:{name:'tdpub_owner'}});
+    await ui.submit.click();
+    assert.equal(ui.calls.length,0);
+    assert.match(ui.status.textContent,/Save your changes/);
+  }
+});
+
+test('filtering related records leaves a saved document eligible for review', async()=>{
+  const ui = reviewPanel();
+  ui.panel.input({target:{name:''}});
+  await ui.submit.click();
+  assert.equal(ui.calls[0].url,'/api/documents/17/review');
+  assert.equal(ui.calls[0].opts.method,'POST');
+  assert.equal(ui.calls[0].opts.headers['X-WP-Nonce'],'example');
+  assert.equal(ui.calls[1],'reloaded');
+});

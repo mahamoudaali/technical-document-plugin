@@ -88,11 +88,11 @@ final class Settings {
 	public static function taxonomies() {
 		$cpt = self::cpt();
 		$tx  = $cpt ? get_object_taxonomies( $cpt, 'names' ) : array();
-		$tx  = array_values( array_diff( $tx, array( 'post_format', 'translation_priority' ) ) );
+		$tx  = array_values( array_diff( $tx, array( 'post_format', 'translation_priority', 'tdpub_type', 'tdpub_domain', 'tdpub_standard', 'tdpub_category' ) ) );
 		$cat = self::get( 'tax_category' );
 		$cls = self::get( 'tax_class' );
 		return array(
-			'category'       => ( $cat && taxonomy_exists( $cat ) ) ? $cat : ( $tx[0] ?? '' ),
+			'category'       => ( $cat && taxonomy_exists( $cat ) ) ? $cat : ( $tx[0] ?? ( taxonomy_exists( 'tdpub_category' ) ? 'tdpub_category' : '' ) ),
 			'classification' => ( $cls && taxonomy_exists( $cls ) ) ? $cls : ( $tx[1] ?? '' ),
 		);
 	}

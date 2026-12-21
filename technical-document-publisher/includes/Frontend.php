@@ -39,10 +39,7 @@ final class Frontend {
 			$fam  = Lifecycle::meta( $pid, 'family_id' );
 			$lang = Lifecycle::meta( $pid, 'lang' );
 			$post = Lifecycle::current_for( $fam, $lang );
-			if ( ! $post ) { // no current version (e.g. interrupted): newest published version, never a draft
-				$all  = Lifecycle::versions( $fam, $lang, null, array( 'posts_per_page' => 1 ) );
-				$post = $all ? $all[0] : null;
-			}
+
 		}
 		if ( ! $post ) {
 			return array( 'error' => '404' );
@@ -110,6 +107,7 @@ final class Frontend {
 			$hts = strtotime( Lifecycle::meta( $h->ID, 'pub_date' ) . ' 00:00:00 UTC' );
 			$hist[] = array(
 				'url'   => get_permalink( $h ),
+				'summary' => Summary::for_post( $h ),
 				/* translators: 1: version number, 2: date */
 				'label' => Labels::get( 'hist_item', $lang_of_view, Lifecycle::meta( $h->ID, 'version' ), $hts ? gmdate( 'd/m/Y', $hts ) : '' ),
 			);

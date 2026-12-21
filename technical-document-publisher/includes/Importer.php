@@ -164,7 +164,7 @@ final class Importer {
 		update_post_meta( $post_id, $M . 'lang', $lang );
 		update_post_meta( $post_id, $M . 'version', $version );
 		update_post_meta( $post_id, $M . 'pub_date', $date );
-		update_post_meta( $post_id, $M . 'comments', __( 'Published Document', 'technical-document-publisher' ) );
+		update_post_meta( $post_id, $M . 'comments', 'el' === $lang ? 'Δημοσιευμένο έγγραφο' : 'Published Document' );
 		update_post_meta( $post_id, $M . 'description', $md['description']['text'] ?? '' );
 		update_post_meta( $post_id, $M . 'lifecycle', 'draft' );
 		update_post_meta( $post_id, $M . 'source_type', 'docx' === $kind ? 'docx' : 'pdf' );
@@ -187,6 +187,9 @@ final class Importer {
 			} elseif ( $tax && $term_id ) {
 				wp_set_object_terms( $post_id, array( (int) $term_id ), $tax );
 			}
+		}
+		if ( $current ) {
+			Record::inherit( $post_id, $current->ID );
 		}
 		if ( $att_id && 'attachment' === get_post_type( $att_id ) && ! wp_get_post_parent_id( $att_id ) ) {
 			wp_update_post( array( 'ID' => $att_id, 'post_parent' => $post_id ) );

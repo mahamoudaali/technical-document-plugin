@@ -25,6 +25,7 @@ jobs:
       - run: pip-audit -r technical-document-publisher/converter/constraints-native.txt --no-deps --disable-pip
       - run: pip-audit -r technical-document-publisher/converter/constraints-docling.txt --no-deps --disable-pip
   secrets:
+    permissions: { contents: read, pull-requests: read }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

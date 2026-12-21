@@ -1,6 +1,6 @@
 <?php
 /**
- * Template B — Technical Document (fixed). Header/navigation/footer come from the active theme.
+ * Template B — Technical Document (fixed). Standalone body with WordPress asset hooks.
  * Order: breadcrumbs, title, date|category|classification, two columns [hr, description+version, publication table,
  * inline TOC, body, original document] | [hr, Version history].
  */

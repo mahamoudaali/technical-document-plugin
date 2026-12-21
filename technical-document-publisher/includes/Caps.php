@@ -24,7 +24,7 @@ final class Caps {
 		$role = get_role( 'administrator' );
 		if ( $role ) {
 			$role->add_cap( self::IMPORT );
-			$role->add_cap( self::APPROVE);
+			$role->add_cap( self::APPROVE );
 			$role->add_cap( self::PUBLISH );
 		}
 		update_option( 'tdpub_caps', VERSION, false );
@@ -33,7 +33,7 @@ final class Caps {
 	public static function revoke() {
 		foreach ( wp_roles()->role_objects as $role ) {
 			$role->remove_cap( self::IMPORT );
-			$role->remove_cap( self::APPROVE);
+			$role->remove_cap( self::APPROVE );
 			$role->remove_cap( self::PUBLISH );
 		}
 		delete_option( 'tdpub_caps' );

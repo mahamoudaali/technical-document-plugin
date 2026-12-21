@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Document lifecycle. A "family" (permanent UUID) groups all versions of one document; within a family, each language
- * has at most one `current` version. States (post meta _tdpub_lifecycle): draft | current | superseded.
+ * has at most one `current` version. Review decisions are recorded separately from public visibility.
  * Superseded versions stay post_status=publish so their permanent URLs and PDFs remain reachable.
  */
 final class Lifecycle {
@@ -161,8 +161,7 @@ final class Lifecycle {
 		if ( self::$busy === (int) $post->ID || ! self::is_managed( $post->ID ) ) {
 			return;
 		}
-		// The CURRENT version leaves 'publish' (unpublished, trashed, scheduled back): it can no longer be current. Record it, so the
-		// family has no live current version instead of a stale flag pointing at a hidden post. Rolling back = publish a superseded version again.
+		// Removing a published edition must never promote an older edition.
 		if ( 'publish' === $old && 'publish' !== $new ) {
 			update_post_meta( $post->ID, self::M . 'lifecycle', 'unpublished' );
 			Audit::log( 'version_withdrawn', $post->ID, array( 'status' => $new ), 'done', self::meta( $post->ID, 'family_id' ), self::meta( $post->ID, 'lang' ) );
@@ -207,6 +206,9 @@ final class Lifecycle {
 			if ( ! Caps::can_publish( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
 				return Review::error( 'Publication requires a publisher.' );
 			}
+			if ( 'publish' === get_post_status( $post_id ) && 'current' === self::meta( $post_id, 'lifecycle' ) ) {
+				return array( 'post_id' => $post_id, 'superseded' => array(), 'idempotent' => true );
+			}
 			if ( 'approved' !== self::meta( $post_id, 'lifecycle' ) || ! in_array( get_post_status( $post_id ), array( 'draft', 'pending' ), true ) || ! Review::approved( $post_id ) ) {
 				return Review::error( 'Save the draft and obtain approval for this exact edition first.' );
 			}
@@ -216,12 +218,12 @@ final class Lifecycle {
 			}
 			self::reconcile( $fam, $lang );
 			$cur = self::current_for( $fam, $lang );
-			if ( $cur && (int) $cur->ID === (int) $post_id && 'publish' === get_post_status( $post_id ) ) {
-				return array( 'post_id' => $post_id, 'superseded' => array(), 'idempotent' => true );
-			}
 			$base = (int) self::meta( $post_id, 'base_id' );
 			if ( ! $base && $cur ) {
 				return Review::error( 'A current edition already exists. Import against the latest edition.' );
+			}
+			if ( $base && self::meta( $post_id, 'published_gmt' ) && ! $cur ) {
+				$base = 0; // Re-approved withdrawn edition with no active replacement.
 			}
 			if ( $base ) {
 				$conflict = ! $cur || $base !== (int) $cur->ID;

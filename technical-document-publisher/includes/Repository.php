@@ -49,10 +49,13 @@ final class Repository {
 			return $where;
 		}
 		$lang = $q->get( 'tdpub_language' ) ?: self::language();
-		$id = "{$wpdb->posts}.ID";
-		$exists = "EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id=$id AND m.meta_key=";
 		return $where . $wpdb->prepare(
-			" AND (NOT $exists'_tdpub_managed') AND %d=0 OR ({$wpdb->posts}.post_status='publish' AND {$wpdb->posts}.post_password='' AND $exists'_tdpub_managed' AND m.meta_value='1') AND $exists'_tdpub_lifecycle' AND m.meta_value='current') AND $exists'_tdpub_lang' AND m.meta_value=%s)))",
+			" AND (
+				(NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id={$wpdb->posts}.ID AND m.meta_key='_tdpub_managed') AND %d=0)
+				OR ({$wpdb->posts}.post_status='publish' AND {$wpdb->posts}.post_password=''
+					AND EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id={$wpdb->posts}.ID AND m.meta_key='_tdpub_managed' AND m.meta_value='1')
+					AND EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id={$wpdb->posts}.ID AND m.meta_key='_tdpub_lifecycle' AND m.meta_value='current')
+					AND EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id={$wpdb->posts}.ID AND m.meta_key='_tdpub_lang' AND m.meta_value=%s)))",
 			(int) (bool) $q->get( 'tdpub_repository' ), $lang
 		);
 	}
@@ -62,20 +65,18 @@ final class Repository {
 		if ( ! self::active( $q ) || ! trim( (string) $q->get( 's' ) ) ) {
 			return $sql;
 		}
-		$p = $wpdb->posts;
-		$taxes = array_filter( array_merge( array_values( Settings::taxonomies() ), array_keys( Record::TAX ) ) );
-		$in = implode( ',', array_fill( 0, count( $taxes ), '%s' ) );
+		$taxes = Settings::taxonomies();
 		$parts = array();
 		foreach ( array_slice( preg_split( '/\s+/u', trim( $q->get( 's' ) ) ), 0, 12 ) as $term ) {
 			$like = '%' . $wpdb->esc_like( $term ) . '%';
 			$parts[] = $wpdb->prepare(
-				"($p.post_title LIKE %s OR EXISTS (SELECT 1 FROM {$wpdb->postmeta} x WHERE x.post_id=$p.ID AND x.meta_key IN ('_tdpub_description','_tdpub_element','_tdpub_keywords') AND x.meta_value LIKE %s)
-				OR EXISTS (SELECT 1 FROM {$wpdb->term_relationships} r JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id=r.term_taxonomy_id JOIN {$wpdb->terms} t ON t.term_id=tt.term_id WHERE r.object_id=$p.ID AND tt.taxonomy IN ($in) AND t.name LIKE %s))",
-				array_merge( array( $like, $like ), $taxes, array( $like ) )
+				"({$wpdb->posts}.post_title LIKE %s OR EXISTS (SELECT 1 FROM {$wpdb->postmeta} x WHERE x.post_id={$wpdb->posts}.ID AND x.meta_key IN ('_tdpub_description','_tdpub_element','_tdpub_keywords') AND x.meta_value LIKE %s)
+				OR EXISTS (SELECT 1 FROM {$wpdb->term_relationships} r JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id=r.term_taxonomy_id JOIN {$wpdb->terms} t ON t.term_id=tt.term_id WHERE r.object_id={$wpdb->posts}.ID AND tt.taxonomy IN (%s,%s,'tdpub_type','tdpub_domain','tdpub_standard') AND t.name LIKE %s))",
+				$like, $like, $taxes['category'], $taxes['classification'], $like
 			);
 		}
 		$prefix = $q->get( 'tdpub_repository' ) || ! trim( $sql ) ? '' : "(1=1 $sql) OR ";
-		return " AND ($prefix (EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id=$p.ID AND m.meta_key='_tdpub_managed' AND m.meta_value='1') AND " . implode( ' AND ', $parts ) . '))';
+		return " AND ($prefix (EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id={$wpdb->posts}.ID AND m.meta_key='_tdpub_managed' AND m.meta_value='1') AND " . implode( ' AND ', $parts ) . '))';
 	}
 
 	public static function records( $lang, $args = array() ) {
@@ -97,7 +98,7 @@ final class Repository {
 			return 'el' === $lang ? $el : $en;
 		};
 		$get = static function ( $key ) {
-			return isset( $_GET[ $key ] ) && is_string( $_GET[ $key ] ) ? sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) : '';
+			return isset( $_GET[ $key ] ) && is_string( $_GET[ $key ] ) ? sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only public search.
 		};
 		$page = max( 1, absint( $get( 'tdp_page' ) ) );
 		$newest = 'date' === $get( 'tdp_sort' );

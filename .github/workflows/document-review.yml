@@ -25,3 +25,19 @@ jobs:
           wp core install --url=http://localhost --title=Review --admin_user=editor --admin_email=fixture@example.org --skip-email
           wp plugin activate technical-document-publisher
           WP_ROOT="$PWD" php "$GITHUB_WORKSPACE/tests/playground/versions.php"
+      - name: Build installable plugin
+        run: bash tools/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: technical-document-publisher
+          path: |
+            dist/technical-document-publisher.zip
+            dist/SHA256SUMS.txt
+      - name: Check standalone layout and accessibility
+        run: |
+          npm install --ignore-scripts --no-save playwright-core@1.55.1 axe-core@4.10.3
+          node tests/js/reading.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reading-page-screenshots
+          path: ${{ runner.temp }}/document-*.png

@@ -182,6 +182,7 @@ final class Admin {
 			wp_die( esc_html__( 'Not allowed.', 'technical-document-publisher' ), 403 );
 		}
 		$tx   = Settings::taxonomies();
+		$translate = isset( $_GET['translate'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only preselection.
 		$target = absint( $_GET['replace'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only preselection.
 		if ( $target && ( ! Lifecycle::is_managed( $target ) || 'current' !== Lifecycle::meta( $target, 'lifecycle' ) || 'publish' !== get_post_status( $target ) || ! current_user_can( 'edit_post', $target ) ) ) {
 			wp_die( esc_html__( 'Open the current document and choose Upload new version again.', 'technical-document-publisher' ) );
@@ -189,7 +190,7 @@ final class Admin {
 		$docs = get_posts( array( 'post_type' => Settings::cpt(), 'post_status' => 'publish', 'numberposts' => 200, 'meta_query' => array( array( 'key' => Lifecycle::M . 'lifecycle', 'value' => 'current' ) ), 'suppress_filters' => true ) ); // phpcs:ignore
 		if ( $target ) {
 			$docs = array( get_post( $target ) );
-			echo '<h2>' . ( isset( $_GET['translate'] ) ? 'Translating' : 'Updating' ) . ' ' . esc_html( get_the_title( $target ) ) . '</h2>';
+			echo '<h2>' . ( $translate ? 'Translating' : 'Updating' ) . ' ' . esc_html( get_the_title( $target ) ) . '</h2>';
 		}
 		echo '<div class="wrap tdpub-admin"><h1>' . esc_html__( 'Import technical document from Word or PDF', 'technical-document-publisher' ) . '</h1>';
 		echo '<p>' . esc_html__( 'A Word (.docx) file is converted into an editable draft with no extra software. PDF files also work if the optional converter is installed. Nothing is published until you review the draft and publish it.', 'technical-document-publisher' ) . '</p>';
@@ -197,7 +198,7 @@ final class Admin {
 		echo '<tr><th scope="row"><label for="tdp-file">' . esc_html__( 'Word or PDF file', 'technical-document-publisher' ) . '</label></th><td><div id="tdp-drop"><strong>' . esc_html__( 'Drop one DOCX or PDF here to create a draft immediately', 'technical-document-publisher' ) . '</strong><p>' . esc_html__( 'Set options below before dropping, or browse and select Start import.', 'technical-document-publisher' ) . ' ' . esc_html( size_format( min( wp_max_upload_size(), (int) Settings::get( 'max_upload_mb' ) * MB_IN_BYTES ) ) ) . '</p><input type="file" id="tdp-file" accept=".docx,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"> <button type="button" class="button" id="tdp-pick">' . esc_html__( 'Choose from Media Library', 'technical-document-publisher' ) . '</button> <span id="tdp-picked" aria-live="polite"></span><input type="hidden" id="tdp-att" value=""></div></td></tr>';
 		echo '<tr><th scope="row"><label for="tdp-lang">' . esc_html__( 'Document language', 'technical-document-publisher' ) . '</label></th><td><select id="tdp-lang"><option value="">' . esc_html__( 'Detect automatically', 'technical-document-publisher' ) . '</option>';
 		foreach ( self::languages() as $c => $n ) {
-			echo '<option value="' . esc_attr( $c ) . '"' . selected( $target ? ( isset( $_GET['translate'] ) ? ( 'en' === Lifecycle::meta( $target, 'lang' ) ? 'el' : 'en' ) : Lifecycle::meta( $target, 'lang' ) ) : '', $c, false ) . '>' . esc_html( $n ) . '</option>';
+			echo '<option value="' . esc_attr( $c ) . '"' . selected( $target ? ( $translate ? ( 'en' === Lifecycle::meta( $target, 'lang' ) ? 'el' : 'en' ) : Lifecycle::meta( $target, 'lang' ) ) : '', $c, false ) . '>' . esc_html( $n ) . '</option>';
 		}
 		echo '</select></td></tr>';
 		echo '<tr><th scope="row"><label for="tdp-fam">' . esc_html__( 'Which document?', 'technical-document-publisher' ) . '</label></th><td><select id="tdp-fam"><option value="auto">' . esc_html__( 'Match by title and language', 'technical-document-publisher' ) . '</option><option value="">' . esc_html__( 'New document', 'technical-document-publisher' ) . '</option>';

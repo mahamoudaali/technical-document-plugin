@@ -131,6 +131,12 @@ while ( have_posts() ) :
 				<thead><tr><th scope="col"><?php echo esc_html( Labels::get( 'col_version', $v['lang'] ) ); ?></th><th scope="col"><?php echo esc_html( Labels::get( 'col_date', $v['lang'] ) ); ?></th><th scope="col"><?php echo esc_html( Labels::get( 'col_comments', $v['lang'] ) ); ?></th></tr></thead>
 				<tbody><tr><td><?php echo esc_html( $v['version'] ); ?></td><td><?php echo esc_html( $v['date_long'] ); ?></td><td><?php echo esc_html( $v['comments'] ); ?></td></tr></tbody>
 			</table>
+			<dl class="tdpub-compact-details">
+				<?php foreach ( array( 'col_version' => 'version', 'col_date' => 'date_long', 'col_comments' => 'comments' ) as $label => $field ) : ?>
+					<dt><?php echo esc_html( Labels::get( $label, $v['lang'] ) ); ?></dt>
+					<dd><?php echo esc_html( $v[ $field ] ); ?></dd>
+				<?php endforeach; ?>
+			</dl>
 
 			<?php echo $v['toc']; // phpcs:ignore WordPress.Security.EscapeOutput -- built and escaped in Toc::render ?>
 

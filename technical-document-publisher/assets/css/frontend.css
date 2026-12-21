@@ -133,3 +133,16 @@
   #tdpub-main table { table-layout:fixed; width:100%; }
   #tdpub-main :is(th,td) { white-space: normal; overflow-wrap:anywhere; }
 }
+
+#tdpub-main .tdpub-compact-details { display: none; }
+@media (max-width: 32rem) {
+  #tdpub-main .tdpub__pubtable { display: none; }
+  #tdpub-main .tdpub-compact-details {
+    display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 58%);
+    margin-block: 1.5rem 2rem; font-size: 1rem; line-height: 1.5;
+  }
+  #tdpub-main .tdpub-compact-details :is(dt,dd) {
+    margin: 0; padding-block: .65rem; border-bottom: 1px solid #bbbcbe;
+  }
+  #tdpub-main .tdpub-compact-details dt { font-weight: bold; padding-inline-end: .5rem; }
+}

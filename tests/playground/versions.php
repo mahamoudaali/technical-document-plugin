@@ -14,12 +14,18 @@ function verify_revision($ok, $label) {
     }
 }
 function edition($version, $auto = true, $lang = 'en', $family = '') {
-    $text = "The archive records this particular edition number $version.";
+    $greek = $lang === 'el';
+    $text = $greek ? 'Χρησιμοποιήστε την τρέχουσα έκδοση κατά την προετοιμασία της τεκμηρίωσης.' : ($version ? "Edition $version outlines the document review process." : "Use the current edition when preparing documentation.");
     $ir = [
-        'source' => ['kind' => 'docx', 'language' => 'en'],
+        'source' => ['kind' => 'docx', 'language' => $lang],
         'flags' => [], 'removed' => [],
-        'metadata' => ['title' => ['text' => 'Annual handbook'], 'version' => ['text' => $version]],
-        'blocks' => [['type' => 'paragraph', 'runs' => [['text' => $text]]]]
+        'metadata' => ['title' => ['text' => $greek ? 'Ετήσιο εγχειρίδιο' : 'Annual handbook'], 'version' => ['text' => $version]],
+        'blocks' => [
+            ['type'=>'heading','level'=>1,'runs'=>[['text'=>$greek ? 'Σκοπός' : 'Purpose']]],
+            ['type'=>'paragraph','runs'=>[['text'=>$text]]],
+            ['type'=>'heading','level'=>1,'runs'=>[['text'=>$greek ? 'Έλεγχος εγγράφων' : 'Document review']]],
+            ['type'=>'paragraph','runs'=>[['text'=>$greek ? 'Ελέγξτε την έκδοση και την ημερομηνία πριν από τη δημοσίευση.' : 'Check the version number and date before publication.']]]
+        ]
     ];
     $job = ['id' => 999, 'user_id' => 1, 'family_id' => $family, 'attachment_id' => 0,
             'lang' => $lang, 'sha256' => hash('sha256', $text), 'options' => wp_json_encode(['auto_match' => $auto])];
@@ -29,10 +35,10 @@ function edition($version, $auto = true, $lang = 'en', $family = '') {
     verify_revision(is_wp_error(Review::change($id, 'approve')), 'Missing fields');
     $file = wp_upload_bits("sample-$id.pdf", null, "%PDF-1.4 $id");
     $attachment = wp_insert_attachment(['post_title'=>'fixture', 'post_mime_type'=>'application/pdf'], $file['file'], $id);
-    foreach (['description'=>'Reference manual','owner'=>'EA','keywords'=>'governance','pdf_id'=>$attachment,'pub_date'=>'2026-12-01'] as $key=>$value) {
+    foreach (['description'=>($greek ? 'Οδηγός για την αναθεώρηση εγγράφων' : 'A guide to reviewing documents'),'owner'=>'EA','keywords'=>'governance','pdf_id'=>$attachment,'pub_date'=>'2026-12-01'] as $key=>$value) {
         update_post_meta($id, L::M . $key, $value);
     }
-    wp_set_object_terms($id, 'Standards', Settings::taxonomies()['category']);
+    wp_set_object_terms($id, $greek ? 'Πρότυπα' : 'Standards', Settings::taxonomies()['category']);
     wp_set_object_terms($id, 'Guideline', 'tdpub_type');
     verify_revision(Review::change($id, 'review'), 'Submit');
     verify_revision(Review::change($id, 'approve'), 'Approve');
@@ -75,6 +81,9 @@ if (getenv('WP_ROOT')) {
         ob_start();
         (static function () { include TDPUB_DIR . 'templates/single-technical-document.php'; })();
         $html = ob_get_clean();
+        if ($name !== 'old') {
+            verify_revision(str_contains($html, 'id="tdpub-toc-title"'), 'Contents generated from headings');
+        }
         verify_revision(str_contains($html, 'id="tdpub-main"') && !str_contains($html, '<header') && !str_contains($html, '<footer'), 'Standalone document');
         verify_revision(str_contains($html, ['en'=>'Version history','el'=>'Ιστορικό εκδόσεων','old'=>'has been superseded'][$name]), 'Localised version history');
         file_put_contents(getenv('RUNNER_TEMP')."/document-$name.html", $html);

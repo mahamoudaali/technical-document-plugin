@@ -33,13 +33,15 @@ while ( have_posts() ) :
 	$other = \TechDocPublisher\Repository::translation( get_the_ID() );
 	$el = 'el' === $v['lang'];
 	?>
-	<p class="tdpub-alternate">
-		<?php if ( $other ) : ?>
-			<a href="<?php echo esc_url( $other ); ?>" hreflang="<?php echo $el ? 'en' : 'el'; ?>" lang="<?php echo $el ? 'en' : 'el'; ?>"><?php echo $el ? 'English' : 'Ελληνικά'; ?></a>
-		<?php else : ?>
-			<?php echo esc_html( $el ? 'Δεν υπάρχει αγγλική μετάφραση.' : 'Greek translation unavailable.' ); ?>
-		<?php endif; ?>
-	</p>
+	<?php if ( $other || ! $el ) : ?>
+		<p class="tdpub-alternate">
+			<?php if ( $other ) : ?>
+				<a href="<?php echo esc_url( $other ); ?>" hreflang="<?php echo $el ? 'en' : 'el'; ?>" lang="<?php echo $el ? 'en' : 'el'; ?>"><?php echo $el ? 'English' : 'Ελληνικά'; ?></a>
+			<?php else : ?>
+				Greek translation unavailable.
+			<?php endif; ?>
+		</p>
+	<?php endif; ?>
 	<nav class="<?php echo esc_attr( $classes( 'tdpub__crumbs', 'tdpub-govcy-crumbs' ) ); ?>" aria-label="<?php echo esc_attr( Labels::get( 'breadcrumb', $v['lang'] ) ); ?>">
 		<ol class="<?php echo esc_attr( $classes( '', 'govcy-breadcrumb govcy-breadcrumbs-collapse-on-mobile' ) ); ?>">
 			<li class="<?php echo esc_attr( $classes( '', 'govcy-breadcrumb-item' ) ); ?>"><a class="<?php echo esc_attr( $classes( '', 'govcy-breadcrumb-link' ) ); ?>" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></a></li>

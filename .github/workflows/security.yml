@@ -37,13 +37,19 @@ jobs:
         env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
   codeql:
     runs-on: ubuntu-latest
-    # codeql-action reads GET /repos/{o}/{r}/actions/runs/{id} for its status report; on a private
-    # repository that needs actions: read. Without it the analysis itself finishes and the job then
-    # fails with "Resource not accessible by integration".
-    permissions: { security-events: write, contents: read, actions: read }
-    strategy: { matrix: { language: [python, javascript-typescript] } }
+    strategy: { fail-fast: false, matrix: { language: [python, javascript-typescript] } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with: { languages: '${{ matrix.language }}' }
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          upload: never
+          output: codeql-results
+      - name: Save CodeQL SARIF report
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-${{ matrix.language }}-${{ github.run_attempt }}
+          path: codeql-results/*.sarif
+          if-no-files-found: error
+          retention-days: 14

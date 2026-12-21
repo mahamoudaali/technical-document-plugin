@@ -8,6 +8,8 @@ final class Plugin {
 		Installer::maybe_upgrade();
 		load_plugin_textdomain( 'technical-document-publisher', false, dirname( plugin_basename( TDPUB_FILE ) ) . '/languages' );
 		Caps::init();
+		Record::init();
+		Repository::init();
 		Lifecycle::init();
 		Frontend::init();
 		Jobs::init();

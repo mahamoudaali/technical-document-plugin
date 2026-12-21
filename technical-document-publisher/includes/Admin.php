@@ -171,6 +171,7 @@ final class Admin {
 	public static function version_action( $actions, $post ) {
 		if ( 'publish' === $post->post_status && 'current' === Lifecycle::meta( $post->ID, 'lifecycle' ) && Lifecycle::is_managed( $post->ID ) && Caps::can_import() && current_user_can( 'edit_post', $post->ID ) ) {
 			$url = add_query_arg( array( 'post_type' => Settings::cpt(), 'page' => 'tdpub-import', 'replace' => $post->ID ), admin_url( 'edit.php' ) );
+			$actions['tdpub_translate'] = '<a href="' . esc_url( add_query_arg( 'translate', '1', $url ) ) . '">Upload translation</a>';
 			$actions['tdpub_update'] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Upload new version', 'technical-document-publisher' ) . '</a>';
 		}
 		return $actions;
@@ -188,7 +189,7 @@ final class Admin {
 		$docs = get_posts( array( 'post_type' => Settings::cpt(), 'post_status' => 'publish', 'numberposts' => 200, 'meta_query' => array( array( 'key' => Lifecycle::M . 'lifecycle', 'value' => 'current' ) ), 'suppress_filters' => true ) ); // phpcs:ignore
 		if ( $target ) {
 			$docs = array( get_post( $target ) );
-			echo '<h2>' . esc_html__( 'Updating', 'technical-document-publisher' ) . ' ' . esc_html( get_the_title( $target ) ) . '</h2>';
+			echo '<h2>' . ( isset( $_GET['translate'] ) ? 'Translating' : 'Updating' ) . ' ' . esc_html( get_the_title( $target ) ) . '</h2>';
 		}
 		echo '<div class="wrap tdpub-admin"><h1>' . esc_html__( 'Import technical document from Word or PDF', 'technical-document-publisher' ) . '</h1>';
 		echo '<p>' . esc_html__( 'A Word (.docx) file is converted into an editable draft with no extra software. PDF files also work if the optional converter is installed. Nothing is published until you review the draft and publish it.', 'technical-document-publisher' ) . '</p>';
@@ -196,7 +197,7 @@ final class Admin {
 		echo '<tr><th scope="row"><label for="tdp-file">' . esc_html__( 'Word or PDF file', 'technical-document-publisher' ) . '</label></th><td><div id="tdp-drop"><strong>' . esc_html__( 'Drop one DOCX or PDF here to create a draft immediately', 'technical-document-publisher' ) . '</strong><p>' . esc_html__( 'Set options below before dropping, or browse and select Start import.', 'technical-document-publisher' ) . ' ' . esc_html( size_format( min( wp_max_upload_size(), (int) Settings::get( 'max_upload_mb' ) * MB_IN_BYTES ) ) ) . '</p><input type="file" id="tdp-file" accept=".docx,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"> <button type="button" class="button" id="tdp-pick">' . esc_html__( 'Choose from Media Library', 'technical-document-publisher' ) . '</button> <span id="tdp-picked" aria-live="polite"></span><input type="hidden" id="tdp-att" value=""></div></td></tr>';
 		echo '<tr><th scope="row"><label for="tdp-lang">' . esc_html__( 'Document language', 'technical-document-publisher' ) . '</label></th><td><select id="tdp-lang"><option value="">' . esc_html__( 'Detect automatically', 'technical-document-publisher' ) . '</option>';
 		foreach ( self::languages() as $c => $n ) {
-			echo '<option value="' . esc_attr( $c ) . '"' . selected( $target ? Lifecycle::meta( $target, 'lang' ) : '', $c, false ) . '>' . esc_html( $n ) . '</option>';
+			echo '<option value="' . esc_attr( $c ) . '"' . selected( $target ? ( isset( $_GET['translate'] ) ? ( 'en' === Lifecycle::meta( $target, 'lang' ) ? 'el' : 'en' ) : Lifecycle::meta( $target, 'lang' ) ) : '', $c, false ) . '>' . esc_html( $n ) . '</option>';
 		}
 		echo '</select></td></tr>';
 		echo '<tr><th scope="row"><label for="tdp-fam">' . esc_html__( 'Which document?', 'technical-document-publisher' ) . '</label></th><td><select id="tdp-fam"><option value="auto">' . esc_html__( 'Match by title and language', 'technical-document-publisher' ) . '</option><option value="">' . esc_html__( 'New document', 'technical-document-publisher' ) . '</option>';
@@ -238,9 +239,9 @@ final class Admin {
 		};
 		echo '<div class="tdpub-admin">';
 		$base = (int) $m( 'base_id' );
-		$older = $base && 'draft' === $m( 'lifecycle' ) && Lifecycle::is_older( $post->ID, $base );
+		$older = $base && 'publish' !== $post->post_status && Lifecycle::is_older( $post->ID, $base );
 		echo '<p><strong>' . esc_html( Lifecycle::status_label( $post->ID ) ) . '</strong> · ' . esc_html( $m( 'lang' ) ) . '</p>';
-		if ( 'draft' === $m( 'lifecycle' ) ) {
+		if ( 'publish' !== $post->post_status ) {
 			if ( $base ) {
 				echo '<p><strong>' . esc_html( get_the_title( $base ) ) . ' · ' . esc_html( Lifecycle::meta( $base, 'version' ) ) . '</strong></p>';
 				echo '<p>' . esc_html( $older ? __( 'This older edition will appear in version history. The current page will stay live.', 'technical-document-publisher' ) : __( 'Publishing replaces this page and moves its previous version into history.', 'technical-document-publisher' ) ) . '</p>';
@@ -258,7 +259,11 @@ final class Admin {
 		if ( $pdf ) {
 			echo '<p>' . esc_html__( 'Original document:', 'technical-document-publisher' ) . ' <a href="' . esc_url( 'publish' === $post->post_status ? wp_get_attachment_url( $pdf ) : Media::download_url( $post->ID ) ) . '">' . esc_html( basename( get_attached_file( $pdf ) ) ) . '</a> · SHA-256 <code>' . esc_html( substr( $m( 'pdf_sha256' ), 0, 16 ) ) . '…</code></p>';
 		}
-		if ( 'current' !== $m( 'lifecycle' ) && Caps::can_publish( $post->ID ) ) {
+		if ( 'publish' !== $post->post_status ) {
+			Record::fields( $post->ID );
+		}
+		Review::controls( $post->ID );
+		if ( 'publish' !== $post->post_status && 'retired' !== $m( 'lifecycle' ) && Caps::can_publish( $post->ID ) ) {
 			echo '<p><button type="button" class="button button-primary" id="tdp-publish" data-version="' . esc_attr( $m( 'version' ) ) . '" data-id="' . (int) $post->ID . '">' . esc_html( $older ? __( 'Add to version history', 'technical-document-publisher' ) : __( 'Publish as current version', 'technical-document-publisher' ) ) . '</button> <span id="tdp-publish-status" role="status" aria-live="polite"></span></p>';
 		}
 		$rev = json_decode( (string) $m( 'review' ), true );
@@ -303,13 +308,21 @@ final class Admin {
 		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['tdpub_nonce'] ) ), 'tdpub_save_' . $post_id ) || ! current_user_can( 'edit_post', $post_id ) || ! Lifecycle::is_managed( $post_id ) ) {
 			return;
 		}
+		if ( 'publish' === get_post_status( $post_id ) ) {
+			return;
+		}
+		Record::save( $post_id, wp_unslash( $_POST ) );
 		$v = sanitize_text_field( wp_unslash( $_POST['tdpub_version'] ?? '' ) );
-		if ( preg_match( '/^[0-9A-Za-z.\-]{1,20}$/', $v ) ) {
+		if ( ! preg_match( '/^[0-9A-Za-z.\-]{1,20}$/', $v ) ) {
+			delete_post_meta( $post_id, Lifecycle::M . 'version' );
+		} else {
 			update_post_meta( $post_id, Lifecycle::M . 'version', $v );
 		}
 		$d = sanitize_text_field( wp_unslash( $_POST['tdpub_pub_date'] ?? '' ) );
 		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) && checkdate( (int) substr( $d, 5, 2 ), (int) substr( $d, 8, 2 ), (int) substr( $d, 0, 4 ) ) ) {
 			update_post_meta( $post_id, Lifecycle::M . 'pub_date', $d );
+		} else {
+			delete_post_meta( $post_id, Lifecycle::M . 'pub_date' );
 		}
 		update_post_meta( $post_id, Lifecycle::M . 'comments', sanitize_text_field( wp_unslash( $_POST['tdpub_comments'] ?? '' ) ) );
 		update_post_meta( $post_id, Lifecycle::M . 'description', sanitize_textarea_field( wp_unslash( $_POST['tdpub_description'] ?? '' ) ) );

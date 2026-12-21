@@ -9,16 +9,17 @@ defined( 'ABSPATH' ) || exit;
 use TechDocPublisher\Frontend;
 use TechDocPublisher\Labels;
 
-$is_block = function_exists( 'wp_is_block_theme' ) && wp_is_block_theme();
-if ( $is_block ) {
-	// Render template parts before wp_head() so their script modules enter the import map.
-	$tdpub_header = do_blocks( '<!-- wp:template-part {"slug":"header","tagName":"header"} /-->' );
-	$tdpub_footer = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->' );
-	?><!DOCTYPE html><html <?php language_attributes(); ?>><head><meta charset="<?php bloginfo( 'charset' ); ?>"><meta name="viewport" content="width=device-width, initial-scale=1"><?php wp_head(); ?></head><body <?php body_class(); ?>><?php wp_body_open(); ?>
-	<?php echo $tdpub_header; // phpcs:ignore WordPress.Security.EscapeOutput
-} else {
-	get_header();
-}
+// Keep theme assets and accessibility hooks without injecting the theme's navigation or footer.
+?><!doctype html>
+<html <?php language_attributes(); ?>>
+<head>
+	<meta charset="<?php bloginfo( 'charset' ); ?>">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?>>
+<?php wp_body_open(); ?>
+<?php
 while ( have_posts() ) :
 	the_post();
 	$v = Frontend::view( get_post() );
@@ -28,6 +29,17 @@ while ( have_posts() ) :
 	};
 	?>
 <main id="tdpub-main" class="<?php echo esc_attr( $classes( 'tdpub', 'tdpub-govcy govcy-container govcy-mb-10' ) ); ?>" lang="<?php echo esc_attr( $v['lang'] ); ?>" data-lifecycle="<?php echo esc_attr( $v['lifecycle'] ); ?>">
+	<?php
+	$other = \TechDocPublisher\Repository::translation( get_the_ID() );
+	$el = 'el' === $v['lang'];
+	?>
+	<p class="tdpub-alternate">
+		<?php if ( $other ) : ?>
+			<a href="<?php echo esc_url( $other ); ?>" hreflang="<?php echo $el ? 'en' : 'el'; ?>" lang="<?php echo $el ? 'en' : 'el'; ?>"><?php echo $el ? 'English' : 'Ελληνικά'; ?></a>
+		<?php else : ?>
+			<?php echo esc_html( $el ? 'Δεν υπάρχει αγγλική μετάφραση.' : 'Greek translation unavailable.' ); ?>
+		<?php endif; ?>
+	</p>
 	<nav class="<?php echo esc_attr( $classes( 'tdpub__crumbs', 'tdpub-govcy-crumbs' ) ); ?>" aria-label="<?php echo esc_attr( Labels::get( 'breadcrumb', $v['lang'] ) ); ?>">
 		<ol class="<?php echo esc_attr( $classes( '', 'govcy-breadcrumb govcy-breadcrumbs-collapse-on-mobile' ) ); ?>">
 			<li class="<?php echo esc_attr( $classes( '', 'govcy-breadcrumb-item' ) ); ?>"><a class="<?php echo esc_attr( $classes( '', 'govcy-breadcrumb-link' ) ); ?>" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></a></li>
@@ -52,6 +64,7 @@ while ( have_posts() ) :
 			<hr>
 			<p class="govcy-hint govcy-text-center"><?php echo esc_html( implode( ' | ', $details ) ); ?></p>
 			<hr>
+			<p><strong><?php echo esc_html( Labels::get( 'superseded', $v['lang'] ) ); ?></strong></p>
 			<?php if ( $summary ) : ?><p class="tdpub-summary"><?php echo esc_html( $summary ); ?></p><?php endif; ?>
 			<div class="tdpub-attachment govcy-bg-main-shade-3 govcy-p-2 govcy-rounded-3 govcy-mb-6">
 				<span class="tdpub-format" aria-hidden="true"><?php echo esc_html( $format ); ?></span>
@@ -79,6 +92,12 @@ while ( have_posts() ) :
 		}
 		if ( $v['class'] ) {
 			$parts[] = '<span>' . esc_html( $v['class']->name ) . '</span>';
+		}
+		$parts[] = '<span>' . ( $el ? 'Ελληνικά' : 'English' ) . '</span>';
+		if ( 'current' === $v['lifecycle'] ) {
+			$parts[] = '<span>' . ( $el ? 'Τρέχουσα έκδοση' : 'Current version' ) . '</span>';
+		} elseif ( 'superseded' !== $v['lifecycle'] ) {
+			$parts[] = '<span>' . ( $el ? 'Προεπισκόπηση' : 'Preview' ) . '</span>';
 		}
 		echo implode( '<span class="tdpub__sep" aria-hidden="true">|</span>', $parts ); // phpcs:ignore WordPress.Security.EscapeOutput -- parts escaped above.
 		?>
@@ -113,6 +132,8 @@ while ( have_posts() ) :
 
 			<div class="<?php echo esc_attr( $classes( 'tdpub__body entry-content', 'tdpub-govcy-body' ) ); ?>"><?php echo $v['body']; // phpcs:ignore WordPress.Security.EscapeOutput -- the_content output ?></div>
 
+			<?php $api = \TechDocPublisher\Lifecycle::meta( get_the_ID(), 'api_url' ); ?>
+			<?php if ( $api ) : ?><p><a href="<?php echo esc_url( $api ); ?>"><?php echo $el ? 'Τεκμηρίωση API' : 'API documentation'; ?></a></p><?php endif; ?>
 			<?php if ( $v['pdf_url'] ) : ?>
 			<p class="tdpub__download">
 				<a href="<?php echo esc_url( $v['pdf_url'] ); ?>" download>
@@ -133,7 +154,9 @@ while ( have_posts() ) :
 			<?php if ( $v['history'] ) : ?>
 				<ul class="<?php echo esc_attr( $classes( 'tdpub__history', 'govcy-list-unstyled govcy-list-medium' ) ); ?>">
 					<?php foreach ( $v['history'] as $h ) : ?>
-						<li><a href="<?php echo esc_url( $h['url'] ); ?>"><?php echo esc_html( $h['label'] ); ?></a></li>
+						<li><a href="<?php echo esc_url( $h['url'] ); ?>"><?php echo esc_html( $h['label'] ); ?></a>
+							<?php if ( $h['summary'] ) : ?><p><?php echo esc_html( $h['summary'] ); ?></p><?php endif; ?>
+						</li>
 					<?php endforeach; ?>
 				</ul>
 			<?php else : ?>
@@ -146,10 +169,7 @@ while ( have_posts() ) :
 </main>
 	<?php
 endwhile;
-if ( $is_block ) {
-	echo $tdpub_footer; // phpcs:ignore WordPress.Security.EscapeOutput
-	wp_footer();
-	echo '</body></html>';
-} else {
-	get_footer();
-}
+wp_footer();
+?>
+</body>
+</html>

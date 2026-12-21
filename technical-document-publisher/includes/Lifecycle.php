@@ -13,6 +13,11 @@ final class Lifecycle {
 	private static $busy = false;
 
 	public static function init() {
+		add_action( 'init', static function () {
+			if ( Settings::cpt() ) {
+				add_filter( 'rest_pre_insert_' . Settings::cpt(), array( __CLASS__, 'rest_guard' ), 10, 2 );
+			}
+		}, 100 );
 		add_filter( 'wp_insert_post_data', array( __CLASS__, 'gate_publish' ), 10, 2 );
 		add_action( 'transition_post_status', array( __CLASS__, 'on_transition' ), 10, 3 );
 	}
@@ -56,7 +61,8 @@ final class Lifecycle {
 
 	public static function canonical_url( $post_id ) {
 		$slug = self::meta( $post_id, 'family_slug' );
-		return $slug ? home_url( '/' . Settings::get( 'family_base' ) . '/' . $slug . '/' ) : get_permalink( $post_id );
+		$url = $slug ? home_url( '/' . Settings::get( 'family_base' ) . '/' . $slug . '/' ) : get_permalink( $post_id );
+		return apply_filters( 'wpml_permalink', $url, self::meta( $post_id, 'lang' ) );
 	}
 
 	/* ---------- queries ---------- */
@@ -122,37 +128,51 @@ final class Lifecycle {
 		if ( ! $fam ) {
 			return array();
 		}
-		return self::versions( $fam, $lang, 'superseded' );
+		return self::versions( $fam, $lang, 'superseded', array( 'posts_per_page' => -1 ) );
 	}
 
 	/* ---------- publish / supersede ---------- */
 	public static function gate_publish( $data, $postarr ) {
-		if ( 'publish' !== $data['post_status'] || self::$busy ) {
+		$id = (int) ( $postarr['ID'] ?? 0 );
+		if ( ! $id || self::$busy === $id || ! self::is_managed( $id ) ) {
 			return $data;
 		}
-		$id = (int) ( $postarr['ID'] ?? 0 );
-		if ( $id && self::is_managed( $id ) && 'publish' !== get_post_status( $id ) && ! Caps::can_publish() && ! wp_doing_cron() ) {
-			$data['post_status'] = 'pending'; // not authorised for lifecycle transitions
-			Audit::log( 'publish_denied', $id, array( 'user' => get_current_user_id() ) );
+		if ( 'publish' === get_post_status( $id ) ) {
+			if ( 'publish' === $data['post_status'] || ( ! Caps::can_publish( $id ) && ! current_user_can( Caps::APPROVE ) ) ) {
+				// Published editions are immutable. Changes belong to a new draft.
+				$old = get_post( $id, ARRAY_A, 'raw' );
+				return array_replace( $data, wp_slash( array_intersect_key( $old, $data ) ) );
+			}
+		} elseif ( in_array( $data['post_status'], array( 'publish', 'future', 'private' ), true ) ) {
+			$data['post_status'] = 'pending';
 		}
 		return $data;
 	}
 
+	public static function rest_guard( $prepared, $request ) {
+		$id = (int) $request['id'];
+		if ( $id && self::is_managed( $id ) && ( 'publish' === get_post_status( $id ) || in_array( $prepared->post_status ?? '', array( 'publish', 'future', 'private' ), true ) ) ) {
+			return Review::error( 'Use Document details to approve and publish. To change a live page, upload a new version.' );
+		}
+		return $prepared;
+	}
+
 	public static function on_transition( $new, $old, $post ) {
-		if ( self::$busy || ! self::is_managed( $post->ID ) ) {
+		if ( self::$busy === (int) $post->ID || ! self::is_managed( $post->ID ) ) {
 			return;
 		}
 		// The CURRENT version leaves 'publish' (unpublished, trashed, scheduled back): it can no longer be current. Record it, so the
 		// family has no live current version instead of a stale flag pointing at a hidden post. Rolling back = publish a superseded version again.
-		if ( 'publish' === $old && 'publish' !== $new && 'current' === self::meta( $post->ID, 'lifecycle' ) ) {
-			update_post_meta( $post->ID, self::M . 'lifecycle', 'draft' );
+		if ( 'publish' === $old && 'publish' !== $new ) {
+			update_post_meta( $post->ID, self::M . 'lifecycle', 'unpublished' );
 			Audit::log( 'version_withdrawn', $post->ID, array( 'status' => $new ), 'done', self::meta( $post->ID, 'family_id' ), self::meta( $post->ID, 'lang' ) );
 			return;
 		}
 		if ( 'publish' !== $new || 'publish' === $old ) {
 			return;
 		}
-		self::publish_version( $post->ID );
+		// wp_publish_post (including legacy scheduled jobs) skips wp_insert_post_data.
+		wp_update_post( array( 'ID' => $post->ID, 'post_status' => 'pending' ) );
 	}
 
 	/**
@@ -182,15 +202,28 @@ final class Lifecycle {
 		if ( ! $tok ) {
 			return new \WP_Error( 'tdpub_busy', __( 'Another publication for this document is in progress. Try again shortly.', 'technical-document-publisher' ), array( 'status' => 409 ) );
 		}
-		self::$busy = true;
+		self::$busy = (int) $post_id;
 		try {
+			if ( ! Caps::can_publish( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+				return Review::error( 'Publication requires a publisher.' );
+			}
+			if ( 'approved' !== self::meta( $post_id, 'lifecycle' ) || ! in_array( get_post_status( $post_id ), array( 'draft', 'pending' ), true ) || ! Review::approved( $post_id ) ) {
+				return Review::error( 'Save the draft and obtain approval for this exact edition first.' );
+			}
+			$valid = Review::check( $post_id );
+			if ( is_wp_error( $valid ) ) {
+				return $valid;
+			}
 			self::reconcile( $fam, $lang );
 			$cur = self::current_for( $fam, $lang );
 			if ( $cur && (int) $cur->ID === (int) $post_id && 'publish' === get_post_status( $post_id ) ) {
 				return array( 'post_id' => $post_id, 'superseded' => array(), 'idempotent' => true );
 			}
 			$base = (int) self::meta( $post_id, 'base_id' );
-			if ( $base && 'draft' === self::meta( $post_id, 'lifecycle' ) ) {
+			if ( ! $base && $cur ) {
+				return Review::error( 'A current edition already exists. Import against the latest edition.' );
+			}
+			if ( $base ) {
 				$conflict = ! $cur || $base !== (int) $cur->ID;
 				foreach ( self::versions( $fam, $lang, null, array( 'posts_per_page' => -1 ) ) as $other ) {
 					if ( (int) $other->ID !== (int) $post_id && self::meta( $other->ID, 'version' ) === self::meta( $post_id, 'version' ) ) {
@@ -283,6 +316,9 @@ final class Lifecycle {
 		if ( 'superseded' === $s ) {
 			return __( 'Superseded', 'technical-document-publisher' );
 		}
-		return __( 'Draft', 'technical-document-publisher' );
+		if ( 'approved' === $s && ! Review::approved( $post_id ) ) {
+			return 'Changed — approval needed';
+		}
+		return array( 'approved' => 'Approved', 'review' => 'Under review', 'retired' => 'Retired', 'archived' => 'Archived', 'unpublished' => 'Unpublished' )[ $s ] ?? __( 'Draft', 'technical-document-publisher' );
 	}
 }

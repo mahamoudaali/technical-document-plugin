@@ -111,3 +111,25 @@
 .tdpub-format { border: 1px solid currentColor; padding: 1rem .35rem; font-size: .85rem; font-weight: 700; }
 .tdpub-attachment p { margin: 0; }
 .tdpub-attachment span { font-size: .95rem; }
+
+/* Document and repository must reflow independently of theme navigation. */
+#tdpub-main, .tdpub-library { overflow-wrap: anywhere; }
+#tdpub-main :is(a, button):focus-visible, .tdpub-library :focus-visible {
+  outline: 3px solid #142b48; outline-offset: 3px; box-shadow: 0 0 0 6px #ffdf57;
+}
+#tdpub-main :is(h2,h3,h4,h5,h6)[id] { scroll-margin-block-start: 2rem; }
+#tdpub-main :is(img,video,svg) { max-width: 100%; height: auto; }
+#tdpub-main :is(pre, .wp-block-table) { overflow-x: auto; max-width: 100%; }
+#tdpub-main .tdpub-alternate { text-align: end; margin-block: .5rem; }
+#tdpub-main aside li p { font-size: 1rem; line-height: 1.5; margin-block: .5rem 1.5rem; }
+.tdpub-library form { display:flex; flex-wrap:wrap; gap:1rem; align-items:end; margin-block:1rem 2rem; }
+.tdpub-library label { display:grid; gap:.3rem; min-width:0; flex:1 1 12rem; }
+.tdpub-library :is(input, select, button) { min-width:0; max-width:100%; min-height:44px; padding:.45rem; font:inherit; }
+.tdpub-library article { border-top:1px solid #bbbcbe; padding-block:1rem; }
+.tdpub-library .page-numbers { display:inline-block; padding:.65rem; }
+@media (max-width: 48rem) {
+  #tdpub-main .govcy-row { display:block; margin-inline:0; }
+  #tdpub-main :is(.govcy-col-8, .govcy-col-4) { width:100%; max-width:100%; padding-inline:0; }
+  #tdpub-main table { table-layout:fixed; width:100%; }
+  #tdpub-main :is(th,td) { white-space: normal; overflow-wrap:anywhere; }
+}

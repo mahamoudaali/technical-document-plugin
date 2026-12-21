@@ -122,19 +122,36 @@
       }
     }
   }
-  var pub = document.getElementById('tdp-publish');
-  if (pub) {
-    pub.addEventListener('click', function () {
-      const version = document.querySelector('input[name="tdpub_version"]');
-      if (version && version.value !== pub.dataset.version) {
-        document.getElementById('tdp-publish-status').textContent = C.i18n.saveFirst;
-        version.focus();
+  const finder = document.getElementById('tdp-find');
+  if (finder) finder.addEventListener('input', () => {
+    document.querySelectorAll('.tdp-choice').forEach(label => {
+      label.style.display = label.textContent.toLowerCase().includes(finder.value.toLowerCase()) ? 'block' : 'none';
+    });
+  });
+  const result = document.getElementById('tdp-review-result');
+  if (!result) return;
+  const panel = result.closest('.tdpub-admin');
+  let dirty = false;
+  panel.addEventListener('change', () => { dirty = true; });
+  panel.addEventListener('input', () => { dirty = true; });
+  panel.querySelectorAll('.tdp-transition, #tdp-publish').forEach(button => {
+    button.addEventListener('click', async () => {
+      const editor = window.wp?.data?.select('core/editor');
+      if (dirty || editor?.isEditedPostDirty() || editor?.isSavingPost()) {
+        result.textContent = 'Save your changes, then reload the page to review the saved edition.';
         return;
       }
-      if (!window.confirm(C.i18n.confirm)) return;
-      var out = document.getElementById('tdp-publish-status'); out.textContent = C.i18n.publishing; pub.disabled = true;
-      api('/documents/' + pub.dataset.id + '/publish', { method: 'POST' }).then(function () { out.textContent = C.i18n.published; setTimeout(function () { location.reload(); }, 800); })
-        .catch(function (e) { out.textContent = e.message; pub.disabled = false; });
+      const op = button.dataset.op || 'publish';
+      if (!window.confirm(op === 'publish' ? C.i18n.confirm : button.textContent.trim() + '?')) return;
+      button.disabled = true;
+      result.textContent = 'Saving…';
+      try {
+        await api('/documents/' + button.dataset.id + '/' + op, {method: 'POST'});
+        location.reload();
+      } catch (error) {
+        result.textContent = error.message;
+        button.disabled = false;
+      }
     });
-  }
+  });
 })();

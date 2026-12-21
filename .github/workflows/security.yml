@@ -32,6 +32,7 @@ jobs:
       - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
         env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
   codeql:
+    permissions: { contents: read, security-events: write, actions: read, packages: read }
     runs-on: ubuntu-latest
     strategy: { fail-fast: false, matrix: { language: [python, javascript-typescript] } }
     steps:
@@ -40,7 +41,7 @@ jobs:
         with: { languages: '${{ matrix.language }}' }
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
-          upload: never
+          upload: always
           output: codeql-results
       - name: Save CodeQL SARIF report
         uses: actions/upload-artifact@v4

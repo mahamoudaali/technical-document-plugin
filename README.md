@@ -5,13 +5,17 @@
 
 Turn a DOCX or text-based PDF into an editable WordPress draft. Editors review the conversion in Gutenberg and publish each language at a stable URL. Readers can navigate sections and download earlier versions.
 
-**1.3.0-rc2** is ready for staging review. [Deployment checklist](GOVCY-CHECKLIST.md) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md)
+**Release candidate 1.3.0-rc2** · Staging approval pending. [Deployment checklist](GOVCY-CHECKLIST.md) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md)
 
 ## Try it in WordPress Playground
 
-[Launch the demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fmahamoudaali%2Ftechnical-document-plugin%2Fmain%2Ftests%2Fplayground%2Fblueprint.json) with synthetic documents. Four drafts and one deliberately empty document appear in **Recent imports**. Select `d06_greek.docx` from the Media Library to try a Greek import.
+[Launch the demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fmahamoudaali%2Ftechnical-document-plugin%2Fmain%2Ftests%2Fplayground%2Fblueprint.json) · [Administrator guide](docs/operations/ADMINISTRATOR_GUIDE.md)
 
-The demo uses a temporary Documents post type. PDF conversion requires a Python service outside Playground.
+1. Under **Recent imports**, open a sample draft. Check the headings and table of contents against the source.
+2. Return to **Documents → Import document** and select `d06_greek.docx` from the Media Library.
+3. Preview the new draft and check the Greek text before publishing.
+
+The demo uses synthetic documents, a temporary Documents post type and the plugin from `main`. [Review the demo configuration](docs/README.md#playground-revisions) before recording acceptance results. PDF conversion requires a separate Python service.
 
 ## Install on staging
 
@@ -28,6 +32,8 @@ wp --path=/path/to/wordpress tdpub system_health
 On multisite, include the target site's `--url` and activate per site. Resolve blocking health checks before importing.
 
 ## Editorial workflow
+
+Before importing restricted material, verify who can open the original file by direct URL. Saving a draft does not guarantee attachment privacy. See the [security policy](SECURITY.md#deployment-boundaries).
 
 1. **Import.** Open **Documents → Import document**. Drop a file to match one editable current document by exact title and language. For a changed title, choose **Upload new version** beside the original document instead. Browsing and Media Library selection are also available.
 2. **Review.** Compare the draft with the original. Check tables, lists, images, footnotes and flagged content. The contents list follows saved heading blocks, using H2–H4 by default.
@@ -46,4 +52,4 @@ Publishing a new revision keeps the earlier source file accessible. Confirm that
 | Presentation | [Document template](technical-document-publisher/templates/single-technical-document.php) · [Contents](technical-document-publisher/includes/Toc.php) |
 | Publishing | [Version lifecycle](technical-document-publisher/includes/Lifecycle.php) · [Public URLs](technical-document-publisher/includes/Frontend.php) |
 
-[Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Tests](tests/) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Licence](LICENSE)
+[Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Run the tests](docs/README.md#reproduce-the-release-checks) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Licence](LICENSE)

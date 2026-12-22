@@ -17,4 +17,8 @@ python3 -m pytest -q tests/python
 bash tools/build.sh
 ```
 
-The [Playground blueprint](../tests/playground/blueprint.json) pins a reviewed source revision. Update its Git reference and all raw fixture URLs together for future release tests. Never use real source documents in public fixtures.
+## Playground revisions
+
+The [blueprint](../tests/playground/blueprint.json) installs the plugin from `main`, uses the latest WordPress release and downloads synthetic fixtures from a fixed commit. A successful demo alone cannot identify the tested build.
+
+For a reproducible review, pin the plugin reference and WordPress version in a separate review blueprint. Record its URL, the plugin commit, the fixture commit and the PHP and WordPress versions with the results. Keep real documents out of public fixtures.

@@ -1,0 +1,17 @@
+name: safari-upload-diagnostic
+on: { push: { branches: [claude/fervent-rubin-9miohy] } }
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: macos-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3' }
+      - run: sudo safaridriver --enable
+      - run: |
+          mkdir w; cp page.html echo.php w/
+          php -S 127.0.0.1:8090 -t w > php.log 2>&1 &
+          sleep 1
+          node probe.cjs; tail -20 php.log

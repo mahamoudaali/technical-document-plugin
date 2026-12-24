@@ -336,6 +336,26 @@ def main(out):
     # ---- d10: Strong character style, heading with bold direct formatting, list inside heading style fallback -------------------
     build(P('d10_styles.docx'), para('Styled', 'HeadingNoNum') + para(r('character style bold', rstyle='Strong') + r(' and normal.')) + para('A quote', 'Quote'))
 
+    # d11..d13: headings made by formatting only. Invented text; the constructs are the ones official Greek templates use.
+    B = lambda t: para(r(t, b=True))
+    body = [B('ΟΔΗΓΟΣ ΣΥΜΠΛΗΡΩΣΗΣ'), B('ΑΙΤΗΣΗΣ ΕΠΙΣΚΕΥΗΣ'), para('Εισαγωγή', 'Heading1'), para('Ο οδηγός εξηγεί τα πεδία.'), para('Πεδία', 'Heading1')]
+    for name in ('Α: Στοιχεία αιτούντος', 'Β: Στοιχεία κτιρίου', 'Ζ. Χρονοδιάγραμμα', 'Η. Κόστος', 'Θ: Δόσεις', 'Ι: Συνημμένα', 'Κ: Υπογραφή'):
+        body += [B(name), para(r(name[0] + '.1 Πεδίο:', b=True) + r(' συμπληρώνεται από τον αιτούντα με τα στοιχεία του.')), B('Σύντομη έντονη γραμμή'), para('Κείμενο που ακολουθεί.')]
+    build(P('d11_visual_lettered.docx'), ''.join(body), footers=['Έντυπο Χ9_Οδ.1', 'Έκδοση 2.1', '- 3 -'])
+    build(P('d14_visual_under_plain_style.docx'), para('Τίτλος εγγράφου', 'Title') + para('Πεδία', 'HeadingNoNum') + B('Α. Πρώτο') + para('Κείμενο.') + B('Β. Δεύτερο') + para('Κείμενο.'))
+    rows = [row([cell(B(t)) for t in ('Α/Α', 'Β. ΕΛΕΓΧΟΣ ΤΩΝ ΕΡΓΑΣΙΩΝ', 'ΝΑΙ', 'ΟΧΙ')], header=True)]
+    for k, name in enumerate(('I. ΠΡΙΝ ΤΗΝ ΕΝΑΡΞΗ', 'ΙΙ. ΚΑΤΑ ΤΗ ΔΙΑΡΚΕΙΑ', 'IΙΙ. ΜΕΤΑ ΤΟ ΤΕΛΟΣ', 'ΙV. ΠΑΡΑΛΑΒΗ')):  # Greek and Latin I mixed on purpose
+        rows += [row([cell(B(name), span=3), cell('')]), row([cell(f'{k + 1}.'), cell(f'Ερώτηση ελέγχου {k + 1};'), cell(''), cell('')])]
+    form = table([row([cell(B('Α. ΣΤΟΙΧΕΙΑ ΕΡΓΟΥ'), span=2)]), row([cell(B('1. ΤΙΤΛΟΣ')), cell('')]), row([cell(B('2. ΤΟΠΟΘΕΣΙΑ')), cell('')])]) + para('') \
+        + table([row([cell(B('3. ΚΑΤΗΓΟΡΙΑ ΕΡΓΟΥ'), span=2)]), row([cell('1. Μικρό'), cell('')]), row([cell('2. Μεγάλο'), cell('')])]) + para('') \
+        + table([row([cell(B('4. ΤΡΟΠΟΣ ΑΝΑΘΕΣΗΣ'), span=2)]), row([cell('4.1 Ανοιχτός'), cell('')])]) + para('')
+    build(P('d12_visual_form.docx'), para(r('ΛΙΣΤΑ ΕΛΕΓΧΟΥ ΕΡΓΑΣΙΩΝ', b=True), extra='<w:outlineLvl w:val="0"/>') + form + table(rows), core_title='Παλιό πρότυπο', footers=['Έκδοση: 1.4 - 2 -'])
+    build(P('d13_visual_decision.docx'), table([row([cell(B('ΣΧΕΔΙΟ ΑΠΟΦΑΣΗΣ ΕΠΙΣΚΕΥΗΣ'), span=3)]), row([cell(''), cell(''), cell('')])])
+          + para(r('Αποφασίζουμε', b=True), extra='<w:outlineLvl w:val="0"/>') + para('την επισκευή του κτιρίου ως εξής.')
+          + B('Α. ΑΝΤΙΚΕΙΜΕΝΟ') + para('Περιγραφή των εργασιών.') + B('Αναλυτική περιγραφή εργασιών') + para('Βάψιμο και στέγη.')
+          + B('Β. ΚΟΣΤΟΣ') + para('Το κόστος καλύπτεται από τον προϋπολογισμό.') + B('ΠΑΡΑΡΤΗΜΑ Α: ΠΙΝΑΚΕΣ') + B('Πίνακας Α.1 - Υλικά')
+          + table([row([cell(B('Υλικό')), cell(B('Ποσότητα'))]), row([cell('Χρώμα'), cell('10')])]) + para('Ο/Η <ΝΟΜΙΜΟΣ ΕΚΠΡΟΣΩΠΟΣ>'), footers=['Έκδοση 1.1', 'Έκδοση 1.2'])
+
     # ============================ malicious / broken files ============================================================================
     # m01: XXE / entity expansion
     xxe = f'<?xml version="1.0"?><!DOCTYPE d [<!ENTITY x SYSTEM "file:///etc/passwd">]><w:document xmlns:w="{W}"><w:body><w:p><w:r><w:t>&x;</w:t></w:r></w:p></w:body></w:document>'

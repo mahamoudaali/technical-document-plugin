@@ -17,7 +17,7 @@ if ( defined( 'TDPUB_REMOVE_ALL_DATA' ) && TDPUB_REMOVE_ALL_DATA ) {
 		foreach ( array( 'jobs', 'audit', 'locks' ) as $t ) {
 			$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}tdpub_{$t}" ); // phpcs:ignore
 		}
-		foreach ( array( 'tdpub_settings', 'tdpub_service_secret', 'tdpub_db_version', 'tdpub_caps', 'tdpub_flush' ) as $o ) {
+		foreach ( array( 'tdpub_settings', 'tdpub_service_secret', 'tdpub_db_version', 'tdpub_caps', 'tdpub_flush', 'tdpub_cli_seen' ) as $o ) {
 			delete_option( $o );
 		}
 		foreach ( wp_roles()->role_objects as $role ) {

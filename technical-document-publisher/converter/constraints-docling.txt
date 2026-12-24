@@ -19,7 +19,7 @@ docling-ibm-models==4.0.5
 docling-parse==7.29.1
 docling-slim==2.159.0
 et_xmlfile==2.0.0
-Faker==40.69.0
+Faker==40.83.0
 filelock==4.6.1
 filetype==1.2.0
 fsspec==2026.9.0

@@ -37,6 +37,33 @@ To add an older file, choose **Upload new version**, import it, check the lower 
 
 Publishing a new revision keeps the earlier source file accessible. Confirm that both the current and previous originals are suitable for publication.
 
+## Screenshots
+
+Captured from the Playground demo with synthetic documents.
+
+| Import screen | Draft preview |
+| --- | --- |
+| ![Import screen with file drop zone, language and document matching options](docs/images/import-screen.png) | ![Draft preview showing the publication table and version history](docs/images/draft-preview.png) |
+
+## Release status
+
+| Stage | Status |
+| --- | --- |
+| Demonstration | The Playground link above runs `main` with synthetic data. It is not a test environment for real documents. |
+| Release candidate | 1.3.0-rc2 is offered for staging review. No GitHub release or tag has been published. |
+| Production | Not approved. The [readiness review](docs/assurance/GOVERNMENT_READINESS_REVIEW.md#7-go--no-go-for-staging) sets conditions for staging and further conditions for production. |
+
+## Supported environments
+
+| Component | Requirement |
+| --- | --- |
+| WordPress | 6.2 or later, single site or multisite (activated per site) |
+| PHP | 8.0 or later. CI checks syntax on 8.0 to 8.4. |
+| PHP extensions | ZIP, DOM, XMLReader, mbstring, fileinfo; an image editor such as GD |
+| PDF conversion (optional) | Python process or internal HTTP service. CI tests Python 3.12. |
+
+Tested combinations are listed in the [compatibility matrix](docs/assurance/COMPATIBILITY_MATRIX.md). Results apply only to the builds named there.
+
 ## Developer guide
 
 | Area | Implementation |
@@ -46,4 +73,45 @@ Publishing a new revision keeps the earlier source file accessible. Confirm that
 | Presentation | [Document template](technical-document-publisher/templates/single-technical-document.php) · [Contents](technical-document-publisher/includes/Toc.php) |
 | Publishing | [Version lifecycle](technical-document-publisher/includes/Lifecycle.php) · [Public URLs](technical-document-publisher/includes/Frontend.php) |
 
-[Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Tests](tests/) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Licence](LICENSE) · [Maintainer](AUTHORS.md)
+## Architecture
+
+WordPress handles intake, the job queue, review, publication and page rendering. A built-in PHP reader converts DOCX files. PDF files go to a separate Python converter, so parser failures stay outside the web request. Both paths produce the same validated intermediate format, which is compiled into core Gutenberg blocks. See the [architecture](docs/engineering/ARCHITECTURE.md) and [design decisions](docs/engineering/DECISIONS.md).
+
+## Testing
+
+Run from the repository root with Node.js, PHP and Python. The [documentation index](docs/README.md#reproduce-the-release-checks) lists prerequisites.
+
+```sh
+node --test tests/js/import.test.cjs
+python3 tests/docx/test_reader.py
+python3 -m pytest -q tests/python
+bash tools/build.sh
+```
+
+`test_reader.py` needs the generated fixtures. Running `tests/docx/generate_docx.py` rewrites the committed files, so restore them before committing. WordPress integration and browser suites need a disposable site and are not part of CI. The [test workflow](.github/workflows/tests.yml) shows what runs on each push.
+
+## Security
+
+Report vulnerabilities through a [private advisory](https://github.com/mahamoudaali/technical-document-plugin/security/advisories/new), not a public issue. The [security policy](SECURITY.md) describes scope and deployment boundaries.
+
+## Known limitations
+
+- PDF import needs the optional converter, which does not run in the Playground demo. Scanned documents are not read (OCR is out of scope).
+- Conversion needs editorial review. Check headings, tables, lists, images and footnotes against the original.
+- A draft does not make its attachment private. A direct file URL may remain reachable.
+- WPML, the production government theme and screen-reader use have not been verified. See [accessibility conformance](docs/assurance/ACCESSIBILITY_CONFORMANCE.md).
+- The review is internal engineering assurance, not a penetration test or independent audit.
+
+## Documentation
+
+| Reader | Start with |
+| --- | --- |
+| Platform administrator | [Installation](docs/operations/INSTALLATION.md) · [Administrator guide](docs/operations/ADMINISTRATOR_GUIDE.md) · [Upgrade and rollback](docs/operations/UPGRADE_AND_ROLLBACK.md) |
+| Architect or assessor | [Architecture](docs/engineering/ARCHITECTURE.md) · [Threat model](docs/engineering/THREAT_MODEL.md) · [Deployment checklist](GOVCY-CHECKLIST.md) |
+| Contributor | [Contributing](CONTRIBUTING.md) · [Repository governance](docs/engineering/REPOSITORY_GOVERNANCE.md) · [Changelog](CHANGELOG.md) |
+
+[All documentation](docs/README.md)
+
+## Licence and maintainer
+
+Licensed under [GPL-2.0-or-later](LICENSE); bundled components are listed in [third-party notices](THIRD_PARTY_NOTICES.md). Maintained by Mahmoud Ali; see [authors and contributions](AUTHORS.md).

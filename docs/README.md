@@ -4,7 +4,7 @@ Start with the [installation guide](operations/INSTALLATION.md), [administrator 
 
 - [Operations](operations/) covers hosting, preflight, deployment and rollback.
 - [Engineering](engineering/) includes the [release history](engineering/RELEASE_HISTORY.md) and describes the data model, design decisions, privacy and trust boundaries.
-- [Assurance](assurance/) contains acceptance criteria, test plans and historical evidence. Results apply only to the builds and environments named in each report.
+- [Assurance](assurance/) contains acceptance criteria, test plans and historical evidence. Results apply only to the builds and environments named in each report. Some reports cite `evidence/` and `release/` artefacts that are not stored in this repository.
 
 ## Reproduce the release checks
 

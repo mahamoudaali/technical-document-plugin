@@ -262,6 +262,15 @@ t( 'VER-12', 'accents, case, final sigma and punctuation do not matter; letters 
 /* ---------- metadata ---------- */
 $x = $go( 'Dates', '1.0', 'd1', $B, array( 'pdf' => array( 'created' => '2019-05-04' ) ) );
 t( 'MET-1', 'the PDF creation date is not presented as the official date', isset( $x['post_id'] ) && false === strpos( (string) Lifecycle::meta( $x['post_id'], 'pub_date' ), '2019' ), Lifecycle::meta( $x['post_id'] ?? 0, 'pub_date' ) );
+/* ---------- tables ---------- */
+$cells = static fn( $n ) => array_map( static fn( $i ) => array( 'runs' => run_( "c$i" ) ), range( 1, $n ) );
+$html  = ( new TechDocPublisher\BlockCompiler() )->compile( array( 'footnotes' => array(), 'blocks' => array(
+	array( 'type' => 'table', 'header_rows' => 1, 'rows' => array( $cells( 2 ) ) ),
+	array( 'type' => 'table', 'header_rows' => 1, 'rows' => array( $cells( 8 ), $cells( 8 ) ) ),
+) ), array(), 'el' );
+$html  = is_array( $html ) ? implode( "\n", array_filter( $html, 'is_string' ) ) : $html;
+t( 'TAB-1', 'a table with header rows only has body rows, as the editor requires', false === strpos( $html, '<tbody></tbody>' ) && 1 === substr_count( $html, '<thead>' ), $html );
+t( 'TAB-2', 'a table with many columns follows its content', 1 === substr_count( $html, '{"hasFixedLayout":false}' ) && 1 === substr_count( $html, 'has-fixed-layout' ), $html );
 wipe();
 wp_delete_user( $other );
 delete_option( Settings::OPT );

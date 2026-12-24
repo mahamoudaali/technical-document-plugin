@@ -17,7 +17,9 @@ http.createServer((q, r) => { const cors = { 'Access-Control-Allow-Origin': '*' 
     chosen: `fd.append('file', file); fd.append('lang','en');`,
     'in memory': `fd.append('file', new File([await file.arrayBuffer()], file.name, { type: file.type })); fd.append('lang','en');`,
     'no file': `fd.append('lang','en');`,
+    'chosen, read first': `await file.arrayBuffer(); fd.append('file', file); fd.append('lang','en');`,
+    'chosen, as Blob copy': `fd.append('file', file.slice(0, file.size, file.type), file.name); fd.append('lang','en');`,
   })) for (const url of ['http://127.0.0.1:8090/echo.php', 'http://127.0.0.1:8091/'])
-    console.log(n, url, JSON.stringify(await run(make + `const r = await fetch('${url}', { method: 'POST', body: fd }); return [file.size, await r.text()];`)));
+    console.log(n, url, JSON.stringify(await run(make + `const r = await fetch('${url}', { method: 'POST', body: fd, signal: AbortSignal.timeout(8000) }); return [file.size, await r.text()];`)));
   await call('DELETE', at); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

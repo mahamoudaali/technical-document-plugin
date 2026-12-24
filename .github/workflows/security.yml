@@ -26,6 +26,10 @@ jobs:
       - run: pip-audit -r technical-document-publisher/converter/constraints-docling.txt --no-deps --disable-pip
   secrets:
     runs-on: ubuntu-latest
+    # gitleaks-action's pull-request path reads GET /repos/{o}/{r}/pulls/{n}/commits to build the commit
+    # range it scans; on a private repository that needs pull-requests: read, which the workflow-level
+    # `contents: read` does not cover. Read only -- the action is not meant to write to the pull request.
+    permissions: { contents: read, pull-requests: read }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 0 }

@@ -180,27 +180,79 @@ final class ConverterClient {
 		return self::unzip_safe( $tmpz, $out );
 	}
 
-	/** Extract only ir.json and images/img-NNNN.png; reject anything else (zip-slip, oversized). */
+	/**
+	 * Expansion budget for a conversion response: generous against the source document, bounded against the host.
+	 * Derived from the configured upload limit so raising or lowering that limit moves this with it.
+	 */
+	public static function max_expanded_bytes() {
+		$mb = (int) Settings::get( 'max_upload_mb' );
+		return (int) max( 64 * 1048576, min( 512 * 1048576, $mb * 8 * 1048576 ) );
+	}
+
+	/**
+	 * Extract only ir.json and images/img-NNNN.png; reject anything else (zip-slip, oversized).
+	 *
+	 * The entry's declared size is a claim by the sender, so it is used only as a cheap early rejection. The budget
+	 * that matters is enforced on the bytes actually read, streamed in chunks, so an archive that understates its
+	 * sizes cannot expand past the limit and never has to be held in memory whole.
+	 */
 	public static function unzip_safe( $zip, $out ) {
 		$z = new \ZipArchive();
 		if ( true !== $z->open( $zip ) ) {
 			return self::err( 'BAD_RESPONSE', __( 'The conversion service returned an invalid archive.', 'technical-document-publisher' ), true );
 		}
 		wp_mkdir_p( $out . '/images' );
-		$total = 0;
+		$budget    = self::max_expanded_bytes();
+		$declared  = 0;
+		$extracted = 0;
 		for ( $i = 0; $i < $z->numFiles; $i++ ) {
-			$st = $z->statIndex( $i );
-			$n  = $st['name'];
-			$total += $st['size'];
-			if ( ! preg_match( '#^(ir\.json|images/img-\d{4}\.png)$#', $n ) || $total > 512 * 1048576 ) {
+			$st        = $z->statIndex( $i );
+			$n         = $st['name'];
+			$declared += (int) $st['size'];
+			if ( ! preg_match( '#^(ir\.json|images/img-\d{4}\.png)$#', $n ) || $declared > $budget ) {
 				$z->close();
 				return self::err( 'BAD_RESPONSE', __( 'The conversion service returned unexpected files.', 'technical-document-publisher' ) );
 			}
-			file_put_contents( $out . '/' . $n, $z->getFromIndex( $i ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			$written = self::copy_entry( $z, $i, $out . '/' . $n, $budget - $extracted );
+			if ( is_wp_error( $written ) ) {
+				$z->close();
+				@unlink( $out . '/' . $n ); // phpcs:ignore
+				return $written;
+			}
+			$extracted += $written;
 		}
 		$z->close();
 		@unlink( $zip ); // phpcs:ignore
 		return true;
+	}
+
+	/** Stream one archive entry to disk, stopping as soon as it exceeds $allowance. @return int|\WP_Error bytes written */
+	private static function copy_entry( \ZipArchive $z, $index, $dest, $allowance ) {
+		$in = $z->getStream( $z->getNameIndex( $index ) );
+		if ( ! $in ) {
+			return self::err( 'BAD_RESPONSE', __( 'The conversion service returned an unreadable archive.', 'technical-document-publisher' ), true );
+		}
+		$fh = fopen( $dest, 'wb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		if ( ! $fh ) {
+			fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			return self::err( 'INTERNAL_ERROR', __( 'The conversion result could not be written to disk.', 'technical-document-publisher' ), true );
+		}
+		$written = 0;
+		while ( ! feof( $in ) ) {
+			$chunk = fread( $in, 262144 ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			if ( '' === $chunk || false === $chunk ) {
+				break;
+			}
+			$written += strlen( $chunk );
+			if ( $written > $allowance || false === fwrite( $fh, $chunk ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+				fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+				return self::err( 'BAD_RESPONSE', __( 'The conversion service returned more data than allowed.', 'technical-document-publisher' ) );
+			}
+		}
+		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		return $written;
 	}
 
 	/** Remove converter job directories and temp files abandoned by a killed process (older than $max_age seconds). */

@@ -212,7 +212,7 @@ final class Admin {
 		echo '</table><p><button type="submit" class="button button-primary" id="tdp-go">' . esc_html__( 'Start import', 'technical-document-publisher' ) . '</button></p></form>';
 		echo '<div id="tdp-status" role="status" aria-live="polite" class="tdp-status"></div>';
 		echo '<h2>' . esc_html__( 'Recent imports', 'technical-document-publisher' ) . '</h2><table class="widefat striped"><thead><tr><th>#</th><th>' . esc_html__( 'Status', 'technical-document-publisher' ) . '</th><th>' . esc_html__( 'Language', 'technical-document-publisher' ) . '</th><th>' . esc_html__( 'Message', 'technical-document-publisher' ) . '</th><th>' . esc_html__( 'Draft', 'technical-document-publisher' ) . '</th></tr></thead><tbody>';
-		foreach ( Jobs::recent( 20 ) as $j ) {
+		foreach ( Jobs::recent( 20, current_user_can( 'edit_others_posts' ) ? 0 : get_current_user_id() ) as $j ) {
 			$link = $j['post_id'] ? '<a href="' . esc_url( get_edit_post_link( (int) $j['post_id'], 'raw' ) ) . '">' . esc_html__( 'Review', 'technical-document-publisher' ) . '</a>' : '';
 			echo '<tr><td>' . (int) $j['id'] . '</td><td>' . esc_html( $j['status'] ) . '</td><td>' . esc_html( $j['lang'] ) . '</td><td>' . esc_html( $j['error_code'] . ' ' . $j['message'] ) . '</td><td>' . $link . '</td></tr>'; // phpcs:ignore
 		}

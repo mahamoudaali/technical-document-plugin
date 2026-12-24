@@ -191,7 +191,13 @@ final class Lifecycle {
 			}
 			$base = (int) self::meta( $post_id, 'base_id' );
 			if ( $base && 'draft' === self::meta( $post_id, 'lifecycle' ) ) {
-				$conflict = ! $cur || $base !== (int) $cur->ID;
+				// "No current version in this family" is a conflict for a FRESH import: the page it was based on has gone,
+				// so publishing would guess at the family's state. It is NOT a conflict for a version that was itself the
+				// current one and was withdrawn -- the family has no current version precisely BECAUSE this post left it,
+				// and re-publishing it is the documented rollback. A publication stamp separates the two cases: only a
+				// version that has already been published in this family carries one.
+				$restoring = (int) self::meta( $post_id, 'published_gmt' ) > 0;
+				$conflict  = ( ! $cur && ! $restoring ) || ( $cur && $base !== (int) $cur->ID );
 				foreach ( self::versions( $fam, $lang, null, array( 'posts_per_page' => -1 ) ) as $other ) {
 					if ( (int) $other->ID !== (int) $post_id && self::meta( $other->ID, 'version' ) === self::meta( $post_id, 'version' ) ) {
 						$conflict = true;

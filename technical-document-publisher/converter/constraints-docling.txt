@@ -41,7 +41,7 @@ langcodes==3.5.1
 latex2mathml==3.81.1
 lxml==6.2.1
 mail-parser==4.15.0
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
 marko==2.2.6
 MarkupSafe==3.0.4
 mdurl==0.1.2

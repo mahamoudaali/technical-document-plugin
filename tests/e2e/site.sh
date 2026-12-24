@@ -27,4 +27,7 @@ open(site + '/wp-content/mu-plugins/tdp-test-cpt.php', 'w').write(step['data'])
 PY
 ln -s "$repo/technical-document-publisher" "$dir/wp-content/plugins/technical-document-publisher"
 wp plugin activate technical-document-publisher
-wp eval 'update_option( TechDocPublisher\Settings::OPT, array( "pdf_engine" => "browser", "max_upload_mb" => 50 ) );'
+# PDF_ENGINE=default leaves the plugin as installed: the suites in tests/wp and tests/security choose their own settings.
+if [ "${PDF_ENGINE:-browser}" = browser ]; then
+  wp eval 'update_option( TechDocPublisher\Settings::OPT, array( "pdf_engine" => "browser", "max_upload_mb" => 50 ) );'
+fi

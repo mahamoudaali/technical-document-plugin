@@ -120,9 +120,10 @@ final class Health {
 		} else {
 			self::add( 'db_charset', $g, 'Character set', self::PASS, 'SQLite stores UTF-8', '' );
 		}
-		$lock = Lock::acquire( 'tdp-health-probe', 5 );
+		$probe = 'tdp-health-probe-' . wp_generate_uuid4(); // its own name: two people importing at once must not fail each other's check
+		$lock  = Lock::acquire( $probe, 5 );
 		if ( $lock ) {
-			Lock::release( 'tdp-health-probe', $lock );
+			Lock::release( $probe, $lock );
 			self::add( 'db_lock', $g, 'Publication lock (atomic primary-key lock)', self::PASS, 'acquire/release works', '', true );
 		} else {
 			self::add( 'db_lock', $g, 'Publication lock (atomic primary-key lock)', self::FAIL, 'could not acquire a probe lock', 'Check database write access.', true );

@@ -4,7 +4,7 @@
  *   wp eval-file tests/wp/run_rc2.php --user=admin --allow-root
  * Real DB, real filesystem, real loopback HTTP; no mocks.
  */
-use TechDocPublisher\{Lifecycle, Settings, Jobs, Health, PrivateStorage, Migrator, Media, ConverterClient};
+use TechDocPublisher\{Lifecycle, Settings, Jobs, Health, Lock, PrivateStorage, Migrator, Media, ConverterClient};
 
 define( 'TDPUB_TESTING', true );
 define( 'FIXD', getenv( 'TDP_FIX' ) ?: '/home/user/technical-document-publisher/tests/fixtures/pdf' );
@@ -183,6 +183,12 @@ update_option( Settings::OPT, $opt0 );
 Health::forget();
 $sum = Health::summary( $rep['checks'] );
 t( 'HLT-7', 'summary counts add up', array_sum( $sum ) === count( $rep['checks'] ) );
+
+// ---------- two people at once: the lock check of one request must not fail because another request is making the same check
+$held = Lock::acquire( 'tdp-health-probe', 30 );
+$both = array_values( array_filter( Health::run( false ), static function ( $row ) { return 'db_lock' === $row['id']; } ) );
+t( 'HLT-9', 'a lock check that runs in another request at the same moment does not disable importing', $held && 'PASS' === ( $both[0]['status'] ?? '' ) && ! (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}tdpub_locks WHERE lock_key LIKE 'tdp-health-probe-%'" ), wp_json_encode( $both ) );
+Lock::release( 'tdp-health-probe', $held );
 
 // ---------- auth probe against an unconfigured service never leaks and returns WP_Error
 t( 'HLT-8', 'auth_probe without HTTP transport is a clean WP_Error', is_wp_error( ConverterClient::auth_probe() ) );

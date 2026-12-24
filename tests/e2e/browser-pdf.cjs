@@ -153,11 +153,19 @@ async function family( admin, visitor, d ) {
 		} );
 		check( 'B3', `${ n }: earlier edition has its own page, its own file and a link back`, got.sha === sha( d.old ) && got.back.includes( second.url ), got );
 	}
-	const before = await ( await screen( p ), count( p ) );
-	const again = await submit( p, d.old );
-	check( 'C1', `${ n }: the same file again is refused and changes nothing`, ! again.ok && /already imported|ήδη εισαχθεί/.test( again.text ) && before === await count( p ), again );
 	await p.close();
 	await v.close();
+}
+
+/** Counts what exists on the whole site, so nothing else may run beside it. */
+async function duplicates( admin ) {
+	const p = await tab( admin );
+	for ( const d of set ) {
+		const before = await ( await screen( p ), count( p ) );
+		const again = await submit( p, d.old ), after = await count( p );
+		check( 'C1', `${ d.name }: the same file again is refused and changes nothing`, ! again.ok && /already imported|ήδη εισαχθεί/.test( again.text ) && before === after, { again, before, after } );
+	}
+	await p.close();
 }
 
 /** An edition that arrives after a newer one. */
@@ -244,6 +252,7 @@ async function refusals( admin, tmp ) {
 	};
 	if ( ! process.argv.includes( '--only-refusals' ) ) {
 		await Promise.all( released ? [ line() ] : [ line(), line(), line() ] ); // families do not depend on each other
+		await guard( 'C1', duplicates( admin ) );
 	}
 	if ( ! released && ! process.argv.includes( '--only-families' ) ) {
 		await guard( 'C2', lateEdition( admin, visitor ) );

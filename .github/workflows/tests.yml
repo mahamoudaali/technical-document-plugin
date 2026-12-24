@@ -162,6 +162,8 @@ jobs:
           PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8081 -t "$RUNNER_TEMP/site" > "$RUNNER_TEMP/server.log" 2>&1 &
           sleep 2
           BASE=http://127.0.0.1:8081 BROWSER=safari node tests/e2e/browser-pdf.cjs
+      - if: failure()
+        run: grep -vE 'Accepted|Closing|\[200\]|\[30[0-9]\]' "$RUNNER_TEMP/server.log" | tail -60 # an invented set, so nothing private
   package:
     if: ${{ !failure() && !cancelled() }} # a job that was skipped on purpose is no obstacle; a failed one is
     runs-on: ubuntu-latest

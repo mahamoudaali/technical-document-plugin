@@ -7,6 +7,7 @@
  *
  * Safari 27.2 cannot read a file that safaridriver chose: even on an empty page it reports NotReadableError and sends an empty
  * request. For Safari the page therefore builds the same file from its bytes. The file dialog of macOS stays untested.
+ * Safari also answers "no" to every question of a page while it is driven, so confirm() is answered in the page.
  */
 const { spawn } = require( 'child_process' );
 const fs = require( 'fs' ), path = require( 'path' );
@@ -67,7 +68,7 @@ exports.launch = async ( name ) => {
 			got[ 0 ].forEach( ( url ) => seen.request.forEach( ( f ) => f( { url: () => url } ) ) );
 			got[ 1 ].forEach( ( message ) => seen.pageerror.forEach( ( f ) => f( { message } ) ) );
 		};
-		const listen = () => script( '() => { performance.setResourceTimingBufferSize( 5000 ); window.tdpErrors = []; addEventListener( "error", ( e ) => e.message && window.tdpErrors.push( e.message ) ); addEventListener( "unhandledrejection", ( e ) => window.tdpErrors.push( String( e.reason ) ) ); }', [] );
+		const listen = () => script( '() => { performance.setResourceTimingBufferSize( 5000 ); window.tdpErrors = []; addEventListener( "error", ( e ) => e.message && window.tdpErrors.push( e.message ) ); addEventListener( "unhandledrejection", ( e ) => window.tdpErrors.push( String( e.reason ) ) ); }', [] ).then( () => safari && script( '() => { window.confirm = () => true; }', [] ) );
 		const page = {
 			setDefaultTimeout() {},
 			on: ( event, f ) => seen[ event ]?.push( f ),
@@ -80,13 +81,14 @@ exports.launch = async ( name ) => {
 				return { status: () => status };
 			} ),
 			url: () => page.address,
+			where: () => page.evaluate( () => JSON.stringify( [ location.href, document.readyState, document.title, typeof window.TDPUB, document.getElementById( 'tdp-status' )?.outerHTML, document.body?.innerText.slice( 0, 300 ), window.tdpErrors ] ) ).catch( ( e ) => e.message ),
 			async until( f, arg, timeout = 30000 ) {
 				for ( const end = Date.now() + timeout; ; await pause( 100 ) ) {
 					if ( await page.evaluate( f, arg ).catch( () => false ) ) {
 						return true;
 					}
 					if ( Date.now() > end ) {
-						throw new Error( `timeout: ${ JSON.stringify( arg ) || f }` );
+						throw new Error( `timeout: ${ JSON.stringify( arg ) || f } on ${ await page.where() }` );
 					}
 				}
 			},

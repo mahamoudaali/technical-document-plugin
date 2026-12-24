@@ -44,7 +44,14 @@ async function tab( context ) {
 	p.on( 'dialog', ( d ) => d.accept() );
 	return p;
 }
-const screen = ( p ) => p.goto( `${ BASE }/wp-admin/edit.php?post_type=document&page=tdpub-import` );
+const screen = async ( p ) => {
+	const answer = await p.goto( `${ BASE }/wp-admin/edit.php?post_type=document&page=tdpub-import` );
+	const state = await p.evaluate( () => ( window.TDPUB ? '' : `${ location.href } ${ document.readyState } ${ document.title } ${ document.body.innerText.slice( 0, 300 ) }` ) );
+	if ( state ) {
+		throw new Error( `the import screen did not load: ${ state }` );
+	}
+	return answer;
+};
 
 /** Import through the screen. */
 async function submit( p, file, { before } = {} ) {

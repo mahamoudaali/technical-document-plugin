@@ -123,7 +123,7 @@ final class Admin {
 		$pdf = PdfEngine::status();
 		echo '<div class="wrap"><h1>' . esc_html__( 'Technical Document Publisher', 'technical-document-publisher' ) . '</h1>';
 		echo '<h2>' . esc_html__( 'Word (.docx) import', 'technical-document-publisher' ) . '</h2><p>' . esc_html__( 'Ready. Word files are read directly by WordPress and need no extra software.', 'technical-document-publisher' ) . '</p>';
-		echo '<h2 id="tdp-pdf-heading">' . esc_html__( 'PDF conversion', 'technical-document-publisher' ) . '</h2><table class="widefat striped" id="tdp-pdf-status" aria-labelledby="tdp-pdf-heading" style="max-width:48em"><tbody>';
+		echo '<h2 id="tdp-pdf-heading">' . esc_html__( 'PDF conversion', 'technical-document-publisher' ) . '</h2><table class="widefat striped" id="tdp-pdf-status" aria-labelledby="tdp-pdf-heading"><tbody>';
 		foreach ( array(
 			__( 'Status', 'technical-document-publisher' ) => $pdf['ok'] ? __( 'Available', 'technical-document-publisher' ) : __( 'Not available', 'technical-document-publisher' ),
 			__( 'Engine', 'technical-document-publisher' ) => $pdf['label'],

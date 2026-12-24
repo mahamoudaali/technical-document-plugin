@@ -113,6 +113,11 @@ export function readTags( tree ) {
 			next = { ...ctx, cell: { table: ctx.table.id, row: ctx.table.row, col: ctx.table.col, th: role === 'TH' } };
 		} else if ( role === 'Note' ) {
 			next = { ...ctx, note: true };
+		} else if ( role === 'LI' ) {
+			next = { ...ctx, item: { label: false, printed: false }, inLabel: false };
+		} else if ( role === 'Lbl' && ctx.item ) {
+			ctx.item.label = true;
+			next = { ...ctx, inLabel: true };
 		}
 		( node.children || [] ).forEach( ( c ) => walk( c, next ) );
 	};
@@ -158,6 +163,10 @@ function readItems( content, page, base, tags, links ) {
 			name = ''; // the font was not needed for drawing; weight is then unknown, not assumed
 		}
 		const owner = [ ...stack ].reverse().find( ( s ) => s.id && tags.has( s.id ) );
+		const tag = owner ? tags.get( owner.id ) : null;
+		if ( tag?.inLabel && text.trim() ) {
+			tag.item.printed = true; // the bullet or number is text, so the text itself shows where the item starts
+		}
 		const w = it.width;
 		const x0 = m[ 4 ], y = m[ 5 ];
 		const box = upright
@@ -170,7 +179,7 @@ function readItems( content, page, base, tags, links ) {
 			bold: BOLD.test( name ), italic: ITALIC.test( name ),
 			href: link ? link.url : null,
 			artifact: stack.some( ( s ) => s.tag === 'Artifact' ),
-			tag: owner ? tags.get( owner.id ) : null,
+			tag,
 		} );
 	}
 	return { items, rotated };

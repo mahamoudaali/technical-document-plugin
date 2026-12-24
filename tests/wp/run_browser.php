@@ -234,7 +234,10 @@ $cur = static function () use ( $fam ) {
 $r = $pub( $two );
 t( 'VER-4', 'after publishing: 1.3 is current at the same address and 1.2 is in the history', ! is_wp_error( $r ) && $cur() === array( '1.3', $url, 1, array( (int) $one['post_id'] ) ), $cur() );
 $old = $go( 'Flood Plan', '1.1', 'v11', $A, $id_( 'F-1' ) );
-t( 'VER-5', 'an older edition is recognised as such before publishing', in_array( 'older_version', array_column( json_decode( Lifecycle::meta( $old['post_id'], 'review' ), true )['flags'], 'code' ), true ), Lifecycle::meta( $old['post_id'], 'review' ) );
+ob_start();
+TechDocPublisher\Admin::render_box( get_post( $old['post_id'] ) );
+$box = ob_get_clean();
+t( 'VER-5', 'the editor is told before publishing that this is an older edition', false !== strpos( $box, 'older edition will appear in version history' ) && false !== strpos( $box, '1.3' ), $box );
 $r = $pub( $old );
 $c = $cur();
 t( 'VER-5b', 'publishing it files it under older versions; 1.3 stays current', ! empty( $r['archived'] ) && '1.3' === $c[0] && $url === $c[1] && 1 === $c[2] && 2 === count( $c[3] ), array( $r, $c ) );

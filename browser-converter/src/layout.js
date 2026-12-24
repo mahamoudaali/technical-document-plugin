@@ -59,6 +59,8 @@ export function makeLine( items, page ) {
 		x0, x1, y0: Math.min( ...main.map( ( i ) => i.y0 ) ), y1: Math.max( ...main.map( ( i ) => i.y1 ) ),
 		bold: len( ( i ) => i.bold ) / total, italic: len( ( i ) => i.italic ) / total,
 		tagHeading: len( ( i ) => i.tag?.heading ) / total >= 0.6, note: len( ( i ) => i.tag?.note ) / total >= 0.6,
+		// Browsers and some office programs draw the bullet as a shape. Then only the tags say that a list item starts here.
+		item: vis[ 0 ].tag?.item?.label && ! vis[ 0 ].tag.item.printed && ! vis[ 0 ].tag.cell ? vis[ 0 ].tag.item : null,
 		artifact: vis.every( ( i ) => i.artifact ), shaded: shadedBehind( vis, page ),
 		gap: vis.reduce( ( g, i, k ) => ( k ? Math.max( g, i.x0 - vis[ k - 1 ].x1 ) : 0 ), 0 ),
 	};
@@ -250,7 +252,8 @@ export function groupLines( flow, body, headings ) {
 			continue;
 		}
 		const text = runsText( l.runs );
-		const marker = markerOf( text );
+		const drawn = l.item && ( ! prev || prev.item !== l.item );
+		const marker = markerOf( text ) || ( drawn ? { type: 'bullet', raw: '', length: 0, options: [] } : null );
 		const gap = prev && prev.page === l.page ? l.y0 - prev.y1 : Infinity;
 		const head = headings.get( l );
 		const isNote = ! head && ( l.note || ( l.underRule && l.size < 0.97 * body ) );
@@ -268,6 +271,8 @@ export function groupLines( flow, body, headings ) {
 			} else if ( marker && ! ( unfinished && /^([–—\-*·]|[^\d(].{0,2}\.)$/u.test( marker.raw ) && cur.role === 'paragraph' ) ) {
 				// A dash or "ν." that opens a line in the middle of a sentence is part of the sentence, not a list marker.
 				join = false;
+			} else if ( l.item && cur.lines[ 0 ].item === l.item ) {
+				join = sameSize;
 			} else if ( cur.role === 'paragraph' ) {
 				// A line that stopped well short of the right margin and ended a sentence closed its paragraph.
 				const shortEnd = last.x1 < right - 6 * l.size && endsParagraph( lastText );

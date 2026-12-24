@@ -49,3 +49,9 @@ test( 'limits', async () => {
 	await assert.rejects( read( 'guidelines_en.pdf', { chars: 50 } ), ( e ) => e.code === 'TEXT_TOO_LONG' );
 	await assert.rejects( read( 'guidelines_en_long.pdf', { millis: 1 } ), ( e ) => e.code === 'TIMEOUT' );
 } );
+
+test( 'bullets drawn as shapes become a list when the PDF is tagged', async () => {
+	const ir = await convert( pdfjs, new Uint8Array( await readFile( new URL( '../../demo/files/rooms-1.1.pdf', import.meta.url ) ) ), { options: NODE_OPTIONS } );
+	const list = ir.blocks.find( ( b ) => b.type === 'list' );
+	assert.deepEqual( list.items.map( ( i ) => text( i ) ), [ 'door opening of at least 90 centimetres', 'space for a wheelchair at every table', 'an accessible toilet on the same floor' ] );
+} );

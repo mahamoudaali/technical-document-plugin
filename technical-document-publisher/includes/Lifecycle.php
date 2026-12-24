@@ -109,10 +109,8 @@ final class Lifecycle {
 	}
 
 	public static function is_older( $id, $current_id ) {
-		return self::older_number( self::meta( $id, 'version' ), self::meta( $current_id, 'version' ) );
-	}
-
-	public static function older_number( $a, $b ) {
+		$a = self::meta( $id, 'version' );
+		$b = self::meta( $current_id, 'version' );
 		$number = '/^v?[0-9]+(?:\.[0-9]+)*$/i';
 		return preg_match( $number, $a ) && preg_match( $number, $b ) && version_compare( ltrim( $a, 'vV' ), ltrim( $b, 'vV' ), '<' );
 	}

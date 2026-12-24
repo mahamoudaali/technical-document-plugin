@@ -208,6 +208,11 @@ function readTags(tree) {
       next = { ...ctx, cell: { table: ctx.table.id, row: ctx.table.row, col: ctx.table.col, th: role === "TH" } };
     } else if (role === "Note") {
       next = { ...ctx, note: true };
+    } else if (role === "LI") {
+      next = { ...ctx, item: { label: false, printed: false }, inLabel: false };
+    } else if (role === "Lbl" && ctx.item) {
+      ctx.item.label = true;
+      next = { ...ctx, inLabel: true };
     }
     (node.children || []).forEach((c) => walk(c, next));
   };
@@ -251,6 +256,10 @@ function readItems(content, page, base, tags, links) {
       name = "";
     }
     const owner = [...stack].reverse().find((s) => s.id && tags.has(s.id));
+    const tag = owner ? tags.get(owner.id) : null;
+    if (tag?.inLabel && text.trim()) {
+      tag.item.printed = true;
+    }
     const w = it.width;
     const x0 = m[4], y = m[5];
     const box = upright ? { x0, x1: x0 + w, y0: y - 0.8 * size, y1: y + 0.2 * size } : { x0: Math.min(x0, x0 + m[0] / size * w), x1: Math.max(x0 + 0.2 * size, x0 + m[0] / size * w), y0: Math.min(y, y + m[1] / size * w), y1: Math.max(y, y + m[1] / size * w) };
@@ -266,7 +275,7 @@ function readItems(content, page, base, tags, links) {
       italic: ITALIC.test(name),
       href: link ? link.url : null,
       artifact: stack.some((s) => s.tag === "Artifact"),
-      tag: owner ? tags.get(owner.id) : null
+      tag
     });
   }
   return { items, rotated };
@@ -796,6 +805,8 @@ function makeLine(items, page) {
     italic: len((i) => i.italic) / total,
     tagHeading: len((i) => i.tag?.heading) / total >= 0.6,
     note: len((i) => i.tag?.note) / total >= 0.6,
+    // Browsers and some office programs draw the bullet as a shape. Then only the tags say that a list item starts here.
+    item: vis[0].tag?.item?.label && !vis[0].tag.item.printed && !vis[0].tag.cell ? vis[0].tag.item : null,
     artifact: vis.every((i) => i.artifact),
     shaded: shadedBehind(vis, page),
     gap: vis.reduce((g, i, k) => k ? Math.max(g, i.x0 - vis[k - 1].x1) : 0, 0)
@@ -966,7 +977,8 @@ function groupLines(flow, body, headings) {
       continue;
     }
     const text = runsText(l.runs);
-    const marker = markerOf(text);
+    const drawn = l.item && (!prev || prev.item !== l.item);
+    const marker = markerOf(text) || (drawn ? { type: "bullet", raw: "", length: 0, options: [] } : null);
     const gap = prev && prev.page === l.page ? l.y0 - prev.y1 : Infinity;
     const head = headings.get(l);
     const isNote = !head && (l.note || l.underRule && l.size < 0.97 * body);
@@ -983,6 +995,8 @@ function groupLines(flow, body, headings) {
         join2 = cur.role === "footnote" && !NOTE_RE.test(text);
       } else if (marker && !(unfinished && /^([–—\-*·]|[^\d(].{0,2}\.)$/u.test(marker.raw) && cur.role === "paragraph")) {
         join2 = false;
+      } else if (l.item && cur.lines[0].item === l.item) {
+        join2 = sameSize;
       } else if (cur.role === "paragraph") {
         const shortEnd = last.x1 < right - 6 * l.size && endsParagraph(lastText);
         const indented = l.x0 > cur.left + 1.2 * l.size && endsParagraph(lastText);

@@ -113,4 +113,4 @@ typing_extensions==4.16.0
 tzdata==2026.6
 urllib3==2.8.1
 websockets==17.4
-xlsxwriter==3.3.6
+xlsxwriter==3.3.7

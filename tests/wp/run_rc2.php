@@ -7,7 +7,7 @@
 use TechDocPublisher\{Lifecycle, Settings, Jobs, Health, Lock, PrivateStorage, Migrator, Media, ConverterClient};
 
 define( 'TDPUB_TESTING', true );
-define( 'FIXD', getenv( 'TDP_FIX' ) ?: '/home/user/technical-document-publisher/tests/fixtures/pdf' );
+define( 'FIXD', getenv( 'TDP_FIX' ) ?: dirname( __DIR__ ) . '/fixtures/pdf' );
 $GLOBALS['R'] = array( 'pass' => 0, 'fail' => 0 );
 function t( $id, $name, $ok, $detail = '' ) {
 	$GLOBALS['R'][ $ok ? 'pass' : 'fail' ]++;

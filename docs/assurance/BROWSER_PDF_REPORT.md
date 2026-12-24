@@ -2,6 +2,8 @@
 
 Status words: PASS, PARTIAL, FAIL, BLOCKED, NOT TESTED. Measured on 24 December 2026.
 
+These figures are for documents the rules were tuned on. On documents never seen before, headings are much weaker: see the [holdout report](HOLDOUT_REPORT.md). The latest totals of all suites are in the [release notes](../operations/RELEASE_1.3.0-rc3.md).
+
 ## The document set
 
 Twelve Greek administrative documents: six procedures or forms, each in two editions, three pairs as PDF and three as Word. They were supplied by the project owner. Permission to redistribute them was not verified, so they are not in this repository and are named by number here. Automated tests in CI use invented documents (`demo/files`, `tests/fixtures`).
@@ -38,7 +40,7 @@ Twelve Greek administrative documents: six procedures or forms, each in two edit
 | Export from Playground, import into a new Playground | Documents and history reopen | PASS |
 | Firefox 162 | 51 of 51 checks with the twelve originals and 51 of 51 with the invented set | PASS |
 | WebKit 27.2 as built by Playwright, on Linux | Invented set, refusals and recovery pass in CI. This is not Safari | PASS |
-| Safari 27.2 on macOS, invented set | The chosen file does not reach the server when Safari is driven by `safaridriver`. The cause is being investigated. The originals were not tried in Safari | FAIL |
+| Safari 27.2 on macOS, invented set | See the [release notes](../operations/RELEASE_1.3.0-rc3.md). The originals were not tried in Safari | PARTIAL |
 | Screen reader by a person | | NOT TESTED |
 | Site running the Cyprus government theme, WPML | | NOT TESTED |
 
@@ -98,8 +100,8 @@ This is an engineering assessment. It is not a certification, a regulatory appro
 
 | Area | Status |
 | --- | --- |
-| PDF in the browser | PASS in Chromium and Firefox, FAIL in the automated Safari test |
+| PDF in the browser | PASS in Chromium and Firefox. Safari: PARTIAL |
 | Word import | PASS |
 | Playground demonstration | PASS |
-| User acceptance testing | PARTIAL: ready to start. Use Chrome, Edge or Firefox until the Safari result is explained |
+| User acceptance testing | PARTIAL: ready to start. Use Chrome, Edge or Firefox until Safari is confirmed |
 | Production | NOT TESTED: needs a staging run on the real theme and hosting, a manual accessibility audit and the owner's approvals |

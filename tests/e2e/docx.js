@@ -1,7 +1,7 @@
 // DOCX-first browser journey in a real Chromium against a real WordPress: import screen, rejection messages, editor validity,
 // publish, public page, no JS errors. Env: BASE, ADMIN_PASS, DOCX_DIR, SHOT_DIR (optional), EXTRA_IDS (comma list of draft post IDs to validate in the editor)
 const { chromium } = require('playwright');
-const BASE = process.env.BASE || 'http://127.0.0.1:8211', DIR = process.env.DOCX_DIR || '/home/user/technical-document-publisher/tests/fixtures/docx', SHOT = process.env.SHOT_DIR || '';
+const BASE = process.env.BASE || 'http://127.0.0.1:8211', DIR = process.env.DOCX_DIR || require( 'path' ).join( __dirname, '../fixtures/docx' ), SHOT = process.env.SHOT_DIR || '';
 let pass = 0, fail = 0; const ok = (n, c, d = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${n} ${c ? '' : d}`); };
 const phpErr = t => /(Warning|Notice|Deprecated|Fatal error|Parse error):/.test(t);
 (async () => {

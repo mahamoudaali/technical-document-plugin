@@ -1,5 +1,7 @@
 # Measuring conversion quality
 
+Results on documents never seen before: [holdout report](../../docs/assurance/HOLDOUT_REPORT.md).
+
 `evaluate.py` compares converter output (IR JSON) with a reference list of headings and with the source file itself.
 The definitions below were fixed before the results were calculated. The real documents and reference lists are not
 in this repository, because permission to redistribute them has not been confirmed.

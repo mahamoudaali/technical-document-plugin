@@ -2,7 +2,7 @@
 /** Compatibility smoke: full lifecycle on ANY target post type / DB / theme. wp eval-file tests/compat/smoke.php --user=admin */
 use TechDocPublisher\{Lifecycle, Settings, Jobs, Health};
 define( 'TDPUB_TESTING', true );
-define( 'FIXD', getenv( 'TDP_FIX' ) ?: '/home/user/technical-document-publisher/tests/fixtures/pdf' );
+define( 'FIXD', getenv( 'TDP_FIX' ) ?: dirname( __DIR__ ) . '/fixtures/pdf' );
 $GLOBALS['P'] = 0; $GLOBALS['F'] = 0;
 function t( $id, $n, $ok, $d = '' ) { $GLOBALS[ $ok ? 'P' : 'F' ]++; echo ( $ok ? 'PASS ' : 'FAIL ' ) . "$id $n" . ( $ok ? '' : " :: $d" ) . "\n"; }
 function imp( $f, $lang = '', $fam = '', $uniq = true ) { $t = wp_tempnam( 'x.pdf' ); copy( FIXD . "/$f", $t ); if ( $uniq ) { file_put_contents( $t, "\n%u" . wp_generate_uuid4(), FILE_APPEND ); } $id = Jobs::from_upload( array( 'name' => $f, 'tmp_name' => $t, 'size' => filesize( $t ), 'error' => 0 ), array( 'lang' => $lang, 'family_id' => $fam ) ); return is_wp_error( $id ) ? $id : Jobs::run( $id ); }

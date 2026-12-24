@@ -8,7 +8,7 @@ Keep sensitive details out of public issues, pull requests and workflow logs. Us
 
 ## Version scope
 
-The stable release line is 1.2.x. Report regressions against 1.3.0-rc1 with the exact commit and any relevant converter version. The candidate still requires validation in its target environment.
+The stable release line is 1.2.x. Report regressions against 1.3.0-rc3 with the exact commit and any relevant converter version. The candidate still requires validation in its target environment.
 
 ## Deployment boundaries
 

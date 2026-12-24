@@ -80,7 +80,7 @@ In Playground all of this, the "server" included, is inside one browser tab. Clo
 - In a one-page PDF a running header cannot be told from text by repetition, so it may stay in the body.
 - Formulas, charts and vector drawings are not converted.
 - A document without an official date shows its publication date on this site, as before this change. The draft carries a warning.
-- Tested in Chromium and Firefox. The automated test in Safari fails at the upload; see the [test report](../assurance/BROWSER_PDF_REPORT.md).
+- Tested in Chromium and Firefox. For Safari see the [release notes](../operations/RELEASE_1.3.0-rc3.md) and the [test report](../assurance/BROWSER_PDF_REPORT.md).
 
 ## Maintaining PDF.js
 

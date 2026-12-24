@@ -5,7 +5,7 @@
 
 Turn a DOCX or text-based PDF into an editable WordPress draft. Editors review the conversion in Gutenberg and publish each language at a stable URL. Readers can navigate sections and download earlier versions.
 
-**1.3.0-rc2** is ready for staging review. [Deployment checklist](GOVCY-CHECKLIST.md) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md)
+**1.3.0-rc3** is a release candidate for demonstration and user acceptance testing. It is not approved for production. [Deployment checklist](GOVCY-CHECKLIST.md) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md)
 
 ## Try it in WordPress Playground
 
@@ -32,7 +32,9 @@ On multisite, include the target site's `--url` and activate per site. Resolve b
 
 ## Editorial workflow
 
-Step-by-step instructions for editors: [English and Greek](docs/operations/EDITOR_GUIDE.md).
+Illustrated guides for editors in [English and Greek](docs/guides/README.md), as Word and PDF files.
+
+Check the headings of every import. On documents the converter had never seen, it found a little over half of the headings, and 44 to 71 % of the headings it marked were right ([holdout report](docs/assurance/HOLDOUT_REPORT.md)). At least 99.8 % of the words were kept.
 
 1. **Import.** Open **Documents → Import document**. Drop a file to match one editable current document by exact title and language. For a changed title, choose **Upload new version** beside the original document instead. Browsing and Media Library selection are also available.
 2. **Review.** Compare the draft with the original. Check tables, lists, images, footnotes and flagged content. The contents list follows saved heading blocks, using H2–H4 by default.

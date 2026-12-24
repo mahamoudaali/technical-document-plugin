@@ -9,8 +9,8 @@ use TechDocPublisher\{Lifecycle, Settings, Jobs, Health, Source};
 
 define( 'TDPUB_TESTING', true );
 // wp eval-file runs this script INSIDE a function, so top-level variables are not real globals: use constants and $GLOBALS.
-define( 'FIXD', getenv( 'TDP_DOCX_FIX' ) ?: '/home/user/technical-document-publisher/tests/fixtures/docx' );
-define( 'PDFD', getenv( 'TDP_FIX' ) ?: '/home/user/technical-document-publisher/tests/fixtures/pdf' );
+define( 'FIXD', getenv( 'TDP_DOCX_FIX' ) ?: dirname( __DIR__ ) . '/fixtures/docx' );
+define( 'PDFD', getenv( 'TDP_FIX' ) ?: dirname( __DIR__ ) . '/fixtures/pdf' );
 $GLOBALS['R'] = array( 'pass' => 0, 'fail' => 0 );
 $FIX          = FIXD;
 $PDFX         = PDFD;

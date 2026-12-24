@@ -2,7 +2,7 @@
 /** Seeds a site for the RC2 browser suite: EN (2 versions), GR, a long-heading doc, a large-table doc. Prints JSON of URLs/IDs. */
 use TechDocPublisher\{Lifecycle, Jobs, Settings};
 define( 'TDPUB_TESTING', true );
-$F = '/home/user/technical-document-publisher/tests/fixtures/pdf/'; $C = getenv( 'TDP_CORPUS' ) ?: '';
+$F = dirname( __DIR__ ) . '/fixtures/pdf/'; $C = getenv( 'TDP_CORPUS' ) ?: '';
 update_option( Settings::OPT, array_merge( (array) get_option( Settings::OPT, array() ), array( 'transport' => 'cli', 'engine' => 'native', 'python_bin' => getenv( 'TDP_PY' ) ?: 'python3', 'max_upload_mb' => 60 ), getenv( 'TDP_CPT' ) ? array( 'cpt' => getenv( 'TDP_CPT' ) ) : array() ) );
 function imp( $path, $lang, $fam = '' ) {
 	$t = wp_tempnam( 'x.pdf' ); copy( $path, $t ); file_put_contents( $t, "\n%s-" . wp_generate_uuid4(), FILE_APPEND );

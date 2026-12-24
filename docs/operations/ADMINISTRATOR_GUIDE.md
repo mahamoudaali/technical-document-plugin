@@ -12,6 +12,8 @@ Open **Settings → Tech Docs Health**. Resolve failures flagged as blocking. An
 
 WordPress editing and media permissions also apply. Review role assignments separately on each site.
 
+**After installation only administrators have the two `tdpub` rights.** Editors do not see the import screen until you [give them the rights](RUNBOOK.md#give-an-editor-the-rights).
+
 ## Create a draft
 
 1. Open **Documents → Import document**.

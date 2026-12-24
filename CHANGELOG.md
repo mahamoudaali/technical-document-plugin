@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.3.0-rc3 (release candidate, not published)
+
+Release notes, known issues and risks: [docs/operations/RELEASE_1.3.0-rc3.md](docs/operations/RELEASE_1.3.0-rc3.md).
 
 ### Added
 
@@ -10,6 +12,7 @@
 - Matching of editions by title, identifier, authority and text. Uncertain cases stay separate and are explained.
 - Identifier, issuing authority and file dates in the review box.
 - A populated Playground demonstration with invented documents.
+- Illustrated editor guides in English and Greek, as Word and tagged PDF files.
 
 ### Fixed
 
@@ -20,6 +23,8 @@
 - The page of an earlier edition says again that it was superseded.
 - Two imports at the same moment no longer fail each other's lock check.
 - The name of an act, repeated from the title above the first numbered section of a Word file, is no longer listed as a section.
+- Word headings that share one style take their level from the numbering.
+- Server messages on the import screen follow the language of the signed-in person, not of the site.
 - A document without an official date is no longer given the import date in its details.
 
 ## 1.3.0-rc2

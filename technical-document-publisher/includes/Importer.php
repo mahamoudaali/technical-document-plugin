@@ -168,7 +168,7 @@ final class Importer {
 		update_post_meta( $post_id, $M . 'lang', $lang );
 		update_post_meta( $post_id, $M . 'version', $version );
 		update_post_meta( $post_id, $M . 'pub_date', $date );
-		update_post_meta( $post_id, $M . 'comments', __( 'Published Document', 'technical-document-publisher' ) );
+		update_post_meta( $post_id, $M . 'comments', 'el' === $lang ? 'Δημοσιευμένο έγγραφο' : __( 'Published Document', 'technical-document-publisher' ) ); // shown on the page, so in the language of the document
 		update_post_meta( $post_id, $M . 'description', $md['description']['text'] ?? '' );
 		update_post_meta( $post_id, $M . 'lifecycle', 'draft' );
 		Matcher::remember( $post_id, $md );

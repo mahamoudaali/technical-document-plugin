@@ -156,6 +156,9 @@ final class BlockCompiler {
 
 	private function table( $b ) {
 		$h = (int) ( $b['header_rows'] ?? 0 );
+		if ( $h >= count( $b['rows'] ) ) {
+			$h = 0; // nothing under it, so it heads nothing; the editor also rejects a table with an empty body
+		}
 		$thead = '';
 		$tbody = '';
 		foreach ( $b['rows'] as $i => $row ) {

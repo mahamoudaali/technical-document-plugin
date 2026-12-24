@@ -9,3 +9,6 @@ updates:
   - package-ecosystem: npm
     directory: /tests/e2e
     schedule: { interval: weekly }
+  - package-ecosystem: npm # after a pdfjs-dist update: npm run build, then commit assets/pdf (docs/engineering/BROWSER_PDF.md)
+    directory: /browser-converter
+    schedule: { interval: weekly }

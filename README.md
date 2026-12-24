@@ -46,4 +46,4 @@ Publishing a new revision keeps the earlier source file accessible. Confirm that
 | Presentation | [Document template](technical-document-publisher/templates/single-technical-document.php) · [Contents](technical-document-publisher/includes/Toc.php) |
 | Publishing | [Version lifecycle](technical-document-publisher/includes/Lifecycle.php) · [Public URLs](technical-document-publisher/includes/Frontend.php) |
 
-[Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Tests](tests/) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Licence](LICENSE)
+[Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Tests](tests/) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Licence](LICENSE) · [Maintainer](AUTHORS.md)

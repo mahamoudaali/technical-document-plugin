@@ -362,6 +362,16 @@ def main(out):
     build(P('d15_act_name.docx'), para('Σχέδιο εγκρίσεως δαπάνης συντήρησης', 'Title') + outlined('ΕΓΚΡΙΣΗ') + para('Έχοντας υπόψη τον κανονισμό:') + sections)
     build(P('d16_real_intro.docx'), para('Οδηγός για την εισαγωγή στοιχείων', 'Title') + outlined('Περίληψη') + para('Σύνοψη του οδηγού.') + sections + outlined('Οδηγός') + para('Το ίδιο όνομα μετά τις ενότητες.'))
     build(P('d17_no_numbers.docx'), para('Σχέδιο εγκρίσεως δαπάνης', 'Title') + outlined('ΕΓΚΡΙΣΗ') + para('Κείμενο.') + outlined('Κόστος') + para('Ποσό.'))
+    # d18: outline levels set by hand on running text, numbers with a colon, parts and articles inside an annex, a letterhead inside the document.
+    bold = lambda s: para(r(s, b=True))
+    build(P('d18_contract.docx'), para('Διακήρυξη διαγωνισμού', 'Title') + outlined('1. Αντικείμενο') + bold('1.1.1: Φυσικό αντικείμενο') + para('Τα πιστοποιητικά εκδίδονται από αρμόδιο φορέα.', extra='<w:outlineLvl w:val="1"/>') + para('α) που είναι εγκατεστημένος στην Κύπρο', extra='<w:outlineLvl w:val="1"/>')
+          + outlined('ΠΑΡΑΡΤΗΜΑ Ι: Περιγραφή') + bold('ΜΕΡΟΣ Α - ΦΥΣΙΚΟ ΑΝΤΙΚΕΙΜΕΝΟ') + bold('Α.1 Σκοπός') + bold('Α.1.1 Ανάγκες') + para('Κείμενο.')
+          + outlined('ΠΑΡΑΡΤΗΜΑ ΙΙ: Σχέδιο') + bold('ΕΛΛΗΝΙΚΗ ΔΗΜΟΚΡΑΤΙΑ') + bold('ΤΜΗΜΑ Α΄ ΠΡΟΜΗΘΕΙΩΝ') + para('Μεταξύ των μερών.') + bold('Άρθρο 1') + bold('Διάρκεια') + para('Ένα έτος.') + bold('Άρθρο 2') + bold('Τιμή') + para('Ποσό.'))
+    # d19: coloured headings, and boxes after which the numbering starts again
+    blue = lambda s: para('<w:r><w:rPr><w:b/><w:color w:val="0070C0"/></w:rPr><w:t>%s</w:t></w:r>' % s)
+    box = lambda s: table([row([cell(para(r(s, b=True)))])])
+    unit = lambda k: blue('Ενότητα %d. Θέμα' % k) + blue('Οδηγίες') + para('Κείμενο ενότητας.')
+    build(P('d19_boxes.docx'), para('Οδηγίες διδασκαλίας', 'Title') + box('Α’ τάξη') + unit(1) + unit(2) + box('Β’ τάξη') + unit(1) + unit(2))
 
     # ============================ malicious / broken files ============================================================================
     # m01: XXE / entity expansion

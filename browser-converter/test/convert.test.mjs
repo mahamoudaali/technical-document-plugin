@@ -55,3 +55,12 @@ test( 'bullets drawn as shapes become a list when the PDF is tagged', async () =
 	const list = ir.blocks.find( ( b ) => b.type === 'list' );
 	assert.deepEqual( list.items.map( ( i ) => text( i ) ), [ 'door opening of at least 90 centimetres', 'space for a wheelchair at every table', 'an accessible toilet on the same floor' ] );
 } );
+
+test( 'letterhead, contents entries on two lines and small print in tables do not disturb title, headings or levels', async () => {
+	const ir = await read( 'letterhead_el.pdf' );
+	assert.equal( ir.metadata.title.text, 'ΚΩΔΙΚΑΣ ΠΡΑΚΤΙΚΗΣ ΓΙΑ ΤΗ ΧΡΗΣΗ ΤΩΝ ΚΗΠΩΝ' );
+	assert.equal( ir.metadata.date.text, 'Σεπτέμβριος 2025' );
+	assert.deepEqual( headings( ir ), [ [ 1, '1. Εισαγωγή' ], [ 1, '2. Κανόνες χρήσης' ], [ 1, 'Παράρτημα Ι - Συχνές ερωτήσεις' ], [ 1, 'Παράρτημα ΙΙ - Στοιχεία επικοινωνίας' ] ] );
+	assert.ok( ir.blocks.some( ( b ) => text( b ).startsWith( 'ΚΥΠΡΙΑΚΗ ΔΗΜΟΚΡΑΤΙΑ' ) ), 'the letterhead stays in the text' );
+	assert.ok( ir.verification.coverage > 0.99 );
+} );

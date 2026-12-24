@@ -3,7 +3,7 @@
 	"folder": "pdfjs-6.5.438",
 	"files": {
 		"client.js": "987c1f74f3aff0c0825b0dc8318ed193ad0c0b2af7a047972861af694b0e0e88",
-		"converter.worker.js": "236bc6ede734054e36cc7978b1e45a9c71426e636eb0fbc8e9d08042293bc517",
+		"converter.worker.js": "74a7386e34123e222622c80362f5c1baf789713cdccea6b28fce4e1f2ad9cdc1",
 		"pdfjs-6.5.438/LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
 		"pdfjs-6.5.438/cmaps/78-EUC-H.bcmap": "d92a261336dc18b8c03a46eb4d462382d33f4338fa195d303256b2031434c874",
 		"pdfjs-6.5.438/cmaps/78-EUC-V.bcmap": "61670bebc4e4827b67230c054fd0d820d6e30c3584d02e386804e62bbedc032a",

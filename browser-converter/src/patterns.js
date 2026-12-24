@@ -6,7 +6,7 @@
 /* Greek capitals that are drawn exactly like Latin ones. Authors (and fonts) mix them: "Ι." may be Latin I or Greek Iota. */
 const ROMAN = '[IVXΙΧ]{1,6}';
 
-const KEYWORDS_1 = 'ΚΕΦΑΛΑΙΟ|ΜΕΡΟΣ|ΠΑΡΑΡΤΗΜΑ|ΤΙΤΛΟΣ|ΒΙΒΛΙΟ|CHAPTER|PART|ANNEX|APPENDIX|SCHEDULE';
+const KEYWORDS_1 = 'ΚΕΦΑΛΑΙΟ|ΜΕΡΟΣ|ΠΑΡΑΡΤΗΜΑ|ΠΡΟΣΑΡΤΗΜΑ|ΤΙΤΛΟΣ|ΒΙΒΛΙΟ|CHAPTER|PART|ANNEX|APPENDIX|SCHEDULE';
 const KEYWORDS_2 = 'ΕΝΟΤΗΤΑ|ΤΜΗΜΑ|SECTION';
 const KEYWORDS_3 = 'ΑΡΘΡΟ|ARTICLE';
 const ORDINALS = 'ΠΡΩΤΟ|ΔΕΥΤΕΡΟ|ΤΡΙΤΟ|ΤΕΤΑΡΤΟ|ΠΕΜΠΤΟ|ΕΚΤΟ|ΕΒΔΟΜΟ|ΟΓΔΟΟ|ΕΝΑΤΟ|ΔΕΚΑΤΟ|ΠΡΩΤΗ|ΔΕΥΤΕΡΗ|ΤΡΙΤΗ|ONE|TWO|THREE|FOUR|FIVE|SIX';
@@ -71,7 +71,13 @@ export const VERSION_RE = /(?:^|[^\p{L}])(έκδοση|εκδοση|αναθεώ
 export const VERSION_LINE_RE = /^\s*(?:έκδοση|εκδοση|αναθεώρηση|αναθεωρηση|version|revision|rev\.)\s*[:\-–]?\s*v?\d{1,3}(?:\.\d{1,3}){0,3}\s*$/iu;
 export const DATE = String.raw`\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}(?:η|ης)?\s+\p{L}{3,12}\s+\d{4}`;
 export const ISSUE_DATE_RE = new RegExp( String.raw`(ημερομηνία(?:\s+(?:έκδοσης|δημοσίευσης|ισχύος))?|ημ\/νία(?:\s+έκδοσης)?|date(?:\s+of\s+(?:issue|publication))?|publication\s+date|issue\s+date|issued)\s*[:\-–]?\s*(${ DATE })`, 'iu' );
-export const DATE_LINE_RE = new RegExp( String.raw`^\s*(${ DATE })\s*$`, 'iu' );
+const MONTHS = 'Ιανουάριος|Φεβρουάριος|Μάρτιος|Απρίλιος|Μάιος|Ιούνιος|Ιούλιος|Αύγουστος|Σεπτέμβριος|Οκτώβριος|Νοέμβριος|Δεκέμβριος|January|February|March|April|May|June|July|August|September|October|November|December';
+export const DATE_LINE_RE = new RegExp( String.raw`^\s*(${ DATE }|(?:${ MONTHS })\s+\d{4})\s*$`, 'iu' );
+
+/* Letterhead of a Greek or Cypriot authority: the name of the state, then the offices in descending order. */
+const OFFICE = '(?:ΥΠΟΥΡΓΕΙΟ|ΥΦΥΠΟΥΡΓΕΙΟ|ΓΕΝΙΚΗ|ΔΙΕΥΘΥΝΣΗ|ΤΜΗΜΑ|MINISTRY|DEPUTY MINISTRY|DIRECTORATE|DEPARTMENT)(?=\\s)';
+export const STATE_RE = new RegExp( `^(?:ΚΥΠΡΙΑΚΗ ΔΗΜΟΚΡΑΤΙΑ|ΕΛΛΗΝΙΚΗ ΔΗΜΟΚΡΑΤΙΑ|REPUBLIC OF CYPRUS|HELLENIC REPUBLIC)(?:$|\\s+${ OFFICE })`, 'u' );
+export const OFFICE_RE = new RegExp( `^${ OFFICE }`, 'u' );
 export const IDENTIFIER_RE = /(?:^|[^\p{L}])(διαδικασία|έντυπο|κωδικός(?:\s+εγγράφου)?|αρ\.\s*εγγράφου|document(?:\s+(?:no|number|id|code))?|form|procedure|reference|ref)\.?\s*[:.]?\s*((?=[^\s:]*\d)\p{Lu}[\p{L}\d]{0,7}(?:[._\-/][\p{L}\d]{1,8}){0,5})(?![\p{L}\d])/iu;
 export const AUTHORITY_RE = /^\s*(?:εκδούσα αρχή|εκδότης|φορέας έκδοσης|issuing authority|issued by|publisher)\s*[:\-–]\s*(\S.{2,160})$/iu;
 

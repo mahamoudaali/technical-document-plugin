@@ -41,7 +41,9 @@ def main():
         wrong = [j for j in extra if j not in allowed]
         lv_ok = sum(ref[i][0] == out[j][0] for i, j in pairs)
         body, removed = ir_text(ir)
-        w, c, miss, miss_c, _ = kept(source_text(os.path.join(a.docs, f)), body + ' ' + removed, max(1, items(ir)) if f.endswith('.pdf') else 0)
+        # A page number is stored once with the pages it was on, so each page's own number is counted here.
+        removed += ''.join(f' {p}' for r in ir.get('removed', []) if r['kind'] == 'page_number' for p in r['pages'] if str(p) != r['text'])
+        w, c, miss, miss_c, _ = kept(re.sub(r'(?<!\S)[^\w\s]+(?!\S)', ' ', source_text(os.path.join(a.docs, f))), body + ' ' + removed, max(1, items(ir)) if f.endswith('.pdf') else 0)
         title = norm((ir['metadata'].get('title') or {}).get('text'))
         kinds = collections.Counter(b['type'] for b in ir['blocks'])
         res[h] = dict(file=f, expected=len(ref), output=len(out), matched=len(pairs), optional=len(allowed), wrong=len(wrong), level_ok=lv_ok,

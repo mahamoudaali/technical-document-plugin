@@ -12,6 +12,8 @@ defined( 'ABSPATH' ) || exit;
 final class VisualHeadings {
 	const MAX_HEADING = 160;
 	const BOLD        = 0.9;
+	const STATE       = 'ΚΥΠΡΙΑΚΗ ΔΗΜΟΚΡΑΤΙΑ|ΕΛΛΗΝΙΚΗ ΔΗΜΟΚΡΑΤΙΑ|REPUBLIC OF CYPRUS|HELLENIC REPUBLIC';
+	const OFFICE      = 'ΥΠΟΥΡΓΕΙΟ|ΥΦΥΠΟΥΡΓΕΙΟ|ΓΕΝΙΚΗ|ΔΙΕΥΘΥΝΣΗ|ΤΜΗΜΑ|MINISTRY|DEPUTY MINISTRY|DIRECTORATE|DEPARTMENT';
 
 	private $notes  = array(); // code => count, reported as review flags by the Reader
 	private $copied = 0;       // visible characters that now appear twice (repeated column headings)
@@ -86,11 +88,14 @@ final class VisualHeadings {
 
 	/** Section number at the start of a line. @return array{kind:string,depth:int,value:int}|null */
 	private function number( $t ) {
-		if ( preg_match( '/^(\d{1,2}(?:\.\d{1,2}){0,3})(\.|\))?\s+(?=\p{L})/u', $t, $m ) ) {
+		if ( preg_match( '/^\p{Lu}((?:\.\d{1,2}){1,3})[.)]?\s+(?=\p{L})/u', $t, $m ) ) { // "A.2.1 Scope" inside part A
+			return array( 'kind' => 'lettered', 'depth' => substr_count( $m[1], '.' ), 'value' => 0 );
+		}
+		if ( preg_match( '/^(\d{1,2}(?:\.\d{1,2}){0,3})(\.|\)|\s?:)?\s+(?=\p{L})/u', $t, $m ) ) {
 			$parts = explode( '.', $m[1] );
 			return 1 === count( $parts ) && empty( $m[2] ) ? null : array( 'kind' => 'decimal', 'depth' => count( $parts ), 'value' => (int) end( $parts ) );
 		}
-		if ( preg_match( '/^(?:(ΚΕΦΑΛΑΙΟ|ΜΕΡΟΣ|ΠΑΡΑΡΤΗΜΑ|CHAPTER|PART|ANNEX|APPENDIX)|(ΕΝΟΤΗΤΑ|ΤΜΗΜΑ|SECTION)|(ΑΡΘΡΟ|ARTICLE))\s*(?:[\p{Lu}\d]{1,8}\b|[:.\-–]|$)/u', self::plain( $t ), $m ) ) {
+		if ( preg_match( '/^(?:(ΚΕΦΑΛΑΙΟ|ΜΕΡΟΣ|ΠΑΡΑΡΤΗΜΑ|ΠΡΟΣΑΡΤΗΜΑ|CHAPTER|PART|ANNEX|APPENDIX)|(ΕΝΟΤΗΤΑ|ΤΜΗΜΑ|SECTION)|(ΑΡΘΡΟ|ARTICLE))\s*(?:[\p{Lu}\d]{1,8}\b|[:.\-–]|$)/u', self::plain( $t ), $m ) ) {
 			return array( 'kind' => ! empty( $m[1] ) ? 'part' : ( ! empty( $m[2] ) ? 'section' : 'article' ), 'depth' => 1, 'value' => 0 );
 		}
 		if ( preg_match( "/^(\p{Lu}{1,5})['΄’]?\s*[.:)]\s*(?=[\p{L}\"«])/u", $t, $m ) && ! preg_match( '/^\p{Lu}\.\s*\p{Lu}\./u', $t ) ) {
@@ -116,6 +121,30 @@ final class VisualHeadings {
 		return 1 === count( $with ) ? $with[0] : null;
 	}
 
+	private static function is_letterhead( array $table ) {
+		$t = '';
+		foreach ( $table['rows'] as $row ) {
+			foreach ( $row as $c ) {
+				$t .= ' ' . self::text( $c['runs'] );
+			}
+		}
+		return (bool) preg_match( '/^\s*(' . self::STATE . ')\b/u', self::plain( $t ) );
+	}
+
+	/** A letterhead inside the document, such as the one of an attached draft: the state, then its offices. None of it is a section. */
+	private function letterheads( array $units ) {
+		$in = false;
+		foreach ( $units as &$u ) {
+			$line = in_array( $u['k'], array( 'para', 'heading' ), true ) && empty( $u['styled'] ) && self::len( $u['text'] ) <= self::MAX_HEADING;
+			$in   = $line && ( preg_match( '/^\s*(' . self::STATE . ')\s*$/u', self::plain( $u['text'] ) ) || ( $in && preg_match( '/^(' . self::OFFICE . ')\s/u', self::plain( $u['text'] ) ) ) );
+			if ( $in ) {
+				$u['k']          = 'para';
+				$u['letterhead'] = true;
+			}
+		}
+		return $units;
+	}
+
 	private function title( array $units ) {
 		foreach ( $units as $u ) {
 			if ( 'title' === $u['k'] ) {
@@ -126,6 +155,9 @@ final class VisualHeadings {
 			return $units;
 		}
 		$first = $units[0];
+		if ( 'table' === $first['k'] && 'para' === $units[1]['k'] && self::is_letterhead( $first ) ) {
+			return array_merge( array( $first ), $this->title( array_slice( $units, 1 ) ) );
+		}
 		if ( 'table' === $first['k'] && $first['rows'] && 0 === self::row_text_cell( $first['rows'][0] ) && 1 === count( $first['rows'][0] ) ) {
 			$runs = $first['rows'][0][0]['runs'];
 			$t    = self::text( $runs );
@@ -185,8 +217,88 @@ final class VisualHeadings {
 
 	/* ---------- headings ---------- */
 
+	/** An outline level can be set on any paragraph by hand. Does this one read as running text all the same? */
+	private function is_body_text( array $u ) {
+		if ( ! empty( $u['styled'] ) || isset( $u['number'] ) ) {
+			return false;
+		}
+		return self::len( $u['text'] ) > self::MAX_HEADING || ( self::bold( $u['runs'] ) < 0.5 && ! $this->number( $u['text'] ) && preg_match( '/[.:;,·]$|^[\p{Ll}(\-–]/u', $u['text'] ) );
+	}
+
+	/** Colours that the author uses for short bold lines, at least three times, and hardly for anything else. @return string[] */
+	private static function heading_colours( array $units ) {
+		$short = array();
+		$other = array();
+		foreach ( $units as $u ) {
+			if ( empty( $u['colour'] ) ) {
+				continue;
+			}
+			if ( self::coloured_line( $u ) ) {
+				$short[ $u['colour'] ] = ( $short[ $u['colour'] ] ?? 0 ) + 1;
+			} elseif ( self::bold( $u['runs'] ) < self::BOLD ) {
+				$other[ $u['colour'] ] = ( $other[ $u['colour'] ] ?? 0 ) + 1;
+			}
+		}
+		return array_map( 'strval', array_keys( array_filter( $short, static function ( $n, $c ) use ( $other ) {
+			return $n >= 3 && $n > 3 * ( $other[ $c ] ?? 0 );
+		}, ARRAY_FILTER_USE_BOTH ) ) );
+	}
+
+	private static function coloured_line( array $u ) {
+		return in_array( $u['k'], array( 'para', 'li' ), true ) && self::bold( $u['runs'] ) >= self::BOLD && self::len( $u['text'] ) <= self::MAX_HEADING && preg_match( '/^[\p{Lu}\d]/u', $u['text'] ) && preg_match( '/\p{L}{3}/u', $u['text'] ) && ! preg_match( '/[.;,]$/u', $u['text'] );
+	}
+
+	/**
+	 * A short bold line in a box of its own is a heading when the numbering starts again after each such box:
+	 * "First year", Unit 1, Unit 2, "Second year", Unit 1. The boxes are then the outer level.
+	 */
+	private function boxes( array $units ) {
+		$boxes = array();
+		$after = array();
+		$open  = false;
+		foreach ( $units as $i => $u ) {
+			if ( 'table' === $u['k'] && 1 === count( $u['rows'] ) && 1 === count( $u['rows'][0] ) ) {
+				$t = self::text( $u['rows'][0][0]['runs'] );
+				if ( self::bold( $u['rows'][0][0]['runs'] ) >= self::BOLD && self::len( $t ) <= 60 && preg_match( '/^\p{Lu}/u', $t ) && ! preg_match( '/[.:;,]$/u', $t ) ) {
+					$boxes[] = $i;
+					$open    = true;
+				}
+			} elseif ( $open && in_array( $u['k'], array( 'para', 'heading' ), true ) && self::bold( $u['runs'] ) >= self::BOLD && $this->number( $u['text'] ) ) {
+				$after[] = implode( ' ', array_slice( preg_split( '/[\s.:]+/u', self::plain( $u['text'] ) ), 0, 2 ) );
+				$open    = false;
+			}
+		}
+		if ( count( $boxes ) < 2 || count( $after ) !== count( $boxes ) || 1 !== count( array_unique( $after ) ) ) {
+			return $units;
+		}
+		foreach ( $boxes as $i ) {
+			$runs        = $units[ $i ]['rows'][0][0]['runs'];
+			$units[ $i ] = array( 'k' => 'heading', 'visual' => true, 'box' => true, 'runs' => $runs, 'text' => self::text( $runs ), 'italic' => 0 );
+		}
+		return $units;
+	}
+
+	/** "Article 5" on one line and its title on the next are one heading. */
+	private function join_article_titles( array $units ) {
+		$out = array();
+		foreach ( $units as $u ) {
+			$p = $out ? $out[ count( $out ) - 1 ] : null;
+			if ( $p && 'para' === $p['k'] && 'para' === $u['k'] && preg_match( '/^(ΑΡΘΡΟ|ARTICLE)\s+\d{1,3}$/u', self::plain( $p['text'] ) ) && self::bold( $p['runs'] ) >= self::BOLD && self::bold( $u['runs'] ) >= self::BOLD && self::len( $u['text'] ) <= self::MAX_HEADING && ! $this->number( $u['text'] ) ) {
+				$p['runs'][] = array( 'text' => ' ', 'bold' => false, 'italic' => false, 'sup' => false, 'href' => null );
+				$p['runs']   = array_merge( $p['runs'], $u['runs'] );
+				$p['text']  .= ' ' . $u['text'];
+				$out[ count( $out ) - 1 ] = $p;
+				continue;
+			}
+			$out[] = $u;
+		}
+		return $out;
+	}
+
 	/** Decide for each line and table row whether it is a heading, then set levels once the whole outline is known. */
 	private function headings( array $units ) {
+		$units   = $this->letterheads( $this->boxes( $this->join_article_titles( $units ) ) );
+		$colours = self::heading_colours( $units );
 		$styled = count( array_filter( $units, static function ( $u ) {
 			return 'heading' === $u['k'] && ! empty( $u['styled'] );
 		} ) );
@@ -201,6 +313,12 @@ final class VisualHeadings {
 				}
 				continue;
 			}
+			if ( 'heading' === $u['k'] && $this->is_body_text( $u ) ) {
+				$u['k'] = 'para';
+				$this->note( 'heading_possible' );
+				$out[] = $u;
+				continue;
+			}
 			if ( 'heading' === $u['k'] ) {
 				// "We decide" + "that the project..." is one sentence over two paragraphs, whatever its outline level says.
 				if ( empty( $u['styled'] ) && ! isset( $u['number'] ) && ! $this->number( $u['text'] ) && $next && 'para' === $next['k'] && preg_match( '/^\p{Ll}/u', $next['text'] ) ) {
@@ -212,7 +330,11 @@ final class VisualHeadings {
 				$out[]    = $u;
 				continue;
 			}
-			if ( 'para' !== $u['k'] || $i === $count - 1 || self::bold( $u['runs'] ) < self::BOLD || self::len( $u['text'] ) > self::MAX_HEADING || preg_match( Reader::CAPTION, $u['text'] ) ) {
+			if ( ! empty( $u['colour'] ) && in_array( $u['colour'], $colours, true ) && self::coloured_line( $u ) && 'para' === $u['k'] ) {
+				$out[] = array( 'k' => 'heading', 'visual' => true, 'num' => $this->number( $u['text'] ) ) + $u;
+				continue;
+			}
+			if ( 'para' !== $u['k'] || ! empty( $u['letterhead'] ) || $i === $count - 1 || self::bold( $u['runs'] ) < self::BOLD || self::len( $u['text'] ) > self::MAX_HEADING || preg_match( Reader::CAPTION, $u['text'] ) ) {
 				$out[] = $u;
 				continue;
 			}
@@ -358,6 +480,8 @@ final class VisualHeadings {
 		} ), 'text' ) );
 		$front = array_sum( $seen ) >= 2; // still before the first of several numbered sections
 		$order = array();
+		$place = array(); // kind of number => position it was first given
+		$annex = null;    // the author's own "Annex" or "Part" heading that is open: array( word, level )
 		$last  = 0;
 		foreach ( $units as &$u ) {
 			if ( 'heading' !== $u['k'] ) {
@@ -380,6 +504,11 @@ final class VisualHeadings {
 					if ( $n ) {
 						$order[ max( 0, $u['level'] - $n['depth'] ) ] = $n['kind'];
 					}
+					if ( $n && 'part' === $n['kind'] ) {
+						$annex = array( strtok( self::plain( $u['text'] ), ' ' ), $u['level'] );
+					} elseif ( $annex && $u['level'] <= $annex[1] ) {
+						$annex = null;
+					}
 				}
 				$last = $n || ! empty( $u['styled'] ) ? $u['level'] : $last;
 				continue;
@@ -389,18 +518,31 @@ final class VisualHeadings {
 				unset( $u['visual'] );
 				continue;
 			}
-			if ( ! $n ) {
-				$u['level'] = min( 5, $last + 1 );
-			} elseif ( 'part' === $n['kind'] ) {
-				$order      = array( 'part' );
+			if ( ! empty( $u['box'] ) ) {
+				unset( $u['box'] );
+				$order      = array( 'box' );
+				$place      = array();
 				$u['level'] = 1;
 				$last       = 1;
+			} elseif ( ! $n ) {
+				$u['level'] = min( 5, $last + 1 );
+			} elseif ( 'part' === $n['kind'] ) { // "Part A" inside "Annex I" is one level below it
+				$at         = $annex && strtok( self::plain( $u['text'] ), ' ' ) !== $annex[0] ? $annex[1] : 0;
+				$order      = array_slice( array( 'level1', 'level2', 'level3', 'level4' ), 0, $at );
+				$order[]    = 'part';
+				$u['level'] = min( 5, $at + 1 );
+				$last       = $u['level'];
 			} else {
 				$at = array_search( $n['kind'], $order, true );
+				if ( false === $at && in_array( $n['kind'], array( 'section', 'article' ), true ) && isset( $place[ $n['kind'] ] ) && $place[ $n['kind'] ] < count( $order ) ) {
+					$at           = $place[ $n['kind'] ]; // "Unit 4" stands where "Unit 1" stood, however deep unit 3 went
+					$order[ $at ] = $n['kind'];
+				}
 				if ( false === $at ) {
 					$at      = count( $order );
 					$order[] = $n['kind'];
 				}
+				$place[ $n['kind'] ] = $place[ $n['kind'] ] ?? $at;
 				$order      = array_slice( $order, 0, $at + 1 );
 				$u['level'] = min( 5, $at + $n['depth'] );
 				$last       = $u['level'];

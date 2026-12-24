@@ -160,11 +160,15 @@ function noteRule( seg, page ) {
 
 /** Pages -> ordered lines, tables and pictures, with body-text size measured over the whole document. */
 export function readLayout( pages, flags ) {
-	const sizes = pages.flatMap( ( p ) => p.items.filter( ( i ) => i.text.trim() && i.y0 > 0.08 * p.height && i.y1 < 0.92 * p.height ).map( ( i ) => ( { key: half( i.size ), n: i.text.length } ) ) );
-	const body = Number( mode( sizes, ( v ) => v.n ) ) || 10;
+	const found = pages.map( findTables );
+	const sizes = ( itemsOf ) => pages.flatMap( ( p, k ) => itemsOf( p, k ).filter( ( i ) => i.text.trim() && i.y0 > 0.08 * p.height && i.y1 < 0.92 * p.height ).map( ( i ) => ( { key: half( i.size ), n: i.text.length } ) ) );
+	const outside = sizes( ( p, k ) => found[ k ].rest );
+	// Small print in long tables would make ordinary paragraphs look large, so they only count when there is little else.
+	const enough = outside.reduce( ( n, v ) => n + v.n, 0 ) >= 1500;
+	const body = Number( mode( enough ? outside : sizes( ( p ) => p.items ), ( v ) => v.n ) ) || 10;
 	const flow = [];
-	for ( const p of pages ) {
-		const { tables, rest, failed, seg } = findTables( p );
+	for ( const [ k, p ] of pages.entries() ) {
+		const { tables, rest, failed, seg } = found[ k ];
 		if ( failed ) {
 			flags.push( { code: 'table_not_reconstructed', severity: 'warning', page: p.page, message: 'The borders of a table on this page do not form a regular grid. Its text was kept as paragraphs. Compare it with the original PDF.' } );
 		}

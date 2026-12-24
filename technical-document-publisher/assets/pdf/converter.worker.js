@@ -433,7 +433,7 @@ async function extract(pdfjs, data, options, limits, progress = () => {
 
 // src/patterns.js
 var ROMAN = "[IVXΙΧ]{1,6}";
-var KEYWORDS_1 = "ΚΕΦΑΛΑΙΟ|ΜΕΡΟΣ|ΠΑΡΑΡΤΗΜΑ|ΤΙΤΛΟΣ|ΒΙΒΛΙΟ|CHAPTER|PART|ANNEX|APPENDIX|SCHEDULE";
+var KEYWORDS_1 = "ΚΕΦΑΛΑΙΟ|ΜΕΡΟΣ|ΠΑΡΑΡΤΗΜΑ|ΠΡΟΣΑΡΤΗΜΑ|ΤΙΤΛΟΣ|ΒΙΒΛΙΟ|CHAPTER|PART|ANNEX|APPENDIX|SCHEDULE";
 var KEYWORDS_2 = "ΕΝΟΤΗΤΑ|ΤΜΗΜΑ|SECTION";
 var KEYWORDS_3 = "ΑΡΘΡΟ|ARTICLE";
 var ORDINALS = "ΠΡΩΤΟ|ΔΕΥΤΕΡΟ|ΤΡΙΤΟ|ΤΕΤΑΡΤΟ|ΠΕΜΠΤΟ|ΕΚΤΟ|ΕΒΔΟΜΟ|ΟΓΔΟΟ|ΕΝΑΤΟ|ΔΕΚΑΤΟ|ΠΡΩΤΗ|ΔΕΥΤΕΡΗ|ΤΡΙΤΗ|ONE|TWO|THREE|FOUR|FIVE|SIX";
@@ -485,7 +485,11 @@ var VERSION_RE = /(?:^|[^\p{L}])(έκδοση|εκδοση|αναθεώρηση|
 var VERSION_LINE_RE = /^\s*(?:έκδοση|εκδοση|αναθεώρηση|αναθεωρηση|version|revision|rev\.)\s*[:\-–]?\s*v?\d{1,3}(?:\.\d{1,3}){0,3}\s*$/iu;
 var DATE = String.raw`\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}(?:η|ης)?\s+\p{L}{3,12}\s+\d{4}`;
 var ISSUE_DATE_RE = new RegExp(String.raw`(ημερομηνία(?:\s+(?:έκδοσης|δημοσίευσης|ισχύος))?|ημ\/νία(?:\s+έκδοσης)?|date(?:\s+of\s+(?:issue|publication))?|publication\s+date|issue\s+date|issued)\s*[:\-–]?\s*(${DATE})`, "iu");
-var DATE_LINE_RE = new RegExp(String.raw`^\s*(${DATE})\s*$`, "iu");
+var MONTHS = "Ιανουάριος|Φεβρουάριος|Μάρτιος|Απρίλιος|Μάιος|Ιούνιος|Ιούλιος|Αύγουστος|Σεπτέμβριος|Οκτώβριος|Νοέμβριος|Δεκέμβριος|January|February|March|April|May|June|July|August|September|October|November|December";
+var DATE_LINE_RE = new RegExp(String.raw`^\s*(${DATE}|(?:${MONTHS})\s+\d{4})\s*$`, "iu");
+var OFFICE = "(?:ΥΠΟΥΡΓΕΙΟ|ΥΦΥΠΟΥΡΓΕΙΟ|ΓΕΝΙΚΗ|ΔΙΕΥΘΥΝΣΗ|ΤΜΗΜΑ|MINISTRY|DEPUTY MINISTRY|DIRECTORATE|DEPARTMENT)(?=\\s)";
+var STATE_RE = new RegExp(`^(?:ΚΥΠΡΙΑΚΗ ΔΗΜΟΚΡΑΤΙΑ|ΕΛΛΗΝΙΚΗ ΔΗΜΟΚΡΑΤΙΑ|REPUBLIC OF CYPRUS|HELLENIC REPUBLIC)(?:$|\\s+${OFFICE})`, "u");
+var OFFICE_RE = new RegExp(`^${OFFICE}`, "u");
 var IDENTIFIER_RE = /(?:^|[^\p{L}])(διαδικασία|έντυπο|κωδικός(?:\s+εγγράφου)?|αρ\.\s*εγγράφου|document(?:\s+(?:no|number|id|code))?|form|procedure|reference|ref)\.?\s*[:.]?\s*((?=[^\s:]*\d)\p{Lu}[\p{L}\d]{0,7}(?:[._\-/][\p{L}\d]{1,8}){0,5})(?![\p{L}\d])/iu;
 var AUTHORITY_RE = /^\s*(?:εκδούσα αρχή|εκδότης|φορέας έκδοσης|issuing authority|issued by|publisher)\s*[:\-–]\s*(\S.{2,160})$/iu;
 var ABBREVIATION_RE = /(?:^|[\s(])(?:αριθ|αρ|άρθ|αρθ|παρ|περ|εδ|ν|π\.δ|κ\.υ\.α|υ\.α|βλ|σελ|πχ|π\.χ|no|nr|art|par|sec|pp?|e\.g|i\.e|cf)\.\s*$/iu;
@@ -893,11 +897,14 @@ function noteRule(seg, page) {
   return c.length ? Math.max(...c.map((s) => s.y)) : null;
 }
 function readLayout(pages, flags) {
-  const sizes = pages.flatMap((p) => p.items.filter((i) => i.text.trim() && i.y0 > 0.08 * p.height && i.y1 < 0.92 * p.height).map((i) => ({ key: half(i.size), n: i.text.length })));
-  const body = Number(mode(sizes, (v) => v.n)) || 10;
+  const found = pages.map(findTables);
+  const sizes = (itemsOf) => pages.flatMap((p, k) => itemsOf(p, k).filter((i) => i.text.trim() && i.y0 > 0.08 * p.height && i.y1 < 0.92 * p.height).map((i) => ({ key: half(i.size), n: i.text.length })));
+  const outside = sizes((p, k) => found[k].rest);
+  const enough = outside.reduce((n, v) => n + v.n, 0) >= 1500;
+  const body = Number(mode(enough ? outside : sizes((p) => p.items), (v) => v.n)) || 10;
   const flow = [];
-  for (const p of pages) {
-    const { tables, rest, failed, seg } = findTables(p);
+  for (const [k, p] of pages.entries()) {
+    const { tables, rest, failed, seg } = found[k];
     if (failed) {
       flags.push({ code: "table_not_reconstructed", severity: "warning", page: p.page, message: "The borders of a table on this page do not form a regular grid. Its text was kept as paragraphs. Compare it with the original PDF." });
     }
@@ -1282,8 +1289,11 @@ function stripToc(units, removed, flags) {
     return units;
   }
   let end = start + 1;
-  while (end < units.length && units[end].kind === "text" && TOC_ENTRY_RE.test(textOf(units[end]))) {
-    end++;
+  const text = (i, re) => units[i]?.kind === "text" && re.test(textOf(units[i]));
+  for (let more = true; more; ) {
+    const wrapped = [1, 2].find((n) => text(end + n, TOC_LEADER_RE) && units[end + n].page === units[end].page && units.slice(end, end + n).every((u) => u.kind === "text"));
+    more = text(end, TOC_ENTRY_RE) || !!wrapped;
+    end += text(end, TOC_ENTRY_RE) ? 1 : wrapped ? wrapped + 1 : 0;
   }
   const taken = units.slice(start, end);
   removed.push({ kind: "source_toc", text: taken.map(textOf).join("\n"), pages: [...new Set(taken.map((u) => u.page))], reason: "Replaced by the generated table of contents." });
@@ -1317,6 +1327,18 @@ function joinAcrossPages(units) {
   }
   return out;
 }
+function markLetterhead(units) {
+  const first = units.filter((u) => u.kind === "text" && u.page === 1);
+  let i = first.findIndex((u) => STATE_RE.test(plainUpper(textOf(u))));
+  if (i < 0) {
+    return;
+  }
+  do {
+    first[i].role = "paragraph";
+    first[i].letterhead = true;
+    i++;
+  } while (i < first.length && (OFFICE_RE.test(plainUpper(textOf(first[i]))) || /(?:\sΚΑΙ|\sAND|,)$/u.test(plainUpper(textOf(first[i - 1])))));
+}
 var meta = (text, page, confidence, source) => ({ text, page, confidence, source });
 function readMetadata(units, furniture, info, flags) {
   const md = { title: null, subtitle: null, description: null, version: null, date: null, identifier: null, authority: null, pdf: info };
@@ -1325,7 +1347,7 @@ function readMetadata(units, furniture, info, flags) {
   const at = first.findIndex((u) => u.role === "heading" && u.head.number && u.head.number.kind !== "letter");
   const front = at < 0 ? first : first.slice(0, at);
   const furnitureText = new Set(furniture.map((f) => fold(f.text)));
-  const candidates = front.filter((u) => (u.role === "heading" || u.size > 0 && u.bold >= 0.8) && textOf(u).length <= 300 && !VERSION_LINE_RE.test(textOf(u)) && !DATE_LINE_RE.test(textOf(u)));
+  const candidates = front.filter((u) => !u.letterhead && (u.role === "heading" || u.size > 0 && u.bold >= 0.8) && textOf(u).length <= 300 && !VERSION_LINE_RE.test(textOf(u)) && !DATE_LINE_RE.test(textOf(u)));
   const best = Math.max(0, ...candidates.map((u) => u.size));
   const lead = candidates.findIndex((u) => u.size >= best - 0.6);
   if (lead >= 0) {
@@ -1531,6 +1553,7 @@ function normalize(raw, version) {
   const { flow, furniture } = stripFurniture(all, raw.pages, body, removed);
   let units = groupLines(flow, body, findHeadings(flow, body, raw.outline));
   units = joinAcrossPages(stripToc(units, removed, flags));
+  markLetterhead(units);
   const { md, drop } = readMetadata(units, furniture, raw.info, flags);
   for (const u of drop) {
     if (![md.title?.text, md.subtitle?.text].some((t) => t && t.includes(textOf(u)))) {

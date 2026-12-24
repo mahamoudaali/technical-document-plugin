@@ -185,6 +185,11 @@ j, out = run(F('d16_real_intro.docx')); ir = j['ir']
 t('d16 an introduction before the numbered sections stays a heading, and so does a title word after them', [x[1] for x in outline(ir)] == ['Περίληψη', 'Α. ΑΝΤΙΚΕΙΜΕΝΟ', 'Β. ΚΟΣΤΟΣ', 'Οδηγός'], outline(ir)); clean(out)
 j, out = run(F('d17_no_numbers.docx')); ir = j['ir']
 t('d17 without numbered sections the same line stays a heading', [x[1] for x in outline(ir)] == ['ΕΓΚΡΙΣΗ', 'Κόστος'], outline(ir)); clean(out)
+j, out = run(F('d18_contract.docx')); ir = j['ir']
+t('d18 running text with an outline level is not a heading; annex, part, A.1 and articles are nested; a letterhead is no section', [tuple(x) for x in outline(ir)] == [(1, '1. Αντικείμενο'), (3, '1.1.1: Φυσικό αντικείμενο'), (1, 'ΠΑΡΑΡΤΗΜΑ Ι: Περιγραφή'), (2, 'ΜΕΡΟΣ Α - ΦΥΣΙΚΟ ΑΝΤΙΚΕΙΜΕΝΟ'), (3, 'Α.1 Σκοπός'), (4, 'Α.1.1 Ανάγκες'), (1, 'ΠΑΡΑΡΤΗΜΑ ΙΙ: Σχέδιο'), (2, 'Άρθρο 1 Διάρκεια'), (2, 'Άρθρο 2 Τιμή')], outline(ir))
+t('d18 no text is lost', ir['verification']['coverage'] == 1, ir['verification']); clean(out)
+j, out = run(F('d19_boxes.docx')); ir = j['ir']
+t('d19 coloured lines are headings, and boxes that restart the numbering are the outer level', [tuple(x) for x in outline(ir)] == [y for b in 'ΑΒ' for y in [(1, b + '’ τάξη')] + [z for k in (1, 2) for z in [(2, 'Ενότητα %d. Θέμα' % k), (3, 'Οδηγίες')]]], outline(ir)); clean(out)
 
 # ----------------------------------------------------------------------------- malicious / broken files
 def refused(name, codes, extra=None):

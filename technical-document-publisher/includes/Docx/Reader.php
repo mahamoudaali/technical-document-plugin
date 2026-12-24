@@ -413,6 +413,7 @@ final class Reader {
 					continue;
 				}
 				$u = array( 'k' => $kind, 'runs' => $runs, 'text' => $this->text_of( $runs ), 'italic' => $this->italic_ratio( $runs ) );
+				$u['colour'] = $this->colour( $p );
 				if ( 'heading' === $kind ) {
 					$u['level']  = $level;
 					$u['styled'] = preg_grep( '/^heading [1-9]$/', $this->styles->names( $ps ) ) || null !== $this->styles->style_outline( $ps ); // declared by a style, not set on this one paragraph
@@ -433,6 +434,21 @@ final class Reader {
 				$this->units[] = $u;
 			}
 		}
+	}
+
+	/** The one text colour that the author gave to a whole paragraph, or '' for black, automatic or mixed colours. */
+	private function colour( \DOMElement $p ) {
+		$seen = array();
+		foreach ( $p->getElementsByTagNameNS( self::W, 'r' ) as $r ) {
+			if ( '' === trim( $r->textContent ) ) {
+				continue;
+			}
+			$rpr = self::child( $r, self::W, 'rPr' );
+			$c   = $rpr ? self::child( $rpr, self::W, 'color' ) : null;
+			$seen[ $c ? strtoupper( (string) self::val( $c ) ) : '' ] = true;
+		}
+		$one = 1 === count( $seen ) ? (string) key( $seen ) : '';
+		return in_array( $one, array( 'AUTO', '000000' ), true ) ? '' : $one;
 	}
 
 	/* ------------------------------------------------------------------ inline content ------------------------------------------------------------------ */

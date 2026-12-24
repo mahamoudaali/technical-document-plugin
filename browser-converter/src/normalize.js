@@ -5,7 +5,7 @@
  */
 import { cleanWs, runsText, run, tidyRuns, furnitureKey, fold, tokens, detectLanguage, SAFE_HREF } from './util.js';
 import {
-	VERSION_RE, VERSION_LINE_RE, DATE_LINE_RE, ISSUE_DATE_RE, IDENTIFIER_RE, AUTHORITY_RE, TOC_TITLE_RE, TOC_ENTRY_RE, TOC_LEADER_RE, CAPTION_RE, endsParagraph, sectionNumber,
+	VERSION_RE, VERSION_LINE_RE, DATE_LINE_RE, ISSUE_DATE_RE, IDENTIFIER_RE, AUTHORITY_RE, TOC_TITLE_RE, TOC_ENTRY_RE, TOC_LEADER_RE, CAPTION_RE, STATE_RE, OFFICE_RE, plainUpper, endsParagraph, sectionNumber,
 } from './patterns.js';
 import { readLayout, groupLines, isPageNumber } from './layout.js';
 import { findHeadings, assignLevels } from './headings.js';
@@ -55,8 +55,12 @@ export function stripToc( units, removed, flags ) {
 		return units;
 	}
 	let end = start + 1;
-	while ( end < units.length && units[ end ].kind === 'text' && TOC_ENTRY_RE.test( textOf( units[ end ] ) ) ) {
-		end++;
+	const text = ( i, re ) => units[ i ]?.kind === 'text' && re.test( textOf( units[ i ] ) );
+	for ( let more = true; more; ) {
+		// An entry can run over several lines, and only the last of them has the dots and the page number.
+		const wrapped = [ 1, 2 ].find( ( n ) => text( end + n, TOC_LEADER_RE ) && units[ end + n ].page === units[ end ].page && units.slice( end, end + n ).every( ( u ) => u.kind === 'text' ) );
+		more = text( end, TOC_ENTRY_RE ) || !! wrapped;
+		end += text( end, TOC_ENTRY_RE ) ? 1 : wrapped ? wrapped + 1 : 0;
 	}
 	const taken = units.slice( start, end );
 	removed.push( { kind: 'source_toc', text: taken.map( textOf ).join( '\n' ), pages: [ ...new Set( taken.map( ( u ) => u.page ) ) ], reason: 'Replaced by the generated table of contents.' } );
@@ -95,6 +99,20 @@ export function joinAcrossPages( units ) {
 	return out;
 }
 
+/** The letterhead on the first page stays in the text, but it is neither the title nor a section. */
+export function markLetterhead( units ) {
+	const first = units.filter( ( u ) => u.kind === 'text' && u.page === 1 );
+	let i = first.findIndex( ( u ) => STATE_RE.test( plainUpper( textOf( u ) ) ) );
+	if ( i < 0 ) {
+		return;
+	}
+	do {
+		first[ i ].role = 'paragraph';
+		first[ i ].letterhead = true;
+		i++;
+	} while ( i < first.length && ( OFFICE_RE.test( plainUpper( textOf( first[ i ] ) ) ) || /(?:\sΚΑΙ|\sAND|,)$/u.test( plainUpper( textOf( first[ i - 1 ] ) ) ) ) ); // an office name can run over two lines
+}
+
 const meta = ( text, page, confidence, source ) => ( { text, page, confidence, source } );
 
 /** Title, version, identifier, dates and authority. Only what the document states; otherwise null. */
@@ -105,7 +123,7 @@ export function readMetadata( units, furniture, info, flags ) {
 	const at = first.findIndex( ( u ) => u.role === 'heading' && u.head.number && u.head.number.kind !== 'letter' );
 	const front = ( at < 0 ? first : first.slice( 0, at ) );
 	const furnitureText = new Set( furniture.map( ( f ) => fold( f.text ) ) );
-	const candidates = front.filter( ( u ) => ( u.role === 'heading' || u.size > 0 && u.bold >= 0.8 ) && textOf( u ).length <= 300 && ! VERSION_LINE_RE.test( textOf( u ) ) && ! DATE_LINE_RE.test( textOf( u ) ) );
+	const candidates = front.filter( ( u ) => ! u.letterhead && ( u.role === 'heading' || u.size > 0 && u.bold >= 0.8 ) && textOf( u ).length <= 300 && ! VERSION_LINE_RE.test( textOf( u ) ) && ! DATE_LINE_RE.test( textOf( u ) ) );
 	const best = Math.max( 0, ...candidates.map( ( u ) => u.size ) );
 	const lead = candidates.findIndex( ( u ) => u.size >= best - 0.6 );
 	if ( lead >= 0 ) {
@@ -327,6 +345,7 @@ export function normalize( raw, version ) {
 	const { flow, furniture } = stripFurniture( all, raw.pages, body, removed );
 	let units = groupLines( flow, body, findHeadings( flow, body, raw.outline ) );
 	units = joinAcrossPages( stripToc( units, removed, flags ) );
+	markLetterhead( units );
 	const { md, drop } = readMetadata( units, furniture, raw.info, flags );
 	for ( const u of drop ) {
 		if ( ! [ md.title?.text, md.subtitle?.text ].some( ( t ) => t && t.includes( textOf( u ) ) ) ) {

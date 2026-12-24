@@ -36,7 +36,7 @@ Loading takes 10 to 30 seconds. Closing the tab deletes everything. The links us
 | Headings and text on the twelve originals | Precision, recall and levels 1.00; words 99.19 % or more | PASS |
 | Headings on documents never seen before | Precision 0.44 and 0.71, recall 0.57 and 0.54 | FAIL |
 | Firefox 162 with the originals | 51 of 51, earlier today; not repeated after the last Word fix. CI repeats it with invented files | PASS |
-| Safari 27.2 on macOS, invented files | An earlier run passed 36 of 39 checks; three ended because the driver answered before the page had loaded. The test now waits for the page. GitHub had no macOS machine free to confirm it | PARTIAL |
+| Safari 27.2 on macOS, invented files ([CI run](https://github.com/mahamoudaali/technical-document-plugin/actions/jobs/159502847284)) | 51 of 51 checks. The earlier failures came from the test, which did not wait for the page to load | PASS |
 | Safari with the file dialog, by a person | | NOT TESTED |
 | PHP security rules, ESLint, npm audit | No findings | PASS |
 | pip-audit | Pillow 13.0.0, CVE-2026-137940 | FAIL |
@@ -55,7 +55,7 @@ Order: most important first. Owner is a role; the organisation names the person.
 | R-4 | No accessibility test by people | High | The legal duty covers more than automated checks find | [Manual tests](../assurance/MANUAL_ACCESSIBILITY_TESTS.md) with NVDA, VoiceOver and keyboard | Accessibility lead | Report with no serious finding |
 | R-5 | Files of drafts can be opened by anyone who has the exact address | Medium | An unpublished document could leak | Do not import restricted documents; if needed, protect the folder in the web server | Infrastructure | Decision recorded |
 | R-6 | Pillow 13.0.0 has a published vulnerability | Medium | Only the optional Python engine contains it; the affected function is not called | Update `constraints-*.txt` when 13.1.0 is on PyPI. The check stays red until then | Plugin maintainer | pip-audit passes |
-| R-7 | Safari | Medium | See the table above | A person imports a file on a Mac | Test lead | Import, review and publication work by hand |
+| R-7 | Safari was tested only by program, with invented files | Low | The file dialog or a real document may behave differently | A person imports a file on a Mac | Test lead | Import, review and publication work by hand |
 | R-8 | Original PDF files are offered as they are | Medium | They may not be accessible | The page is the accessible version; say so in the accessibility statement | Site owner | Statement published |
 | R-9 | Old originals stay public | Medium | Personal data or withdrawn text may stay online | Retention rule; check before the import | Data protection officer | Rule approved |
 | R-10 | The work and its tests were made with an AI assistant | Medium | Shared blind spots | [Independent review](../REVIEWER_GUIDE.md) | Enterprise architecture | Review report closed |

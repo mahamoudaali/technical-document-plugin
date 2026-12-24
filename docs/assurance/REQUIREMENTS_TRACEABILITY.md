@@ -33,7 +33,7 @@ Test names: **B** `tests/wp/run_browser.php`, **R** `tests/wp/run.php`, **R2** `
 | S-06 | No known vulnerable dependency | Audits clean | `constraints-*.txt` | npm audit, pip-audit | | pip-audit fails: Pillow 13.0.0, CVE-2026-137940 | BLOCKED | No fixed release exists yet |
 | A-01 | WCAG 2.2 AA on public pages | No finding, and manual audit | Template, `Toc`, `Frontend` | E with axe | [Manual tests](MANUAL_ACCESSIBILITY_TESTS.md) | 0 findings | PARTIAL | No test by people |
 | Q-01 | Chromium, Firefox | All checks pass | | E | | 51/51 each | PASS | |
-| Q-02 | Safari | All checks pass | | E with safaridriver | A person on a Mac | [Release notes](../operations/RELEASE_1.3.0-rc3.md) | PARTIAL | See the note there |
+| Q-02 | Safari | All checks pass | | E with safaridriver | A person on a Mac | 51/51 | PASS | Invented files, driven by program |
 | Q-03 | Performance | Draft in under 10 s for 10 pages | | Measured | | 1.4 to 2.1 s | PASS | One machine only |
 | Q-04 | Reproducible package | Same bytes on two builds | `tools/build.sh` | CI package | | Two builds compared | PASS | |
 | Q-05 | Real theme, hosting, WPML | Works on staging | | | [Staging plan](../operations/STAGING_DEPLOYMENT.md) | | NOT TESTED | No access |

@@ -40,7 +40,7 @@ Twelve Greek administrative documents: six procedures or forms, each in two edit
 | Export from Playground, import into a new Playground | Documents and history reopen | PASS |
 | Firefox 162 | 51 of 51 checks with the twelve originals and 51 of 51 with the invented set | PASS |
 | WebKit 27.2 as built by Playwright, on Linux | Invented set, refusals and recovery pass in CI. This is not Safari | PASS |
-| Safari 27.2 on macOS, invented set | See the [release notes](../operations/RELEASE_1.3.0-rc3.md). The originals were not tried in Safari | PARTIAL |
+| Safari 27.2 on macOS, invented set | 51 of 51 checks in CI. The originals were not tried in Safari | PASS |
 | Screen reader by a person | | NOT TESTED |
 | Site running the Cyprus government theme, WPML | | NOT TESTED |
 
@@ -88,8 +88,8 @@ Moved to the [compliance matrix](COMPLIANCE_MATRIX.md).
 
 | Area | Status |
 | --- | --- |
-| PDF in the browser | PASS in Chromium and Firefox. Safari: PARTIAL |
+| PDF in the browser | PASS in Chromium, Firefox and Safari |
 | Word import | PASS |
 | Playground demonstration | PASS |
-| User acceptance testing | PARTIAL: ready to start. Use Chrome, Edge or Firefox until Safari is confirmed |
+| User acceptance testing | PARTIAL: ready to start. |
 | Production | NOT TESTED: needs a staging run on the real theme and hosting, a manual accessibility audit and the owner's approvals |

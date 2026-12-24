@@ -16,6 +16,10 @@
 - Word files whose title and headings are made by formatting now get a title, contents, version and identifier.
 - A table with header rows only no longer triggers a recovery warning in the editor.
 - Tables with five or more columns keep whole words and scroll sideways, also by keyboard.
+- A version that was withdrawn can be published again.
+- The page of an earlier edition says again that it was superseded.
+- Two imports at the same moment no longer fail each other's lock check.
+- The name of an act, repeated from the title above the first numbered section of a Word file, is no longer listed as a section.
 - A document without an official date is no longer given the import date in its details.
 
 ## 1.3.0-rc2

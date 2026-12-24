@@ -113,6 +113,8 @@ jobs:
           wp --path="$RUNNER_TEMP/site" eval-file tests/${{ matrix.suite }}.php --user=admin | tee "$RUNNER_TEMP/out.txt"
           ! grep -q '^FAIL' "$RUNNER_TEMP/out.txt" && grep -qE 'RESULT|SECURITY:' "$RUNNER_TEMP/out.txt"
   browsers:
+    # Once for a pull request and once on main, not again for each push to a branch.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     strategy: { fail-fast: false, matrix: { browser: [firefox, webkit, firefox-release] } }
     services:
@@ -140,6 +142,8 @@ jobs:
           sleep 2
           BASE=http://127.0.0.1:8081 BROWSER=${{ matrix.browser }} node tests/e2e/browser-pdf.cjs
   safari:
+    # Once for a pull request and once on main, not again for each push to a branch.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: macos-latest
     env: { DB_HOST: sqlite, ADMIN_PASS: ci-only-admin }
     steps:
@@ -159,6 +163,7 @@ jobs:
           sleep 2
           BASE=http://127.0.0.1:8081 BROWSER=safari node tests/e2e/browser-pdf.cjs
   package:
+    if: ${{ !failure() && !cancelled() }} # a job that was skipped on purpose is no obstacle; a failed one is
     runs-on: ubuntu-latest
     needs: [php-lint, docx-reader, import-ui, pdf-native, browser-converter, wordpress-browser-pdf, wordpress-suites, browsers, safari]
     steps:

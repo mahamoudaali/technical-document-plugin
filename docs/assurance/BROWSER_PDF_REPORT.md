@@ -12,11 +12,11 @@ Twelve Greek administrative documents: six procedures or forms, each in two edit
 | 02 PDF | 1.3 → 1.4 | 7/7, 7/7 | 1.00 | 1.00 | 1.00 | 99.49 %, 99.55 % | 99.90 %, 99.91 % | 7, 7 |
 | 03 PDF | 1.3 → 1.4 | 10/10, 10/10 | 1.00 | 1.00 | 1.00 | 99.19 %, 99.22 % | 99.90 % | 10, 10 |
 | 04 Word | 1.1 → 1.3 | 18/18, 11/11 | 1.00 | 1.00 | 1.00 | 100 % | 100 % | 18, 11 |
-| 05 Word | 1.1 → 1.2 | 7/6, 7/6 | **0.857** | 1.00 | 1.00 | 100 % | 100 % | 7, 7 |
+| 05 Word | 1.1 → 1.2 | 6/6, 6/6 | 1.00 | 1.00 | 1.00 | 100 % | 100 % | 6, 6 |
 | 06 Word | 1.3 → 1.4 | 9/9, 8/8 | 1.00 | 1.00 | 1.00 | 100 % | 100 % | 9, 8 |
-| **All** | | 114 found, 112 expected, 112 matched | **0.982** | **1.00** | **1.00** | lowest 99.19 % | lowest 99.90 % | |
+| **All** | | 112 found, 112 expected, 112 matched | **1.00** | **1.00** | **1.00** | lowest 99.19 % | lowest 99.90 % | |
 
-- **Document 05 misses the 95 % precision target for a single file.** The extra heading is a line that its author gave an outline level in Word. The reference list does not count it. No exception was added for it.
+- Document 05 was at 0.857 in the first version of this report. The extra heading was the name of the act ("decision", "approval") that some documents repeat between the title and the first numbered section. A general rule now keeps such a line as text and tells the editor. It applies only when every word of the line is already in the title, the line has no Word heading style, and at least two numbered sections follow. Three invented files test the rule, two of them with similar lines that must stay headings (`d15` to `d17` in `tests/docx`). The rule was written after seeing Document 05, so these figures do not show how it does on documents nobody has looked at.
 - Document 03 skips section 3.3 in the original. The page keeps the printed numbers.
 - **The text measure was changed after its first run.** The strict first run, which compared raw character streams, gave 88.9 to 96.6 % of words and 96.4 to 97.5 % of characters for PDF. The differences were bullets, list numbers that HTML writes itself, page numbers and footnote marks. These are now normalised or counted separately. [The evaluation guide](../../tests/evaluation/README.md) lists every rule and prints both figures. What remains is listed per file and consists of such marks.
 
@@ -36,7 +36,9 @@ Twelve Greek administrative documents: six procedures or forms, each in two edit
 | Refusals: empty, wrong type, renamed, damaged, password, scan, scripts, too many pages, too much text, too large, old browser, missing worker, lost connection | 13/13 with a plain message and no draft left behind | PASS |
 | Cancel, retry, older edition added late | Work as described in the editor guide | PASS |
 | Export from Playground, import into a new Playground | Documents and history reopen | PASS |
-| Firefox, Safari | | NOT TESTED |
+| Firefox 162 | 51 of 51 checks with the twelve originals and 51 of 51 with the invented set | PASS |
+| WebKit 27.2 as built by Playwright, on Linux | Invented set, refusals and recovery pass in CI. This is not Safari | PASS |
+| Safari 27.2 on macOS, invented set | The chosen file does not reach the server when Safari is driven by `safaridriver`. The cause is being investigated. The originals were not tried in Safari | FAIL |
 | Screen reader by a person | | NOT TESTED |
 | Site running the Cyprus government theme, WPML | | NOT TESTED |
 
@@ -48,11 +50,17 @@ Checks in one run: 51 of 51 with the twelve originals, 51 of 51 with the invente
 | --- | --- |
 | Converter unit tests, lint, build matches source | 19 pass; clean; match |
 | `tests/wp/run_browser.php` (engine, tokens, hostile results, matching, dates, tables) | 77 pass |
-| `tests/wp/run_rc2.php`, `run_docx.php`, `tests/security/run.php` | 67, 63 and 33 pass |
-| `tests/wp/run.php` | 72 pass, **7 fail**. The same seven fail on `main`: LIF-7, LIF-8, ROLL-5, ROLL-7, ISO-1, CON-4, LAB-1 |
-| Word reader, Python converter, import screen | 107 pass; 31 pass and 1 skipped; 5 pass |
+| `tests/wp/run_rc2.php`, `run_docx.php`, `tests/security/run.php` | 68, 63 and 33 pass |
+| `tests/wp/run.php` | 84 pass. Seven of these failed before, here and on `main`; see below |
+| Word reader, Python converter, import screen | 111 pass; 31 pass and 1 skipped; 5 pass |
 | PHP security rules, PHP 8.0 compatibility, Bandit, npm audit | No findings |
 | pip-audit | **Fails**: Pillow 13.0.0, [CVE-2026-137940](https://security-tracker.debian.org/tracker/CVE-2026-137940). The fix, 13.1.0, is not on PyPI yet. It also fails on `main`. The affected function (`ImageMath`) is not used here, and the browser engine contains no Python |
+
+All WordPress suites now run in CI on MySQL. Before, four of them ran only by hand.
+
+**The seven earlier failures.** ROLL-7 was a fault in the plugin: a current version that had been withdrawn could not be published again. ISO-1 and CON-4 failed because of it. LIF-7, LIF-8, ROLL-5 and LAB-1 still described the page of an earlier edition as it was before it became a summary page. They were updated, except for one thing they were right about: the page no longer said that the edition was superseded. It says so again.
+
+**Found by the new CI jobs.** Two imports at the same moment could fail with "Publication lock", because System Health tried its lock under one fixed name. Each check now uses its own name.
 
 ## Performance
 
@@ -90,8 +98,8 @@ This is an engineering assessment. It is not a certification, a regulatory appro
 
 | Area | Status |
 | --- | --- |
-| PDF in the browser | PASS in Chromium |
+| PDF in the browser | PASS in Chromium and Firefox, FAIL in the automated Safari test |
 | Word import | PASS |
 | Playground demonstration | PASS |
-| User acceptance testing | PARTIAL: ready to start. Decide on the seven earlier test failures and test in Firefox and Safari |
+| User acceptance testing | PARTIAL: ready to start. Use Chrome, Edge or Firefox until the Safari result is explained |
 | Production | NOT TESTED: needs a staging run on the real theme and hosting, a manual accessibility audit and the owner's approvals |

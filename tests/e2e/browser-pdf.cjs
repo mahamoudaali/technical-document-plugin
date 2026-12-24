@@ -7,8 +7,11 @@
  * E files and situations that must fail clearly, F accessibility and side effects. The default set is demo/files. A set file
  * is a list of { name, old, new, oldVersion, newVersion } with absolute paths; it lets private documents stay private.
  * The import screen does all work; nothing is prepared or converted beforehand.
+ *
+ * BROWSER chooses chromium (default), firefox or webkit as Playwright builds them, or the released firefox-release or safari
+ * through webdriver.cjs (families only).
  */
-const { chromium } = require( 'playwright' );
+const playwright = require( 'playwright' );
 const fs = require( 'fs' ), path = require( 'path' ), os = require( 'os' ), crypto = require( 'crypto' );
 const axe = require( 'axe-core' ).source;
 
@@ -16,6 +19,7 @@ const BASE = process.env.BASE || 'http://127.0.0.1:8080';
 const USER = process.env.ADMIN_USER || 'admin', PASS = process.env.ADMIN_PASS || 'admin-pass-123';
 const arg = ( name ) => ( process.argv.includes( name ) ? process.argv[ process.argv.indexOf( name ) + 1 ] : null );
 const root = path.join( __dirname, '../..' );
+const BROWSER = process.env.BROWSER || 'chromium', released = { 'firefox-release': 'firefox', safari: 'safari' }[ BROWSER ];
 const fixture = ( name ) => path.join( root, 'tests/fixtures/pdf', name );
 const demo = () => JSON.parse( fs.readFileSync( path.join( root, 'demo/content.json' ) ) ).documents.map( ( d ) => ( {
 	name: d.id, oldVersion: d.old[ 0 ], newVersion: d.new[ 0 ], old: `${ root }/demo/files/${ d.id }-${ d.old[ 0 ] }.${ d.format }`, new: `${ root }/demo/files/${ d.id }-${ d.new[ 0 ] }.${ d.format }`,
@@ -221,8 +225,9 @@ async function refusals( admin, tmp ) {
 }
 
 ( async () => {
-	const browser = await chromium.launch( process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {} );
-	report.browser = 'Chromium ' + browser.version();
+	const browser = released ? await require( './webdriver.cjs' ).launch( released ) : await playwright[ BROWSER ].launch( process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {} );
+	report.browser = `${ BROWSER } ${ browser.version() }`;
+	console.log( report.browser );
 	const admin = await browser.newContext( { viewport: { width: 1360, height: 900 } } ), visitor = await browser.newContext( { viewport: { width: 1360, height: 900 } } );
 	const p = await tab( admin );
 	await p.goto( `${ BASE }/wp-login.php` );
@@ -238,9 +243,9 @@ async function refusals( admin, tmp ) {
 		}
 	};
 	if ( ! process.argv.includes( '--only-refusals' ) ) {
-		await Promise.all( [ line(), line(), line() ] ); // families do not depend on each other
+		await Promise.all( released ? [ line() ] : [ line(), line(), line() ] ); // families do not depend on each other
 	}
-	if ( ! process.argv.includes( '--only-families' ) ) {
+	if ( ! released && ! process.argv.includes( '--only-families' ) ) {
 		await guard( 'C2', lateEdition( admin, visitor ) );
 		await guard( 'E', refusals( admin, tmp ) ); // counts what exists, so nothing else may run beside it
 	}
@@ -248,6 +253,7 @@ async function refusals( admin, tmp ) {
 	const assets = [];
 	v.on( 'request', ( r ) => /assets\/pdf|assets\/js\/admin/.test( r.url() ) && assets.push( r.url() ) );
 	await v.goto( BASE + '/' );
+	await v.close();
 	check( 'F3', 'public pages load no part of the converter', ! assets.length, assets );
 	check( 'F4', 'no request left the site', ! external.size, [ ...external ].slice( 0, 5 ) );
 	check( 'F5', 'no unhandled script error', ! problems.length, problems.slice( 0, 5 ) );

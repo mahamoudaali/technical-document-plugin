@@ -76,6 +76,10 @@ exports.launch = async ( name ) => {
 			goto: ( url ) => step( handle, async () => {
 				await collect();
 				await call( 'POST', `${ at }/url`, { url } );
+				// safaridriver can answer while the page is still arriving.
+				for ( const end = Date.now() + 30000; Date.now() < end && ! ( await script( '() => "complete" === document.readyState', [] ).catch( () => false ) ); ) {
+					await pause( 100 );
+				}
 				await listen();
 				const status = await script( 'async () => ( await fetch( location.href, { credentials: "omit" } ) ).status', [] );
 				return { status: () => status };

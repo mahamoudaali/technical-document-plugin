@@ -1123,6 +1123,26 @@ final class Reader {
 	}
 
 	/**
+	 * Some authors give every heading the same style and express the outline only through Word's own numbering
+	 * ("2", "2.1", "2.1.3"). Where numbers of different depth share one heading level, the number decides the level.
+	 */
+	private static function numbered_depth( array $units ) {
+		$parts = array();
+		foreach ( $units as $i => $u ) {
+			if ( 'heading' === $u['k'] && isset( $u['number'] ) && preg_match( '/^\d+(?:\.\d+)*\.?$/', $u['number'] ) ) {
+				$parts[ $u['level'] ][ $i ] = substr_count( rtrim( $u['number'], '.' ), '.' );
+			}
+		}
+		foreach ( $parts as $level => $depths ) {
+			$top = min( $depths );
+			foreach ( $depths as $i => $depth ) {
+				$units[ $i ]['level'] = $level + $depth - $top;
+			}
+		}
+		return $units;
+	}
+
+	/**
 	 * What readers see at the top of page 1 is a better title than file properties, which often survive from a template.
 	 * A real Heading 1 style is different: its author declared a section, so the properties keep priority there.
 	 */
@@ -1163,6 +1183,7 @@ final class Reader {
 		}
 		$units = array_values( array_filter( $this->units, fn( $u ) => 'toc' !== $u['k'] ) );
 		$toc   = array_filter( $this->units, fn( $u ) => 'toc' === $u['k'] );
+		$units = self::numbered_depth( $units );
 		$seen  = VisualHeadings::apply( $units );
 		$units = $seen['units'];
 		$this->synthetic += $seen['copied'];

@@ -264,6 +264,13 @@ if have('soffice'):
         clean(out)
     else:
         t('LibreOffice produced a docx', False, p.stderr[-300:])
+# One style for every heading, and the outline only in the numbering.
+sys.path.insert(0, HERE); import generate_docx as g
+one = os.path.join(tmp, 'one-style.docx')
+g.build(one, ''.join([g.para('Policy', 'Title')] + [x for n, h in ((0, 'Purpose'), (1, 'Scope'), (2, 'Offices'), (0, 'Rules'), (1, 'Access')) for x in (g.para(h, 'HeadingNoNum', num=(1, n)), g.para(f'Text about {h}.'))]))
+j, out = run(one); ir = j.get('ir')
+t('one heading style, outline in the numbering: levels follow the numbers', ir and [(b['level'], txt(b['runs'])) for b in blocks(ir, 'heading')] == [(1, '1. Purpose'), (2, '1.1 Scope'), (3, '1.1.1 Offices'), (1, '2. Rules'), (2, '2.1 Access')], ir and [(b['level'], txt(b['runs'])) for b in blocks(ir, 'heading')])
+clean(out)
 shutil.rmtree(tmp, ignore_errors=True)
 
 print(f"\nRESULT pass={res['pass']} fail={res['fail']}")

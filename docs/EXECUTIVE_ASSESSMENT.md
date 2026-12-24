@@ -1,6 +1,6 @@
 # Executive assessment
 
-Technical Document Publisher 1.3.0-rc3, 24 December 2026.
+Technical Document Publisher 1.3.0-rc4, 24 December 2026.
 
 **The plugin is ready to be demonstrated and to start user acceptance testing. It is not ready for production.** It turns Word and PDF files into WordPress pages, keeps the text and the original, and manages editions safely.
 
@@ -38,7 +38,7 @@ Technical Document Publisher 1.3.0-rc3, 24 December 2026.
 5. Have another developer review the code. This work and its tests were made with an AI assistant, and that is not independent assurance.
 6. Name the owner, the maintainer and the data protection contact.
 
-Details, impact, action, owner role and acceptance criteria for each open issue: [release notes, known issues and risks](operations/RELEASE_1.3.0-rc3.md#known-issues-and-risks).
+Details, impact, action, owner role and acceptance criteria for each open issue: [release notes, known issues and risks](operations/RELEASE_1.3.0-rc4.md#known-issues-and-risks).
 
 ## Decisions needed from management
 

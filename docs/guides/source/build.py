@@ -16,15 +16,15 @@ from docx.shared import Emu, Mm, Pt, RGBColor
 from pypdf import PdfReader
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION, DATE = '1.0', datetime.date(2026, 12, 24)
+VERSION, DATE = '1.1', datetime.date(2026, 12, 24)
 FONT, DARK, RED, GREEN = 'Arial', RGBColor(0x1F, 0x3A, 0x5F), RGBColor(0x9C, 0x1C, 0x16), RGBColor(0x1E, 0x5B, 0x3A)
 WIDTH = Mm(210 - 2 * 22)
 W = {
     'en': dict(lang='en-GB', toc='Contents', fig='Figure', note='Important: ', res='Result: ', page='Page', of='of', ver='Version', control='Document control',
-               rows=[('Version', 'Date', 'Status', 'Change'), (VERSION, '24/12/2026', 'Draft for user acceptance testing', 'First edition')],
+               rows=[('Version', 'Date', 'Status', 'Change'), (VERSION, '24/12/2026', 'Draft for user acceptance testing', 'For 1.3.0-rc4: a change after the heading confirmation cancels it')],
                owner=[('Applies to', 'Technical Document Publisher 1.3.0'), ('Owner', 'To be named by the organisation'), ('Next review', 'After user acceptance testing, and after every change to the screens')], cols=('Item', 'Value')),
     'el': dict(lang='el-GR', toc='Περιεχόμενα', fig='Εικόνα', note='Προσοχή: ', res='Αποτέλεσμα: ', page='Σελίδα', of='από', ver='Έκδοση', control='Στοιχεία του εγγράφου',
-               rows=[('Έκδοση', 'Ημερομηνία', 'Κατάσταση', 'Αλλαγή'), (VERSION, '24/12/2026', 'Προσχέδιο για δοκιμή αποδοχής από χρήστες', 'Πρώτη έκδοση')],
+               rows=[('Έκδοση', 'Ημερομηνία', 'Κατάσταση', 'Αλλαγή'), (VERSION, '24/12/2026', 'Προσχέδιο για δοκιμή αποδοχής από χρήστες', 'Για την 1.3.0-rc4: μια αλλαγή μετά την επιβεβαίωση των επικεφαλίδων την ακυρώνει')],
                owner=[('Αφορά', 'Technical Document Publisher 1.3.0'), ('Υπεύθυνος', 'Ορίζεται από τον οργανισμό'), ('Επόμενος έλεγχος', 'Μετά τη δοκιμή αποδοχής και μετά από κάθε αλλαγή στις οθόνες')], cols=('Στοιχείο', 'Τιμή')),
 }
 NAMES = {

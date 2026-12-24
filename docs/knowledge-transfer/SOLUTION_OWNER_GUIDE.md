@@ -118,7 +118,7 @@ They need: PHP and WordPress plugins; JavaScript for the PDF part. First day: [r
 
 ## 10. Demonstration in ten minutes
 
-Open both Playground links from the [release notes](../operations/RELEASE_1.3.0-rc3.md#playground) **before** the meeting and keep the tabs open. Have the guide as PDF in case the network blocks Playground.
+Open both Playground links from the [release notes](../operations/RELEASE_1.3.0-rc4.md#playground) **before** the meeting and keep the tabs open. Have the guide as PDF in case the network blocks Playground.
 
 | Minute | Show | Say |
 | --- | --- | --- |

@@ -288,3 +288,6 @@ With an account that may edit but not publish managed documents: try Publish, Sc
 
 ### UAT-24 — Uploaded files of unpublished documents
 Import a file and keep the draft. In a private browser window open `/wp-json/wp/v2/media`. **Expected:** the file is not listed. Publish, download the original, withdraw, and try the old download address. **Expected:** it no longer answers with the file.
+
+### UAT-25 — Pictures of unpublished documents (1.3.0-rc4)
+Import a file with a picture. Copy the picture's address from the draft and open it in a private browser window. **Expected:** not found. Publish: the address shows the picture. Withdraw: not found again.

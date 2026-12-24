@@ -12,7 +12,7 @@ git clone https://github.com/mahamoudaali/technical-document-plugin.git
 bash tools/build.sh
 ```
 
-Compare the SHA-256 with the [release notes](operations/RELEASE_1.3.0-rc3.md). Use the commit named there.
+Compare the SHA-256 with the [release notes](operations/RELEASE_1.3.0-rc4.md). Use the commit named there.
 
 ## 2. Try it (30 minutes)
 
@@ -38,6 +38,6 @@ Commands: [documentation index](README.md#reproduce-the-release-checks). WordPre
 - [Requirements traceability](assurance/REQUIREMENTS_TRACEABILITY.md): pick three PASS rows and look for the test.
 - [Holdout report](assurance/HOLDOUT_REPORT.md): the expected results were written by the author of the parser. Repeat with your own documents.
 - [Test report](assurance/BROWSER_PDF_REPORT.md): the text measure was changed once after the first run. The reason and both figures are there.
-- Known issues are in the [release notes](operations/RELEASE_1.3.0-rc3.md). Tell us what is missing.
+- Known issues are in the [release notes](operations/RELEASE_1.3.0-rc4.md). Tell us what is missing.
 
 Write findings as severity, place, how to repeat it and suggested change. Report security findings [privately](../SECURITY.md).

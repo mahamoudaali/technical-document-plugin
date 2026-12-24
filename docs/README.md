@@ -3,7 +3,7 @@
 Start with the [installation guide](operations/INSTALLATION.md), [administrator guide](operations/ADMINISTRATOR_GUIDE.md) and [GOV.CY release checklist](../GOVCY-CHECKLIST.md).
 
 - **Editors:** [illustrated guides in English and Greek](guides/README.md), as Word and PDF.
-- **Administrators:** [runbook](operations/RUNBOOK.md), [release notes, known issues and risks](operations/RELEASE_1.3.0-rc3.md), [Playground guide](operations/PLAYGROUND.md).
+- **Administrators:** [runbook](operations/RUNBOOK.md), [release notes, known issues and risks](operations/RELEASE_1.3.0-rc4.md), [Playground guide](operations/PLAYGROUND.md).
 - **Management:** [executive assessment](EXECUTIVE_ASSESSMENT.md) and the [release blocker for PDF contents lists](assurance/PDF_HEADINGS_LIMITATION.md), [future enhancements](engineering/FUTURE_ENHANCEMENTS.md).
 - **Architects and reviewers:** [technical design](engineering/TECHNICAL_DESIGN.md), [decision records](engineering/ADR.md), [requirements traceability](assurance/REQUIREMENTS_TRACEABILITY.md), [compliance matrix](assurance/COMPLIANCE_MATRIX.md), [holdout report](assurance/HOLDOUT_REPORT.md), [reviewer guide](REVIEWER_GUIDE.md).
 - **Solution owner:** [guide, 30 questions and demonstration script](knowledge-transfer/SOLUTION_OWNER_GUIDE.md).

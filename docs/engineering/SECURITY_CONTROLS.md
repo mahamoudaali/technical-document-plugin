@@ -17,7 +17,7 @@ Historical evidence is documented in the [security test report](../assurance/SEC
 | Process arguments | Argument array, no shell; absolute interpreter path; Python run with `-s -B` | SECURITY SEC-21..SEC-23 |
 | Zip handling | Result ZIP accepted only for `ir.json` and `images/img-NNNN.png`; size cap; zip-slip, backslash, nesting and bomb refused | SECURITY SEC-17..SEC-19 |
 | **Private files (KI-2)** | IR, job work directories, temp files and logs live **outside the web root**; the `uploads` fallback is accepted only when a loopback HTTP probe proves the web server refuses it; otherwise **fail closed** (import/publish blocked, public site unaffected). RC1 files are migrated copy → verify → delete | HTTP-EXPOSURE 37/37 on real nginx and Apache; UPGRADE 19/19 |
-| Unpublished media | Uploaded source files are kept in private storage until publication; their media records are private. Extracted pictures go to unguessable folders with private records | `tests/wp/run_remediation.php` F02-* |
+| Unpublished media | Uploaded source files and extracted pictures are kept in private storage; pictures are served only after an access check | `tests/wp/run_remediation.php` F02-*, IMG-*, UPG-*, DEA-* |
 | Publication rights | Publish and schedule need `tdpub_publish`; a schedule carries the approver and a fingerprint of the text; PDF confirmation carries the fingerprint too | `run_remediation.php` F01-*, F03-*, F04-* |
 | Multisite | Per-site tables, locks, settings and private directory; family URL only on the owning site | MULTISITE MS-1..MS-10 |
 | Packaging | ZIP holds runtime files only; reproducible build; SHA-256 manifest | `tools/build.sh`, `SHA256SUMS.txt` |
@@ -38,7 +38,7 @@ Historical evidence is documented in the [security test report](../assurance/SEC
 
 ## Protection boundaries
 * **Protected (access-controlled):** the IR/job/temp/log files (outside the web root), the REST and admin actions, the signed converter channel.
-* **Unlisted, not access-controlled:** pictures extracted from an unpublished document. Pictures taken from a draft stay in an unguessable uploads folder so that the editor can show them: they are not listed, but anyone given the exact address can open one. Files chosen from the Media Library are left where they were. If that is unacceptable, serve the uploads folder behind the web server's own authorisation.
+* **Pictures taken from a document** are in private storage and are served by `/?tdpub_picture=<random>`, which checks every request: anonymous visitors get a picture only while a published document (or a published post by someone who may edit the picture) shows it. Public responses may be cached for 5 minutes, so a proxy or CDN can keep a withdrawn picture that long. While the plugin is deactivated, pictures of published documents are ordinary files in `uploads`. Files chosen from the Media Library are left where they were. A copy made with the WordPress image editor is a new, public file.
 * **Server code** that writes to the database directly is outside these controls. A changed text is still detected at the next publication.
 * **Public by design:** published documents, their PDFs and images.
 

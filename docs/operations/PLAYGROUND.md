@@ -8,7 +8,7 @@ Playground runs WordPress inside a browser tab. Nothing is installed and nothing
 | [`demo/blueprint.json`](../../demo/blueprint.json) | Populated demonstration: six invented documents in Greek and English, each with a current and an earlier edition. |
 | [`tests/playground/blueprint.json`](../../tests/playground/blueprint.json) | Automated check. The site is called "Document tests passed" when every assertion held. |
 
-All three switch networking off inside WordPress and install the plugin from one fixed commit of this repository, named in the [release notes](RELEASE_1.3.0-rc3.md). Change it in all three at each release. Print a link for another branch or commit with:
+All three switch networking off inside WordPress and install the plugin from one fixed commit of this repository, named in the [release notes](RELEASE_1.3.0-rc4.md). Change it in all three at each release. Print a link for another branch or commit with:
 
 ```sh
 node tools/playground-link.mjs demo/blueprint.json my-branch

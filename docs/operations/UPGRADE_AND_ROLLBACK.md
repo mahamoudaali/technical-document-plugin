@@ -57,7 +57,16 @@ Document records (posts, post meta, family UUIDs, versions, slugs, permalinks, o
 
 Going back to an older build: it cannot find files held in private storage. Publish the affected documents first, or restore the backup.
 
-## Rollback procedure
+## Updating to 1.3.0-rc4
+
+1. Back up the database, `uploads` **and private storage** together.
+2. Install the ZIP over the old version, then open an administrator page or run `wp tdpub system_health`. Pictures and originals of unpublished documents move to private storage, and picture addresses in posts change to `/?tdpub_picture=…`. Until this step runs, earlier files stay where they were.
+3. From rc1, rc2 or a public rc3 build: save scheduled documents again as a publisher and confirm the headings of unpublished PDF drafts again. Files stored by 1.0 to 1.2 or RC1 in dated folders need `wp tdpub relocate_media --include-pdfs`, then one more administrator page.
+4. External bookmarks to an old picture file under `uploads` stop working. Pages of the site keep their pictures.
+
+**Going back.** Deactivate rc4 first: pictures of published documents return to `uploads` as ordinary files. Then install the earlier build. Pictures of unpublished documents stay private, so the older build shows them as missing; to restore those, restore the backup.
+
+
 
 Rollback = restore **code and data together** from the backup taken in step 2. Do not try to roll back by only replacing the plugin folder after the migration has run: RC1 looks for its private files in the old location, which RC2 has emptied (the data is safe in the new location; RC1 just cannot see it).
 

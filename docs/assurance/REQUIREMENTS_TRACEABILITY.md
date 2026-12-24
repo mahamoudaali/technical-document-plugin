@@ -1,6 +1,6 @@
 # Requirements traceability
 
-Release candidate 1.3.0-rc3. Status words: PASS, PARTIAL, FAIL, BLOCKED, NOT TESTED. A requirement is PASS only if a test ran. The earlier matrix for the server engine and RC2 is [TRACEABILITY_MATRIX.md](TRACEABILITY_MATRIX.md).
+Release candidate 1.3.0-rc4. Status words: PASS, PARTIAL, FAIL, BLOCKED, NOT TESTED. A requirement is PASS only if a test ran. The earlier matrix for the server engine and RC2 is [TRACEABILITY_MATRIX.md](TRACEABILITY_MATRIX.md).
 
 Test names: **B** `tests/wp/run_browser.php`, **R** `tests/wp/run.php`, **R2** `tests/wp/run_rc2.php`, **D** `tests/wp/run_docx.php`, **S** `tests/security/run.php`, **W** `tests/docx/test_reader.py`, **C** `browser-converter/test`, **UI** `tests/js/import.test.cjs`, **E** `tests/e2e/browser-pdf.cjs`. Manual tests are the cases of the [UAT plan](UAT_PLAN.md); none has been run by a person yet.
 
@@ -26,20 +26,20 @@ Test names: **B** `tests/wp/run_browser.php`, **R** `tests/wp/run.php`, **R2** `
 | F-16 | Cancel and retry | Nothing is saved after cancel | `Jobs::cancel`, `Jobs::retry` | B, E | | Report | PASS | |
 | F-17 | Greek and English interface | All plugin texts in the person's language | `languages/`, `admin.js` | B, E | Read by a Greek speaker | Screens in the [guides](../guides/README.md) | PASS | Some WordPress texts stay English |
 | F-18 | Guides for editors | Full, quick, FAQ, checklist; two languages; Word and PDF | `docs/guides/source` | Instructions tried by script | Reading by editors | [Guides](../guides/README.md) | PARTIAL | No editor has tried them |
-| F-19 | Demonstration in Playground | Empty and populated site work from a fresh browser | `blueprint.json`, `demo/` | CI populate, X: F06-1 | Open the links | [Release notes](../operations/RELEASE_1.3.0-rc3.md) | UNVERIFIED | Links for the new commit not yet opened |
+| F-19 | Demonstration in Playground | Empty and populated site work from a fresh browser | `blueprint.json`, `demo/` | CI populate, X: F06-1 | Open the links | [Release notes](../operations/RELEASE_1.3.0-rc4.md) | UNVERIFIED | Needs the release commit on GitHub |
 | S-01 | Rights on every route | Refused without right and nonce; scheduling included | `Rest`, `Caps`, `Lifecycle` | S, X | UAT-23 | S: 45 pass; X: F01-0 to 14 | PASS | |
-| S-07 | Unpublished source files are private | Not listed or downloadable anonymously in any state except published | `SourceVault` | X | UAT-24 | X: F02-1 to 22 | PASS | Extracted pictures are unlisted only |
+| S-07 | Files of unpublished documents are private | Sources and extracted pictures not listed or readable anonymously in any state except published | `SourceVault` | X | UAT-24, UAT-25 | X: F02-*, IMG-*, UPG-*, DEA-* | PASS | Files chosen from the Media Library are not covered |
 | S-02 | Import belongs to its owner | Others cannot see or change it | `Rest::owns`, `Jobs::recent` | S | | S: 45 pass | PASS | People who may edit others' content keep access |
 | S-03 | Browser result is untrusted | Hostile results refused or cleaned | `IrSanitizer::clean`, `Jobs::open_waiting` | B | | B: 88 pass | PASS | |
 | S-04 | Hostile files | Bombs, traversal, scripts, macros refused | `Docx/Package.php`, `PdfPreflight` | W, D, S | | Suites | PASS | |
 | S-05 | No outside service by default | No request to another host | `PdfEngine::automatic` | E | | 0 requests | PASS | |
 | S-06 | No known vulnerable dependency | Audits clean | `constraints-*.txt` | npm audit, pip-audit | | pip-audit fails: Pillow 13.0.0, CVE-2026-137940 | BLOCKED | No fixed release exists yet |
 | A-01 | WCAG 2.2 AA on public pages | No finding, and manual audit | Template, `Toc`, `Frontend` | E with axe | [Manual tests](MANUAL_ACCESSIBILITY_TESTS.md) | 0 findings | PARTIAL | No test by people |
-| Q-01 | Chromium, Firefox | All checks pass | | E | | Chromium 79/79 after the change; Firefox: CI | PARTIAL | Firefox not rerun locally |
-| Q-02 | Safari | All checks pass | | E with safaridriver | A person on a Mac | 63/63 before the change | UNVERIFIED | Not rerun after the change |
+| Q-01 | Chromium, Firefox | All checks pass | | E | | Chromium 79/79, released Firefox 63/63, both sets of files | PASS | |
+| Q-02 | Safari | All checks pass | | E with safaridriver | A person on a Mac | 63/63 before the security changes | UNVERIFIED | No macOS machine |
 | Q-03 | Performance | Draft in under 10 s for 10 pages | | Measured | | 1.4 to 2.1 s | PASS | One machine only |
 | Q-04 | Reproducible package | Same bytes on two builds | `tools/build.sh` | CI package | | Two builds compared | PASS | |
 | Q-05 | Real theme, hosting, WPML | Works on staging | | | [Staging plan](../operations/STAGING_DEPLOYMENT.md) | | NOT TESTED | No access |
 | Q-06 | Results agree with the supplied QA report | Compared line by line | | | | | BLOCKED | `QA_Report.md` was not supplied. `Inventory.csv` and `Headings.csv` were used |
 
-`X` = `tests/wp/run_remediation.php` (53 checks).
+`X` = `tests/wp/run_remediation.php` (72 checks).

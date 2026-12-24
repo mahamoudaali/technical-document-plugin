@@ -111,6 +111,7 @@ A PDF import cannot be published before you confirm its headings. Word imports h
 3. Select **Meta Boxes** and find the yellow box **Check the headings of this PDF** (number 7 in the picture of section 6).
 4. Tick **I compared all headings and their levels with the original and corrected them.**
 ! Tick it only when it is true. Your name and the time are recorded.
+! If you change the title or the text afterwards, the confirmation is cancelled. Save the draft, reload the page, check the headings and tick the box again.
 
 # Check the contents list
 The contents list is built from the headings. You never write it yourself.

@@ -1,8 +1,18 @@
 # Changelog
 
+## 1.3.0-rc4 (release candidate, not published)
+
+[Release notes, known issues and risks](docs/operations/RELEASE_1.3.0-rc4.md).
+
+- Pictures from unpublished documents are private and delivered after an access check.
+- Fixed: `wp tdpub relocate_media --include-pdfs` could copy a privately held original into public uploads.
+- Fixed: `wp tdpub publish <id>` rejected the document id.
+- Deactivating the plugin keeps the pictures of published documents.
+- Plugin author metadata. Editor guides 1.1.
+
 ## 1.3.0-rc3 (release candidate, not published)
 
-Release notes, known issues and risks: [docs/operations/RELEASE_1.3.0-rc3.md](docs/operations/RELEASE_1.3.0-rc3.md).
+Release notes, known issues and risks: [docs/operations/RELEASE_1.3.0-rc4.md](docs/operations/RELEASE_1.3.0-rc4.md).
 
 ### Added
 

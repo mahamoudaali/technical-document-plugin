@@ -85,3 +85,6 @@ wp tdpub health
 The second command checks the optional PDF converter. Confirm the configured post type, media permissions, private storage and scheduled job processing. Import an English and a Greek synthetic document, save each draft and check the preview. For PDF-enabled sites, also test the configured transport with a text-based PDF.
 
 [Administrator guide](ADMINISTRATOR_GUIDE.md) · [Preflight](PREFLIGHT_GUIDE.md) · [Upgrade and rollback](UPGRADE_AND_ROLLBACK.md)
+
+## Private storage (1.3.0-rc4)
+Originals and pictures of unpublished documents, and all document pictures while the plugin is active, live in private storage. Set `TDPUB_PRIVATE_DIR` to a fixed directory outside the web root, back it up with the database and `uploads`, and give it the same retention. Before removing the plugin, deactivate it so that published pictures return to `uploads`.

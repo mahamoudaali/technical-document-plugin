@@ -1,6 +1,6 @@
 # Future enhancements
 
-Not part of 1.3.0-rc3. Nothing here has started. An item starts only after the product owner approves it.
+Not part of 1.3.0-rc4. Nothing here has started. An item starts only after the product owner approves it.
 
 | ID | Enhancement | Why | First step | Estimate | Done when |
 | --- | --- | --- | --- | --- | --- |

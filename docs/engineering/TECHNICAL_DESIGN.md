@@ -1,6 +1,6 @@
 # Technical design
 
-Technical Document Publisher 1.3.0-rc3. For architects, reviewers and developers. Details live in the linked documents and are not repeated here. Diagrams and names follow the code at this commit.
+Technical Document Publisher 1.3.0-rc4. For architects, reviewers and developers. Details live in the linked documents and are not repeated here. Diagrams and names follow the code at this commit.
 
 ## 1. Summary
 
@@ -204,7 +204,7 @@ flowchart LR
 Controls and evidence: [security controls](SECURITY_CONTROLS.md), [threat model](THREAT_MODEL.md), [privacy](PRIVACY_AND_DATA_PROTECTION.md). Three points matter most in a review:
 
 1. **The browser result is input, not output.** `IrSanitizer` rebuilds it field by field. It does not filter bad parts out of it.
-2. **A draft's original file is private; its pictures are unlisted.** The uploaded file is kept outside uploads until publication. Pictures have an unguessable address that the web server serves to anyone who has it.
+2. **Files of unpublished documents are private.** The uploaded file is kept outside uploads until publication. Pictures stay in private storage and `/?tdpub_picture=<random>` checks access on every request. The price: WordPress (not the web server) delivers document pictures.
 3. **Classification is a label.** It controls no access.
 
 ## 10. Accessibility and performance

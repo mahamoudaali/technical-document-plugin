@@ -4,7 +4,8 @@ Start with the [installation guide](operations/INSTALLATION.md), [administrator 
 
 - **Editors:** [illustrated guides in English and Greek](guides/README.md), as Word and PDF.
 - **Administrators:** [runbook](operations/RUNBOOK.md), [release notes, known issues and risks](operations/RELEASE_1.3.0-rc3.md), [Playground guide](operations/PLAYGROUND.md).
-- **Architects and reviewers:** [technical design](engineering/TECHNICAL_DESIGN.md), [decision records](engineering/ADR.md), [requirements traceability](assurance/REQUIREMENTS_TRACEABILITY.md), [holdout report](assurance/HOLDOUT_REPORT.md), [reviewer guide](REVIEWER_GUIDE.md).
+- **Management:** [executive assessment](EXECUTIVE_ASSESSMENT.md).
+- **Architects and reviewers:** [technical design](engineering/TECHNICAL_DESIGN.md), [decision records](engineering/ADR.md), [requirements traceability](assurance/REQUIREMENTS_TRACEABILITY.md), [compliance matrix](assurance/COMPLIANCE_MATRIX.md), [holdout report](assurance/HOLDOUT_REPORT.md), [reviewer guide](REVIEWER_GUIDE.md).
 - **Solution owner:** [guide, 30 questions and demonstration script](knowledge-transfer/SOLUTION_OWNER_GUIDE.md).
 - [PDF conversion in the browser](engineering/BROWSER_PDF.md), its [data format](IR_SCHEMA.md) and its [test report and requirements matrix](assurance/BROWSER_PDF_REPORT.md).
 - [Operations](operations/) covers hosting, preflight, deployment and rollback.

@@ -40,7 +40,7 @@ test('drop creates one draft, even when dropped again while busy',async()=>{
   ui.drop(file);
   ui.drop(file);
   await tick();
-  assert.deepEqual(ui.requests.map(r=>r[0]),['/api/imports','/api/imports/5/run']);
+  assert.deepEqual(ui.requests.map(r=>r[0]),['/api/imports?_locale=user','/api/imports/5/run?_locale=user']); // answers in the person's language
   assert.equal(ui.requests[0][1].body.get('file'),file);
   assert.equal(ui.links.length,2);
   assert.equal(ui.elements['tdp-go'].disabled,false);
@@ -57,7 +57,7 @@ test('refreshes an expired nonce before retrying the same import',async()=>{
   const ui=setup([[403,{code:'rest_cookie_invalid_nonce'}],[200,'newnonce01'],ready]);
   ui.drop({name:'file.pdf',size:5});
   await tick();
-  assert.deepEqual(ui.requests.map(r=>r[0]),['/api/imports','/refresh','/api/imports']);
+  assert.deepEqual(ui.requests.map(r=>r[0]),['/api/imports?_locale=user','/refresh','/api/imports?_locale=user']);
   assert.equal(ui.requests[2][1].headers['X-WP-Nonce'],'newnonce01');
   assert.equal(ui.requests[0][1].body,ui.requests[2][1].body);
 });

@@ -1,0 +1,46 @@
+{
+ "engine": "Chromium 159.0.8154.112",
+ "documents": [
+  {
+   "file": "V1.docx",
+   "seconds": 0.845,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 148,
+   "invalid": 0,
+   "names": "core/image core/heading core/paragraph core/list core/list-item",
+   "status": 200,
+   "title": "ΟΔΗΓΙΕΣ ΣΥΜΠΛΗΡΩΣΗΣ ΤΕΧΝΙΚΟΥ ΔΕΛΤΙΟΥ ΕΡΓΟΥ (ΤΔΕ)",
+   "toc": 11,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "V2.docx",
+   "seconds": 0.837,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 48,
+   "invalid": 0,
+   "names": "core/table core/paragraph core/list core/list-item core/heading core/separator",
+   "status": 200,
+   "title": "ΣΧΕΔΙΟ ΑΠΟΦΑΣΗΣ ΥΛΟΠΟΙΗΣΗΣ ΥΠΟΕΡΓΟΥ ΜΕ ΙΔΙΑ ΜΕΣΑ",
+   "toc": 6,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "V3.docx",
+   "seconds": 0.835,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 24,
+   "invalid": 0,
+   "names": "core/heading core/table core/separator core/paragraph",
+   "status": 200,
+   "title": "ΛΙΣΤΑ ΕΛΕΓΧΟΥ ΣΥΜΒΑΣΗΣ ΕΡΓΟΥ (ΠΟΥ ΕΜΠΙΠΤΕΙ ΣΤΟ ΠΕΔΙΟ ΕΦΑΡΜΟΓΗΣ ΤΩΝ ΟΔΗΓΙΩΝ ΤΗΣ Ε.Ε.)",
+   "toc": 8,
+   "broken": 0,
+   "original": true
+  }
+ ],
+ "scriptErrors": [],
+ "externalRequests": []
+}

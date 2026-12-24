@@ -44,6 +44,26 @@ To add an older file, choose **Upload new version**, import it, check the lower 
 
 Publishing a new revision keeps the earlier source file accessible. Confirm that both the current and previous originals are suitable for publication.
 
+## Screenshots
+
+From the Playground demo, using synthetic documents.
+
+| Import screen | Draft preview |
+| --- | --- |
+| ![Import screen with file drop zone, language and document matching options](docs/images/import-screen.png) | ![Draft preview showing the publication table and version history](docs/images/draft-preview.png) |
+
+## Readiness
+
+| Level | Status |
+| --- | --- |
+| Demonstration | Available. The Playground link runs `main` with synthetic data. Do not upload real documents. |
+| Staging | 1.3.0-rc2 is a release candidate for staging review. Approval is recorded per site on the [deployment checklist](GOVCY-CHECKLIST.md). |
+| Production | Not ready and not approved. No release or tag has been published. |
+
+## Supported environments
+
+WordPress 6.2+ (single site or multisite, activated per site) and PHP 8.0+ with ZIP, DOM, XMLReader, mbstring, fileinfo and an image editor such as GD. PDF conversion also needs Python, as a local process or internal service. CI checks PHP syntax on 8.0 to 8.4 and tests the converter on Python 3.12. See the [compatibility matrix](docs/assurance/COMPATIBILITY_MATRIX.md) for the builds tested.
+
 ## Developer guide
 
 | Area | Implementation |
@@ -53,4 +73,42 @@ Publishing a new revision keeps the earlier source file accessible. Confirm that
 | Presentation | [Document template](technical-document-publisher/templates/single-technical-document.php) · [Contents](technical-document-publisher/includes/Toc.php) |
 | Publishing | [Version lifecycle](technical-document-publisher/includes/Lifecycle.php) · [Public URLs](technical-document-publisher/includes/Frontend.php) |
 
-[Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Tests](tests/) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Licence](LICENSE)
+## Architecture
+
+WordPress handles intake, the job queue, review, publication and rendering. DOCX files are read in PHP; PDF files go to a separate Python converter. Both produce one validated intermediate format that is compiled into core Gutenberg blocks. See [architecture](docs/engineering/ARCHITECTURE.md).
+
+## Testing
+
+```sh
+node --test tests/js/import.test.cjs
+python3 tests/docx/test_reader.py
+python3 -m pytest -q tests/python
+bash tools/build.sh
+```
+
+See [prerequisites](docs/README.md#reproduce-the-release-checks) and the [test workflow](.github/workflows/tests.yml). WordPress integration and browser suites need a disposable site and do not run in CI.
+
+## Security
+
+Report vulnerabilities through a [private advisory](https://github.com/mahamoudaali/technical-document-plugin/security/advisories/new), not a public issue. See the [security policy](SECURITY.md).
+
+## Known limitations
+
+- PDF conversion needs the optional converter, which the demo does not include. Scanned documents are not supported.
+- Every conversion needs editorial review against the original.
+- A draft does not make its attachment private; a direct file URL may remain reachable.
+- WPML, the production government theme and screen readers have not been verified.
+
+## Documentation
+
+| Reader | Start with |
+| --- | --- |
+| Platform administrator | [Installation](docs/operations/INSTALLATION.md) · [Administrator guide](docs/operations/ADMINISTRATOR_GUIDE.md) · [Upgrade and rollback](docs/operations/UPGRADE_AND_ROLLBACK.md) |
+| Architect or assessor | [Architecture](docs/engineering/ARCHITECTURE.md) · [Threat model](docs/engineering/THREAT_MODEL.md) · [Deployment checklist](GOVCY-CHECKLIST.md) |
+| Contributor | [Contributing](CONTRIBUTING.md) · [Repository governance](docs/engineering/REPOSITORY_GOVERNANCE.md) · [Changelog](CHANGELOG.md) |
+
+[All documentation](docs/README.md)
+
+## Licence and maintainer
+
+Licensed under [GPL-2.0-or-later](LICENSE); bundled components are listed in [third-party notices](THIRD_PARTY_NOTICES.md). Maintained by Mahmoud Ali; see [authors and contributions](AUTHORS.md).

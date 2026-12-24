@@ -1,6 +1,8 @@
 # GOV.CY deployment checklist
 
-**Decision pending · Technical Document Publisher 1.3.0-rc1**
+**Decision pending · Technical Document Publisher**
+
+Record the exact build under review. Start a fresh copy for each release candidate and retain the completed worksheet with the deployment evidence.
 
 Use this worksheet with the WordPress platform owner, service owner and security lead. It maps published Digital Services Factory (DSF) guidance to this plugin. It does not grant permission to install software, publish code or use government branding. The DSF checklist evaluates whole services. Ask DSF which controls apply to this change and record any accepted exceptions.
 
@@ -8,6 +10,7 @@ Use this worksheet with the WordPress platform owner, service owner and security
 | --- | --- |
 | Site, environment and network | |
 | Service owner and platform administrator | |
+| Plugin version | |
 | Commit, ZIP SHA-256 and change ticket | |
 | Evidence location and exceptions | |
 | Approver, decision and date | |

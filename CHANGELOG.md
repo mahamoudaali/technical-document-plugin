@@ -79,4 +79,6 @@ Release notes, known issues and risks: [docs/operations/RELEASE_1.3.0-rc3.md](do
 
 - Introduced PDF import, editable Gutenberg drafts, automatic contents and version history for English and Greek.
 
+Entries record source versions. None has been published as a GitHub release or tag.
+
 [Release engineering notes](docs/engineering/RELEASE_HISTORY.md)

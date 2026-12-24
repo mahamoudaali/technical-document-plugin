@@ -5,7 +5,8 @@
  * Version:           1.3.0-rc3
  * Requires at least: 6.2
  * Requires PHP:      8.0
- * Author:            Technical Document Publisher contributors
+ * Author:            Mahmoud Ali
+ * Author URI:        https://github.com/mahamoudaali
  * License:           GPL-2.0-or-later
  * Text Domain:       technical-document-publisher
  * Domain Path:       /languages

@@ -10,7 +10,7 @@ Start with the [installation guide](operations/INSTALLATION.md), [administrator 
 - [PDF conversion in the browser](engineering/BROWSER_PDF.md), its [data format](IR_SCHEMA.md) and its [test report and requirements matrix](assurance/BROWSER_PDF_REPORT.md).
 - [Operations](operations/) covers hosting, preflight, deployment and rollback.
 - [Engineering](engineering/) includes the [release history](engineering/RELEASE_HISTORY.md) and describes the data model, design decisions, privacy and trust boundaries.
-- [Assurance](assurance/) contains acceptance criteria, test plans and historical evidence. Results apply only to the builds and environments named in each report.
+- [Assurance](assurance/) contains acceptance criteria, test plans and historical evidence. Results apply only to the builds and environments named in each report. Some reports cite `evidence/` and `release/` artefacts that are not stored in this repository.
 
 ## Reproduce the release checks
 

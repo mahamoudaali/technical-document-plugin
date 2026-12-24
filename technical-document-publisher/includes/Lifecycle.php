@@ -191,7 +191,9 @@ final class Lifecycle {
 			}
 			$base = (int) self::meta( $post_id, 'base_id' );
 			if ( $base && 'draft' === self::meta( $post_id, 'lifecycle' ) ) {
-				$conflict = ! $cur || $base !== (int) $cur->ID;
+				// A version that was withdrawn has nothing to compare with while the document has no current version: publishing it again
+				// restores it. A draft that was never published still needs the version it was made from.
+				$conflict = $cur ? $base !== (int) $cur->ID : ! self::meta( $post_id, 'published_gmt' );
 				foreach ( self::versions( $fam, $lang, null, array( 'posts_per_page' => -1 ) ) as $other ) {
 					if ( (int) $other->ID !== (int) $post_id && self::meta( $other->ID, 'version' ) === self::meta( $post_id, 'version' ) ) {
 						$conflict = true;
@@ -204,7 +206,7 @@ final class Lifecycle {
 					}
 					return new \WP_Error( 'tdpub_conflict', __( 'Check the version number and the current document. This number is already in use or the page has changed since import.', 'technical-document-publisher' ), array( 'status' => 409 ) );
 				}
-				if ( self::is_older( $post_id, $base ) ) {
+				if ( $cur && self::is_older( $post_id, $base ) ) {
 					if ( 'publish' !== get_post_status( $post_id ) ) {
 						$result = wp_update_post( array( 'ID' => $post_id, 'post_status' => 'publish' ), true );
 						if ( is_wp_error( $result ) ) {

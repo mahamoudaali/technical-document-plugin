@@ -356,6 +356,13 @@ def main(out):
           + B('Β. ΚΟΣΤΟΣ') + para('Το κόστος καλύπτεται από τον προϋπολογισμό.') + B('ΠΑΡΑΡΤΗΜΑ Α: ΠΙΝΑΚΕΣ') + B('Πίνακας Α.1 - Υλικά')
           + table([row([cell(B('Υλικό')), cell(B('Ποσότητα'))]), row([cell('Χρώμα'), cell('10')])]) + para('Ο/Η <ΝΟΜΙΜΟΣ ΕΚΠΡΟΣΩΠΟΣ>'), footers=['Έκδοση 1.1', 'Έκδοση 1.2'])
 
+    outlined = lambda t: para(r(t, b=True), extra='<w:outlineLvl w:val="0"/>')
+    sections = B('Α. ΑΝΤΙΚΕΙΜΕΝΟ') + para('Περιγραφή.') + B('Β. ΚΟΣΤΟΣ') + para('Ποσό.')
+    # d15: the name of the act, repeated from the title above the numbered sections. d16, d17: lines that look alike and are real headings.
+    build(P('d15_act_name.docx'), para('Σχέδιο εγκρίσεως δαπάνης συντήρησης', 'Title') + outlined('ΕΓΚΡΙΣΗ') + para('Έχοντας υπόψη τον κανονισμό:') + sections)
+    build(P('d16_real_intro.docx'), para('Οδηγός για την εισαγωγή στοιχείων', 'Title') + outlined('Περίληψη') + para('Σύνοψη του οδηγού.') + sections + outlined('Οδηγός') + para('Το ίδιο όνομα μετά τις ενότητες.'))
+    build(P('d17_no_numbers.docx'), para('Σχέδιο εγκρίσεως δαπάνης', 'Title') + outlined('ΕΓΚΡΙΣΗ') + para('Κείμενο.') + outlined('Κόστος') + para('Ποσό.'))
+
     # ============================ malicious / broken files ============================================================================
     # m01: XXE / entity expansion
     xxe = f'<?xml version="1.0"?><!DOCTYPE d [<!ENTITY x SYSTEM "file:///etc/passwd">]><w:document xmlns:w="{W}"><w:body><w:p><w:r><w:t>&x;</w:t></w:r></w:p></w:body></w:document>'

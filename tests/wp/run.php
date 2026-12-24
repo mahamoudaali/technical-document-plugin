@@ -124,7 +124,9 @@ list( $c, $b ) = http( $famurl );
 t( 'LIF-6', 'SAME family URL now serves v2 (URL stable)', 200 === $c && false !== strpos( $b, '<td>1.1</td>' ) && false !== strpos( $b, 'Updated in this revision' ), "HTTP $c" );
 list( $c, $b ) = http( $oldperm );
 t( 'LIF-7', 'v1 keeps its permanent URL, shows superseded notice + link to current', 200 === $c && false !== strpos( $b, 'has been superseded' ) && false !== strpos( $b, esc_url( $famurl ) ) && false !== strpos( $b, 'data-lifecycle="superseded"' ), "HTTP $c" );
-t( 'LIF-8', 'historical HTML content intact (v1 text, not v2)', false !== strpos( $b, 'External packages must be pinned' ) && false === strpos( $b, 'Updated in this revision' ) );
+// Since #12 the address of an earlier edition shows a summary of that edition with its original file. The full text stays stored.
+$v1_text = get_post( $en1 )->post_content;
+t( 'LIF-8', 'the earlier edition is intact: page shows v1 with its own file and nothing of v2, stored text is still v1', false !== strpos( $b, esc_url( $pdf1 ) ) && false !== strpos( $b, 'Version 1.0' ) && false === strpos( $b, 'Updated in this revision' ) && false !== strpos( $v1_text, 'External packages must be pinned' ) && false === strpos( $v1_text, 'Updated in this revision' ) );
 list( $c ) = http( $pdf1 );
 t( 'LIF-9', 'original v1 PDF still downloadable', 200 === $c, "HTTP $c" );
 list( $c, $b ) = http( get_permalink( $en2 ) );
@@ -153,6 +155,25 @@ $r_fam6 = wp_remote_get( Lifecycle::family_url( $en1 ), array( 'timeout' => 30 )
 t( 'ROLL-6', 'with no live current version the family URL falls back to the newest PUBLISHED version (200) and never leaks the withdrawn one', 200 === wp_remote_retrieve_response_code( $r_fam6 ) && false === strpos( wp_remote_retrieve_body( $r_fam6 ), 'Updated in this revision' ) );
 wp_update_post( array( 'ID' => $en2, 'post_status' => 'publish' ) ); clean_post_cache( $en2 ); wp_cache_flush();
 t( 'ROLL-7', 're-publishing the withdrawn version restores it as current', 'current' === Lifecycle::meta( $en2, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $en1, 'lifecycle' ) );
+t( 'ROLL-8', '... published, and served at the stable address again', 'publish' === get_post_status( $en2 ) && false !== strpos( http( $famurl )[1], 'Updated in this revision' ) );
+// An older edition that was made current by a rollback, then withdrawn, comes back as current and not as history.
+Lifecycle::publish_version( $en1 );
+$had_base = Lifecycle::meta( $en1, 'base_id' );
+update_post_meta( $en1, Lifecycle::M . 'base_id', $en2 );
+wp_update_post( array( 'ID' => $en1, 'post_status' => 'draft' ) ); clean_post_cache( $en1 ); wp_cache_flush();
+$back = Lifecycle::publish_version( $en1 );
+t( 'ROLL-9', 'an older edition restored after withdrawal becomes current', ! is_wp_error( $back ) && 'current' === Lifecycle::meta( $en1, 'lifecycle' ) && 'publish' === get_post_status( $en1 ), is_wp_error( $back ) ? $back->get_error_message() : wp_json_encode( $back ) );
+$had_base ? update_post_meta( $en1, Lifecycle::M . 'base_id', $had_base ) : delete_post_meta( $en1, Lifecycle::M . 'base_id' );
+Lifecycle::publish_version( $en2 );
+// A draft that was never published must not slip in while there is no current version.
+wp_update_post( array( 'ID' => $en2, 'post_status' => 'draft' ) ); clean_post_cache( $en2 ); wp_cache_flush();
+$stamp = Lifecycle::meta( $en2, 'published_gmt' );
+delete_post_meta( $en2, Lifecycle::M . 'published_gmt' );
+$never = Lifecycle::publish_version( $en2 );
+t( 'ROLL-10', 'a draft that was never published still needs the version it was made from', is_wp_error( $never ) && 'tdpub_conflict' === $never->get_error_code() );
+update_post_meta( $en2, Lifecycle::M . 'published_gmt', $stamp );
+Lifecycle::publish_version( $en2 );
+t( 'ROLL-11', 'state for the remaining tests: v2 current, v1 in history', 'current' === Lifecycle::meta( $en2, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $en1, 'lifecycle' ) );
 // language isolation
 $r_el = Lifecycle::publish_version( $el1 );
 t( 'ISO-1', 'publishing Greek does not touch English lifecycle', 'current' === Lifecycle::meta( $en2, 'lifecycle' ) && 'current' === Lifecycle::meta( $el1, 'lifecycle' ) );
@@ -295,12 +316,14 @@ wp_update_post( array( 'ID' => $cur_id, 'post_content' => wp_slash( $post->post_
 t( 'REV-1', 'native revisions are recorded on content edit', count( wp_get_post_revisions( $cur_id ) ) >= 1 );
 
 // ---- LAB: front-end chrome follows the DOCUMENT language (not the site locale) and declares it for assistive tech
-$elp = (int) $el1;
+$elp = (int) Lifecycle::current_for( Lifecycle::meta( $el1, 'family_id' ), 'el' )->ID; // the current edition has the full page
+$old_el = wp_remote_retrieve_body( wp_remote_get( get_permalink( $el1 ), array( 'timeout' => 30 ) ) );
+t( 'LAB-0', 'earlier Greek edition: says in Greek that it was superseded and links to the current one', false !== strpos( $old_el, 'έχει αντικατασταθεί' ) && false !== strpos( $old_el, 'Προβολή της τρέχουσας έκδοσης' ) && false === strpos( $old_el, 'has been superseded' ) );
 $html_el = wp_remote_retrieve_body( wp_remote_get( get_permalink( $elp ), array( 'timeout' => 30 ) ) );
 t( 'LAB-1', 'Greek document: Greek chrome (TOC title, version history, download link)', false !== strpos( $html_el, 'Πίνακας περιεχομένων' ) && false !== strpos( $html_el, 'Ιστορικό εκδόσεων' ) && false !== strpos( $html_el, 'Λήψη του πρωτότυπου PDF' ) );
 t( 'LAB-2', 'Greek document: no English chrome leaks through', false === strpos( $html_el, 'Table of contents' ) && false === strpos( $html_el, '>Version history<' ) );
 t( 'LAB-3', 'content wrapper declares lang="el" (WCAG 3.1.2)', 1 === preg_match( '/<main[^>]*class="tdpub"[^>]*lang="el"/', $html_el ) );
-$html_en = wp_remote_retrieve_body( wp_remote_get( get_permalink( $en1 ), array( 'timeout' => 30 ) ) );
+$html_en = wp_remote_retrieve_body( wp_remote_get( get_permalink( $cur_id ), array( 'timeout' => 30 ) ) );
 t( 'LAB-4', 'English document on the same site keeps English chrome and lang="en"', false !== strpos( $html_en, 'Table of contents' ) && 1 === preg_match( '/<main[^>]*lang="en"/', $html_en ) );
 
 // ---- deactivation safety

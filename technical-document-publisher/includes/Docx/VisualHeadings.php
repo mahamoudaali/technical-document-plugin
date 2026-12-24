@@ -330,6 +330,21 @@ final class VisualHeadings {
 		return $parts;
 	}
 
+	/** Does every word of this line come back in the title, whatever its ending? "DECISION" under "Draft decision on ..." does. */
+	private static function repeats_title( $line, $title ) {
+		preg_match_all( '/\p{L}{3,}/u', self::plain( $line ), $a );
+		preg_match_all( '/\p{L}{3,}/u', self::plain( $title ), $b );
+		foreach ( $a[0] as $w ) {
+			$stem = mb_substr( $w, 0, max( 4, mb_strlen( $w ) - 1 ) );
+			if ( mb_strlen( $w ) < 4 || ! array_filter( $b[0], static function ( $t ) use ( $stem, $w ) {
+				return 0 === mb_strpos( $t, $stem ) && mb_strlen( $t ) <= mb_strlen( $w ) + 2;
+			} ) ) {
+				return false;
+			}
+		}
+		return (bool) $a[0];
+	}
+
 	/** Same principle as the PDF converter: the first kind of number is the outer one, a new kind opens a level below it. */
 	private function levels( array $units ) {
 		$seen = array();
@@ -338,6 +353,10 @@ final class VisualHeadings {
 				$seen[ $u['num']['kind'] ] = ( $seen[ $u['num']['kind'] ] ?? 0 ) + 1;
 			}
 		}
+		$title = implode( ' ', array_column( array_filter( $units, static function ( $u ) {
+			return 'title' === $u['k'];
+		} ), 'text' ) );
+		$front = array_sum( $seen ) >= 2; // still before the first of several numbered sections
 		$order = array();
 		$last  = 0;
 		foreach ( $units as &$u ) {
@@ -346,6 +365,12 @@ final class VisualHeadings {
 			}
 			$n = $u['num'] ?? null;
 			unset( $u['num'] );
+			$front = $front && ! $n;
+			if ( $front && empty( $u['visual'] ) && empty( $u['styled'] ) && ! isset( $u['number'] ) && self::repeats_title( $u['text'], $title ) ) {
+				$u['k'] = 'para'; // it names the document once more above its numbered sections, and is not one of them
+				$this->note( 'heading_possible' );
+				continue;
+			}
 			if ( empty( $u['visual'] ) ) {
 				if ( $n || ! empty( $u['styled'] ) ) { // the author's own level is the fixed point that visual headings are placed under
 					$order = array();

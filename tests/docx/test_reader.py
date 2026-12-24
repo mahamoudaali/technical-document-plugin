@@ -178,6 +178,14 @@ t('d13 different version numbers in the footers are flagged', 'version_conflict'
 t('d13 the caption is attached to its table', any(b.get('caption') and txt(b['caption']).startswith('Πίνακας Α.1') for b in blocks(ir, 'table'))); clean(out)
 clean(out)
 
+j, out = run(F('d15_act_name.docx')); ir = j['ir']
+t('d15 the name of the act above the numbered sections is not a section', [x[1] for x in outline(ir)] == ['Α. ΑΝΤΙΚΕΙΜΕΝΟ', 'Β. ΚΟΣΤΟΣ'], outline(ir))
+t('d15 it stays in the text and is pointed out to the editor', any(txt(b['runs']) == 'ΕΓΚΡΙΣΗ' for b in blocks(ir, 'paragraph')) and 'heading_possible' in flags(ir) and ir['verification']['coverage'] == 1, flags(ir)); clean(out)
+j, out = run(F('d16_real_intro.docx')); ir = j['ir']
+t('d16 an introduction before the numbered sections stays a heading, and so does a title word after them', [x[1] for x in outline(ir)] == ['Περίληψη', 'Α. ΑΝΤΙΚΕΙΜΕΝΟ', 'Β. ΚΟΣΤΟΣ', 'Οδηγός'], outline(ir)); clean(out)
+j, out = run(F('d17_no_numbers.docx')); ir = j['ir']
+t('d17 without numbered sections the same line stays a heading', [x[1] for x in outline(ir)] == ['ΕΓΚΡΙΣΗ', 'Κόστος'], outline(ir)); clean(out)
+
 # ----------------------------------------------------------------------------- malicious / broken files
 def refused(name, codes, extra=None):
     j, out = run(F(name)); ok = j.get('stage') in ('inspect', 'build') and j.get('code') in codes and not os.path.exists(os.path.join(out, 'ir.json'))

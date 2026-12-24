@@ -37,7 +37,7 @@ Loading takes 10 to 30 seconds. Closing the tab deletes everything. The links us
 | Headings on new **Word** files, last independent round | Precision 1.00, recall 0.80, levels 0.74 | FAIL |
 | Headings on new **PDF** files, last independent round | Precision 0.09, recall 0.17, levels 0.64. **Release-blocking for automatic contents lists** ([details](../assurance/PDF_HEADINGS_LIMITATION.md)) | FAIL |
 | Firefox 162 with the originals | 51 of 51, earlier today; not repeated after the last Word fix. CI repeats it with invented files | PASS |
-| Safari 27.2 on macOS, invented files ([CI run](https://github.com/mahamoudaali/technical-document-plugin/actions/jobs/159502847284)) | 51 of 51 checks. The earlier failures came from the test, which did not wait for the page to load | PASS |
+| Safari 27.2 on macOS, invented files ([CI run](https://github.com/mahamoudaali/technical-document-plugin/actions/jobs/159528185285)) | 63 of 63 checks, with the confirmation of PDF headings | PASS |
 | Safari with the file dialog, by a person | | NOT TESTED |
 | Older browser suites, Chromium 159: responsive and accessibility, public pages, admin accessibility, admin journey | 166, 32, 16 and 16 pass, 0 fail | PASS |
 | PHP security rules, ESLint, npm audit | No findings | PASS |

@@ -40,11 +40,11 @@ Twelve Greek administrative documents: six procedures or forms, each in two edit
 | Export from Playground, import into a new Playground | Documents and history reopen | PASS |
 | Firefox 162 | 51 of 51 checks with the twelve originals and 51 of 51 with the invented set | PASS |
 | WebKit 27.2 as built by Playwright, on Linux | Invented set, refusals and recovery pass in CI. This is not Safari | PASS |
-| Safari 27.2 on macOS, invented set | 51 of 51 checks in CI. The originals were not tried in Safari | PASS |
+| Safari 27.2 on macOS, invented set | 63 of 63 checks in CI, with the confirmation of PDF headings. The originals were not tried in Safari | PASS |
 | Screen reader by a person | | NOT TESTED |
 | Site running the Cyprus government theme, WPML | | NOT TESTED |
 
-Checks in one run: 63 of 63 with the twelve originals (12 of them for the confirmation of PDF headings), 51 of 51 with the invented set before that step was added, 19 of 19 for refusals and recovery.
+Checks in one run: 63 of 63 with the twelve originals (12 of them for the confirmation of PDF headings), 63 of 63 with the invented set in Safari, 19 of 19 for refusals and recovery.
 
 ## Test suites
 

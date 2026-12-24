@@ -72,14 +72,7 @@ WordPress handles intake, the job queue, review, publication and rendering. DOCX
 
 ## Testing
 
-```sh
-node --test tests/js/import.test.cjs
-python3 tests/docx/test_reader.py
-python3 -m pytest -q tests/python
-bash tools/build.sh
-```
-
-See [prerequisites](docs/README.md#reproduce-the-release-checks) and the [test workflow](.github/workflows/tests.yml). WordPress integration and browser suites need a disposable site and do not run in CI.
+CI runs PHP syntax checks, DOCX reader, import screen, PDF converter and packaging tests. WordPress integration and browser suites need a disposable site and do not run in CI. See [local checks](CONTRIBUTING.md#local-checks).
 
 ## Security
 
@@ -94,13 +87,7 @@ Report vulnerabilities through a [private advisory](https://github.com/mahamouda
 
 ## Documentation
 
-| Reader | Start with |
-| --- | --- |
-| Platform administrator | [Installation](docs/operations/INSTALLATION.md) · [Administrator guide](docs/operations/ADMINISTRATOR_GUIDE.md) · [Upgrade and rollback](docs/operations/UPGRADE_AND_ROLLBACK.md) |
-| Architect or assessor | [Architecture](docs/engineering/ARCHITECTURE.md) · [Threat model](docs/engineering/THREAT_MODEL.md) · [Deployment checklist](GOVCY-CHECKLIST.md) |
-| Contributor | [Contributing](CONTRIBUTING.md) · [Repository governance](docs/engineering/REPOSITORY_GOVERNANCE.md) · [Changelog](CHANGELOG.md) |
-
-[All documentation](docs/README.md)
+The [documentation index](docs/README.md) lists every operations, engineering and assurance document. To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence and maintainer
 

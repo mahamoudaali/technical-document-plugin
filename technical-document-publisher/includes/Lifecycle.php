@@ -234,6 +234,7 @@ final class Lifecycle {
 			}
 			update_post_meta( $post_id, self::M . 'published_gmt', self::next_stamp( $fam, $lang ) );
 			update_post_meta( $post_id, self::M . 'lifecycle', 'current' );
+			update_post_meta( $post_id, self::M . 'title_key', Matcher::key( $post->post_title ) );
 			delete_post_meta( $post_id, self::M . 'superseded_by' );
 			// Step 2: supersede previous.
 			foreach ( $olds as $oid ) {

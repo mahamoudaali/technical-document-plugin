@@ -93,8 +93,12 @@ final class Importer {
 			$flags[] = array( 'code' => 'title_missing', 'severity' => 'warning', 'page' => $page, 'message' => __( 'No title was found; the file name was used. Set the title before publishing.', 'technical-document-publisher' ) );
 		}
 		$current = null;
-		if ( ! empty( $opts['auto_match'] ) && ! empty( $md['title']['text'] ) ) {
-			$current = Lifecycle::match_title( $title, $lang, (int) $job['user_id'] );
+		if ( ! empty( $opts['auto_match'] ) ) {
+			$match   = Matcher::match( array( 'title' => $md['title']['text'] ?? '', 'identifier' => $md['identifier']['text'] ?? '', 'authority' => $md['authority']['text'] ?? '', 'content' => $content, 'lang' => $lang ), (int) $job['user_id'] );
+			$current = $match['post'];
+			if ( $match['reason'] ) {
+				$flags[] = array( 'code' => 'match_review', 'severity' => 'language' === $match['reason'] ? 'info' : 'warning', 'page' => $page, 'message' => Matcher::explain( $match['reason'] ) );
+			}
 			if ( $current ) {
 				$job['family_id'] = Lifecycle::meta( $current->ID, 'family_id' );
 			}
@@ -118,8 +122,8 @@ final class Importer {
 		}
 		$date = self::parse_date( $md['date']['text'] ?? '' );
 		if ( ! $date ) {
-			$date    = gmdate( 'Y-m-d' );
-			$flags[] = array( 'code' => 'date_defaulted', 'severity' => 'info', 'page' => $page, 'message' => __( 'No publication date was found in the source document; today was used. Adjust if needed.', 'technical-document-publisher' ) );
+			// Not today's date and not the date inside the PDF file: neither says when the document was officially issued.
+			$flags[] = array( 'code' => 'date_missing', 'severity' => 'warning', 'page' => $page, 'message' => __( 'No official publication date was found in the document. Enter it in the document details, or leave it empty.', 'technical-document-publisher' ) );
 		}
 		if ( $job['family_id'] ) {
 			foreach ( Lifecycle::versions( $family, $lang, null, array( 'post_status' => 'any' ) ) as $v ) {
@@ -167,6 +171,9 @@ final class Importer {
 		update_post_meta( $post_id, $M . 'comments', __( 'Published Document', 'technical-document-publisher' ) );
 		update_post_meta( $post_id, $M . 'description', $md['description']['text'] ?? '' );
 		update_post_meta( $post_id, $M . 'lifecycle', 'draft' );
+		Matcher::remember( $post_id, $md );
+		update_post_meta( $post_id, $M . 'file_dates', array( 'created' => $md['pdf']['created'] ?? '', 'modified' => $md['pdf']['modified'] ?? '' ) );
+		update_post_meta( $post_id, $M . 'match_candidates', isset( $match ) && ! $current && 'language' !== $match['reason'] ? $match['candidates'] : array() );
 		update_post_meta( $post_id, $M . 'source_type', 'docx' === $kind ? 'docx' : 'pdf' );
 		update_post_meta( $post_id, $M . 'pdf_id', $att_id ); // historical key name: holds the attachment id of the source file (Word or PDF)
 		update_post_meta( $post_id, $M . 'pdf_sha256', $job['sha256'] );
@@ -198,6 +205,21 @@ final class Importer {
 	}
 
 	public static function parse_date( $s ) {
+		$s = trim( $s );
+		if ( preg_match( '/^(\d{4})-(\d\d)-(\d\d)$/', $s, $m ) ) {
+			return checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ? $s : '';
+		}
+		// "5 Μαρτίου 2024", "1η Ιουνίου 2023", "5 March 2024": the month is recognised by the start of its name.
+		if ( preg_match( '/^(\d{1,2})(?:η|ης|st|nd|rd|th)?\s+(?:of\s+)?(\p{L}{3,})\.?,?\s+(\d{4})$/u', $s, $m ) ) {
+			$name = Matcher::key( $m[2] );
+			foreach ( array( array( 'ιαν', 'jan' ), array( 'φεβ', 'φλεβ', 'feb' ), array( 'μαρ', 'mar' ), array( 'απρ', 'apr' ), array( 'μαι', 'may' ), array( 'ιουν', 'jun' ), array( 'ιουλ', 'jul' ), array( 'αυγ', 'aug' ), array( 'σεπ', 'sep' ), array( 'οκτ', 'oct' ), array( 'νοε', 'νοεμ', 'nov' ), array( 'δεκ', 'dec' ) ) as $i => $starts ) {
+				foreach ( $starts as $start ) {
+					if ( 0 === strpos( $name, $start ) ) {
+						return checkdate( $i + 1, (int) $m[1], (int) $m[3] ) ? sprintf( '%04d-%02d-%02d', $m[3], $i + 1, $m[1] ) : '';
+					}
+				}
+			}
+		}
 		if ( ! preg_match( '#^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})$#', trim( $s ), $m ) ) {
 			return '';
 		}

@@ -7,6 +7,12 @@ defined( 'ABSPATH' ) || exit;
 final class Jobs {
 	const HOOK = 'tdpub_process_job';
 
+	/** How long an upload may wait for its browser before it is cleared away. */
+	const WAIT_SECONDS = 3600;
+
+	/** Tokens of jobs created in this request. Only the hash is stored. */
+	private static $tokens = array();
+
 	public static function init() {
 		add_action( self::HOOK, array( __CLASS__, 'process' ) );
 	}
@@ -97,9 +103,9 @@ final class Jobs {
 			return $dup;
 		}
 		if ( 'pdf' === $kind ) { // Word files are read by the built-in reader (no external service)
-			$ins = ConverterClient::inspect( $file['tmp_name'] );
-			if ( is_wp_error( $ins ) ) {
-				return self::inspect_error( $ins );
+			$ok = self::check_pdf( $file['tmp_name'] );
+			if ( is_wp_error( $ok ) ) {
+				return $ok;
 			}
 		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -113,7 +119,23 @@ final class Jobs {
 		if ( is_wp_error( $id ) ) {
 			return $id;
 		}
-		return self::enqueue( $id, $sha, $args );
+		$job = self::enqueue( $id, $sha, array( 'uploaded' => true, 'kind' => $kind ) + $args );
+		if ( is_wp_error( $job ) ) {
+			wp_delete_attachment( $id, true ); // no import, no file left behind
+		}
+		return $job;
+	}
+
+	/** Structural checks before a PDF is accepted: in PHP for the browser engine, in the Python converter otherwise. */
+	private static function check_pdf( $path ) {
+		if ( PdfEngine::BROWSER === PdfEngine::active() ) {
+			if ( ! PdfEngine::assets() ) {
+				return new \WP_Error( 'tdpub_service_unavailable', PdfEngine::status()['detail'], array( 'status' => 503, 'code' => 'WORKER_MISSING' ) );
+			}
+			return PdfPreflight::check( $path );
+		}
+		$ins = ConverterClient::inspect( $path );
+		return is_wp_error( $ins ) ? self::inspect_error( $ins ) : true;
 	}
 
 	/** PDF-validity codes reject the file (422); infrastructure problems report the service as unavailable (503). */
@@ -173,12 +195,12 @@ final class Jobs {
 			return $dup;
 		}
 		if ( 'pdf' === $kind ) {
-			$ins = ConverterClient::inspect( $path );
-			if ( is_wp_error( $ins ) ) {
-				return self::inspect_error( $ins );
+			$ok = self::check_pdf( $path );
+			if ( is_wp_error( $ok ) ) {
+				return $ok;
 			}
 		}
-		return self::enqueue( $id, $sha, $args );
+		return self::enqueue( $id, $sha, array( 'kind' => $kind, 'uploaded' => false ) + $args );
 	}
 
 	/** Duplicate protection: same bytes already queued/running, or already imported for the same language. */
@@ -187,7 +209,11 @@ final class Jobs {
 		if ( apply_filters( 'tdpub_allow_duplicate_import', false, $sha, $lang ) ) {
 			return true;
 		}
-		$job = $wpdb->get_row( $wpdb->prepare( 'SELECT id FROM ' . self::t() . " WHERE sha256=%s AND status IN ('queued','running') LIMIT 1", $sha ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
+		// The same person starting again after closing the tab replaces the unfinished import instead of being locked out.
+		foreach ( (array) $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . self::t() . " WHERE sha256=%s AND status='waiting' AND user_id=%d", $sha, get_current_user_id() ) ) as $old ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- table name is a code constant.
+			self::cancel( (int) $old );
+		}
+		$job = $wpdb->get_row( $wpdb->prepare( 'SELECT id FROM ' . self::t() . " WHERE sha256=%s AND status IN ('queued','running','waiting') LIMIT 1", $sha ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
 		if ( $job ) {
 			return new \WP_Error( 'tdpub_duplicate', sprintf( /* translators: %d job id */ __( 'This file is already being imported (job #%d).', 'technical-document-publisher' ), $job['id'] ), array( 'status' => 409 ) );
 		}
@@ -209,13 +235,19 @@ final class Jobs {
 				return new \WP_Error( 'tdpub_family', __( 'The selected document family does not exist.', 'technical-document-publisher' ), array( 'status' => 400 ) );
 			}
 		}
+		$browser = 'pdf' === ( $args['kind'] ?? '' ) && PdfEngine::BROWSER === PdfEngine::active();
+		$token   = $browser ? bin2hex( random_bytes( 32 ) ) : '';
 		$wpdb->insert( self::t(), array(
-			'status' => 'queued', 'attachment_id' => (int) $attachment_id, 'sha256' => $sha, 'lang' => $lang, 'family_id' => $fam,
-			'user_id' => get_current_user_id(), 'options' => wp_json_encode( array( 'auto_match' => $auto, 'category' => (int) ( $args['category'] ?? 0 ), 'classification' => (int) ( $args['classification'] ?? 0 ) ) ),
+			'status' => $browser ? 'waiting' : 'queued', 'attachment_id' => (int) $attachment_id, 'sha256' => $sha, 'lang' => $lang, 'family_id' => $fam,
+			'user_id' => get_current_user_id(), 'options' => wp_json_encode( array( 'auto_match' => $auto, 'category' => (int) ( $args['category'] ?? 0 ), 'classification' => (int) ( $args['classification'] ?? 0 ), 'uploaded' => ! empty( $args['uploaded'] ), 'token' => $browser ? hash( 'sha256', $token ) : '' ) ),
 			'created_gmt' => self::now(), 'updated_gmt' => self::now(), 'run_after_gmt' => self::now(),
 		) );
 		$id = (int) $wpdb->insert_id;
 		Audit::log( 'import_queued', 0, array( 'job' => $id, 'sha256' => $sha, 'attachment' => $attachment_id ), 'done', $fam, $lang );
+		if ( $browser ) {
+			self::$tokens[ $id ] = $token;
+			return $id; // nothing for cron to do: the browser that uploaded the file reads it and sends the result
+		}
 		if ( ! wp_next_scheduled( self::HOOK, array( $id ) ) ) {
 			wp_schedule_single_event( time(), self::HOOK, array( $id ) );
 		}
@@ -233,7 +265,10 @@ final class Jobs {
 	/** Jobs stuck in 'running' (worker killed) are re-queued or failed; the published site is never involved. */
 	public static function reap() {
 		global $wpdb;
-		ConverterClient::gc_work_dirs( (int) Settings::get( 'timeout' ) + 300 );
+		ConverterClient::gc_work_dirs( max( self::WAIT_SECONDS, (int) Settings::get( 'timeout' ) + 300 ) );
+		foreach ( (array) $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . self::t() . " WHERE status='waiting' AND updated_gmt<%s LIMIT 50", self::now( -self::WAIT_SECONDS ) ) ) as $old ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- table name is a code constant.
+			self::cancel( (int) $old );
+		}
 		$cut = self::now( - ( (int) Settings::get( 'timeout' ) + 180 ) );
 		$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='queued', message='Recovered after an interrupted run', updated_gmt=%s WHERE status='running' AND updated_gmt<%s AND attempts<%d", self::now(), $cut, (int) Settings::get( 'max_attempts' ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
 		$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='failed', error_code='INTERRUPTED', message='The conversion was interrupted too many times.', updated_gmt=%s WHERE status='running' AND updated_gmt<%s", self::now(), $cut ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
@@ -265,6 +300,14 @@ final class Jobs {
 			$d = $r->get_error_data();
 			return self::fail( $job, $d['code'] ?? 'FAILED', $r->get_error_message(), ! empty( $d['retryable'] ) );
 		}
+		return self::finish( $job, $r['dir'] );
+	}
+
+	/** The common last step for every engine: validate the result, create the draft, tidy up. */
+	private static function finish( array $job, $dir ) {
+		global $wpdb;
+		$id = (int) $job['id'];
+		$r  = array( 'dir' => $dir );
 		$ir = IrValidator::load( $r['dir'], $job['sha256'] );
 		if ( is_wp_error( $ir ) ) {
 			ConverterClient::rrmdir( $r['dir'] );
@@ -299,18 +342,125 @@ final class Jobs {
 		} else {
 			$wpdb->update( self::t(), array( 'status' => 'failed', 'error_code' => $code, 'message' => $msg, 'updated_gmt' => self::now() ), array( 'id' => $job['id'] ) );
 			Audit::log( 'import_failed', 0, array( 'job' => (int) $job['id'], 'code' => $code ), 'done', $job['family_id'], $job['lang'] );
+			if ( self::is_browser_job( $job ) ) {
+				self::discard( $job );
+			}
 		}
 		return self::get( $job['id'] );
 	}
 
+	/* ---------- results from the browser ---------- */
+	public static function is_browser_job( $job ) {
+		$o = json_decode( (string) $job['options'], true );
+		return ! empty( $o['token'] );
+	}
+
+	/** The secret for a job created in this request. It is sent once, to the browser that uploaded the file. */
+	public static function token_for( $id ) {
+		return self::$tokens[ $id ] ?? '';
+	}
+
+	/** @return array|\WP_Error the waiting job, when this user holds its token */
+	public static function open_waiting( $id, $token ) {
+		$job = self::get( $id );
+		$o   = $job ? json_decode( (string) $job['options'], true ) : array();
+		// One answer for "no such job", "not yours" and "wrong token", so job numbers cannot be probed.
+		if ( ! $job || (int) $job['user_id'] !== get_current_user_id() || empty( $o['token'] ) || ! is_string( $token ) || ! hash_equals( $o['token'], hash( 'sha256', $token ) ) ) {
+			return new \WP_Error( 'tdpub_forbidden', __( 'This import does not belong to you, or it has ended. Start again.', 'technical-document-publisher' ), array( 'status' => 403 ) );
+		}
+		if ( 'waiting' !== $job['status'] ) {
+			return new \WP_Error( 'tdpub_ended', __( 'This import has already ended.', 'technical-document-publisher' ), array( 'status' => 409 ) );
+		}
+		return $job;
+	}
+
+	private static function browser_dir( $id ) {
+		return ConverterClient::work_dir( 'job-' . (int) $id . '-browser' );
+	}
+
+	/** One picture. Checked by its bytes; the browser's file name and type are ignored. @return true|\WP_Error */
+	public static function add_image( array $job, $name, $bytes ) {
+		$bad = new \WP_Error( 'tdpub_image', __( 'A picture in the PDF could not be stored.', 'technical-document-publisher' ), array( 'status' => 422 ) );
+		if ( ! is_string( $name ) || ! preg_match( '/^img-\d{4}\.png$/', $name ) || ! is_string( $bytes ) || '' === $bytes || strlen( $bytes ) > PdfEngine::MAX_IMAGE_BYTES ) {
+			return $bad;
+		}
+		$size = @getimagesizefromstring( $bytes ); // phpcs:ignore WordPress.PHP.NoSilencedErrors -- a warning here means "not an image".
+		if ( ! $size || IMAGETYPE_PNG !== $size[2] || max( $size[0], $size[1] ) > PdfEngine::MAX_IMAGE_SIDE || "\x49\x45\x4E\x44\xAE\x42\x60\x82" !== substr( $bytes, -8 ) ) {
+			return $bad;
+		}
+		$dir = self::browser_dir( $job['id'] );
+		if ( '' === $dir || ! wp_mkdir_p( $dir . '/images' ) || count( (array) glob( $dir . '/images/*' ) ) >= PdfEngine::MAX_IMAGES ) {
+			return $bad;
+		}
+		return false === file_put_contents( $dir . '/images/' . $name, $bytes ) ? $bad : true; // phpcs:ignore WordPress.WP.AlternativeFunctions
+	}
+
+	/** Accept the text and structure a browser read from the PDF. @return array|\WP_Error final job row */
+	public static function complete( array $job, $result, $sha ) {
+		global $wpdb;
+		$id = (int) $job['id'];
+		// The step waiting -> running succeeds for one request only, so a repeated submit cannot create two drafts.
+		if ( ! $wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='running', attempts=attempts+1, updated_gmt=%s WHERE id=%d AND status='waiting'", self::now(), $id ) ) ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- table name is a code constant.
+			return new \WP_Error( 'tdpub_ended', __( 'This import has already ended.', 'technical-document-publisher' ), array( 'status' => 409 ) );
+		}
+		$job  = self::get( $id );
+		$file = get_attached_file( (int) $job['attachment_id'] );
+		if ( ! $file || ! is_readable( $file ) || hash_file( 'sha256', $file ) !== $job['sha256'] || ( '' !== (string) $sha && ! hash_equals( $job['sha256'], (string) $sha ) ) ) {
+			return self::fail( $job, 'SOURCE_CHANGED', __( 'The source file is missing or changed since it was queued.', 'technical-document-publisher' ), false );
+		}
+		$dir = self::browser_dir( $id );
+		if ( '' === $dir || ! wp_mkdir_p( $dir . '/images' ) ) {
+			return self::fail( $job, 'STORAGE', __( 'The server could not store the result.', 'technical-document-publisher' ), false );
+		}
+		$ir = IrSanitizer::clean( $result, $job, array_map( 'basename', (array) glob( $dir . '/images/*.png' ) ) );
+		if ( is_wp_error( $ir ) ) {
+			return self::fail( $job, 'BAD_RESULT', __( 'The result from the browser was refused because it is incomplete or not in the expected form. Try again.', 'technical-document-publisher' ), false );
+		}
+		file_put_contents( $dir . '/ir.json', wp_json_encode( $ir ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		return self::finish( $job, $dir );
+	}
+
+	/** The browser could not read the file. Only known codes are accepted, and the words come from this site. */
+	public static function browser_failed( array $job, $code ) {
+		$known = PdfEngine::errors();
+		$code  = isset( $known[ $code ] ) ? $code : 'READ_FAILED';
+		if ( 'CANCELLED' === $code ) {
+			self::cancel( (int) $job['id'] );
+			return self::get( $job['id'] );
+		}
+		return self::fail( $job, $code, $known[ $code ], false );
+	}
+
+	/** Remove the received pictures and, when the file was uploaded for this import only, the file as well. */
+	private static function discard( array $job ) {
+		$dir = self::browser_dir( $job['id'] );
+		if ( '' !== $dir ) {
+			ConverterClient::rrmdir( $dir );
+		}
+		$o  = json_decode( (string) $job['options'], true );
+		$at = (int) $job['attachment_id'];
+		if ( ! empty( $o['uploaded'] ) && $at && ! wp_get_post_parent_id( $at ) && 'attachment' === get_post_type( $at ) ) {
+			wp_delete_attachment( $at, true );
+		}
+	}
+
 	public static function retry( $id ) {
 		global $wpdb;
+		$job = self::get( $id );
+		if ( $job && self::is_browser_job( $job ) ) {
+			return false; // the browser starts again with the file; there is nothing the server could repeat
+		}
 		$n = $wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='queued', attempts=0, run_after_gmt=%s, updated_gmt=%s WHERE id=%d AND status IN ('failed','cancelled')", self::now(), self::now(), $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
 		return (bool) $n;
 	}
 
 	public static function cancel( $id ) {
 		global $wpdb;
-		return (bool) $wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='cancelled', updated_gmt=%s WHERE id=%d AND status='queued'", self::now(), $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
+		$job = self::get( $id );
+		$ok  = (bool) $wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t() . " SET status='cancelled', updated_gmt=%s WHERE id=%d AND status IN ('queued','waiting')", self::now(), $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
+		if ( $ok && 'waiting' === $job['status'] ) {
+			self::discard( $job );
+		}
+		return $ok;
 	}
 }

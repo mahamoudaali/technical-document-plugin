@@ -22,6 +22,10 @@ final class Rest {
 		) );
 		register_rest_route( self::NS, '/imports/(?P<id>\d+)', array( 'methods' => 'GET', 'callback' => array( __CLASS__, 'job' ), 'permission_callback' => array( __CLASS__, 'can_import' ), 'args' => array( 'id' => array( 'validate_callback' => static function ( $value ) { return is_numeric( $value ); } ) ) ) );
 		register_rest_route( self::NS, '/imports/(?P<id>\d+)/(?P<op>run|retry|cancel)', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'job_op' ), 'permission_callback' => array( __CLASS__, 'can_import' ) ) );
+		foreach ( array( 'image', 'result', 'failure' ) as $op ) { // conversion results from the browser that uploaded the file
+			register_rest_route( self::NS, '/imports/(?P<id>\d+)/' . $op, array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'browser_' . $op ), 'permission_callback' => array( __CLASS__, 'can_import' ) ) );
+		}
+		register_rest_route( self::NS, '/imports/(?P<id>\d+)/source', array( 'methods' => 'GET', 'callback' => array( __CLASS__, 'source' ), 'permission_callback' => array( __CLASS__, 'can_import' ) ) );
 		register_rest_route( self::NS, '/documents/(?P<id>\d+)/publish', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'publish' ), 'permission_callback' => function ( $r ) {
 			return Caps::can_publish( (int) $r['id'] );
 		} ) );
@@ -58,7 +62,67 @@ final class Rest {
 		if ( is_wp_error( $id ) ) {
 			return $id;
 		}
-		return new \WP_REST_Response( self::shape( Jobs::get( $id ) ), 202 );
+		$job = self::shape( Jobs::get( $id ) );
+		if ( Jobs::token_for( $id ) ) {
+			$job['token'] = Jobs::token_for( $id );
+		}
+		return new \WP_REST_Response( $job, 202 );
+	}
+
+	/** The token travels in a header, so it does not end up in server logs like a URL does. */
+	private static function waiting( \WP_REST_Request $r ) {
+		return Jobs::open_waiting( (int) $r['id'], (string) $r->get_header( 'X-TDPUB-Token' ) );
+	}
+
+	public static function browser_image( \WP_REST_Request $r ) {
+		$job = self::waiting( $r );
+		$ok  = is_wp_error( $job ) ? $job : Jobs::add_image( $job, $r->get_param( 'name' ), $r->get_body() );
+		return is_wp_error( $ok ) ? $ok : array( 'ok' => true );
+	}
+
+	public static function browser_result( \WP_REST_Request $r ) {
+		$job = self::waiting( $r );
+		if ( is_wp_error( $job ) ) {
+			return $job;
+		}
+		if ( strlen( $r->get_body() ) > PdfEngine::MAX_JSON_BYTES ) {
+			return self::shape( Jobs::browser_failed( $job, 'TEXT_TOO_LONG' ) );
+		}
+		$in  = $r->get_json_params();
+		$sha = $in['sha256'] ?? '';
+		$out = Jobs::complete( $job, $in['ir'] ?? null, is_string( $sha ) ? $sha : 'invalid' );
+		return is_wp_error( $out ) ? $out : self::shape( $out );
+	}
+
+	public static function browser_failure( \WP_REST_Request $r ) {
+		$job = self::waiting( $r );
+		return is_wp_error( $job ) ? $job : self::shape( Jobs::browser_failed( $job, (string) $r->get_param( 'code' ) ) );
+	}
+
+	/** The PDF of a waiting import, for files chosen from the Media Library. Same checks as the result itself. */
+	public static function source( \WP_REST_Request $r ) {
+		$job  = self::waiting( $r );
+		$file = is_wp_error( $job ) ? '' : get_attached_file( (int) $job['attachment_id'] );
+		if ( is_wp_error( $job ) ) {
+			return $job;
+		}
+		if ( ! $file || ! is_readable( $file ) ) {
+			return new \WP_Error( 'tdpub_missing', __( 'The file is missing from the uploads folder.', 'technical-document-publisher' ), array( 'status' => 404 ) );
+		}
+		add_filter( 'rest_pre_serve_request', static function ( $served, $response, $request ) use ( $r, $file ) {
+			if ( $request !== $r ) {
+				return $served;
+			}
+			header( 'Content-Type: application/pdf' );
+			header( 'Content-Disposition: attachment' );
+			header( 'X-Content-Type-Options: nosniff' );
+			header( 'Content-Length: ' . filesize( $file ) );
+			readfile( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			return true;
+		}, 10, 3 );
+		$res = new \WP_REST_Response( null, 200 );
+		$res->header( 'Cache-Control', 'no-store, private' );
+		return $res;
 	}
 
 	public static function job( \WP_REST_Request $r ) {
@@ -79,6 +143,10 @@ final class Rest {
 				Jobs::retry( $id );
 				break;
 			case 'cancel':
+				$job = Jobs::get( $id );
+				if ( 'waiting' === $job['status'] && (int) $job['user_id'] !== get_current_user_id() && ! Caps::can_manage() ) {
+					return new \WP_Error( 'tdpub_forbidden', __( 'Only the person who started this import can cancel it.', 'technical-document-publisher' ), array( 'status' => 403 ) );
+				}
 				Jobs::cancel( $id );
 				break;
 		}

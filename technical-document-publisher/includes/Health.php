@@ -87,8 +87,8 @@ final class Health {
 		$cli   = array( 'proc_open' );
 		$gone  = array_values( array_filter( $need, function ( $f ) use ( $dis ) { return ! function_exists( $f ) || in_array( $f, $dis, true ); } ) );
 		$procs = ! function_exists( 'proc_open' ) || in_array( 'proc_open', $dis, true );
-		$st    = $gone ? self::FAIL : ( $procs ? ( $http ? self::PASS : self::FAIL ) : self::PASS );
-		self::add( 'php_funcs', $g, 'Required PHP functions', $st, $gone ? 'Disabled: ' . implode( ', ', $gone ) : ( $procs ? 'proc_open is disabled' . ( $http ? ' (not needed: HTTP transport)' : ' (needed by the CLI transport)' ) : 'proc_open, random_bytes, hash_hmac available' ), 'Enable the function or switch to the HTTP conversion transport.' );
+		$st    = $gone ? self::FAIL : ( $procs && PdfEngine::CLI === PdfEngine::active() ? self::FAIL : self::PASS );
+		self::add( 'php_funcs', $g, 'Required PHP functions', $st, $gone ? 'Disabled: ' . implode( ', ', $gone ) : ( $procs ? 'proc_open is disabled' . ( PdfEngine::CLI === PdfEngine::active() ? ' (needed by the Python converter)' : ' (not needed by the selected PDF engine)' ) : 'proc_open, random_bytes, hash_hmac available' ), 'Enable the function or choose another PDF conversion engine in Settings.' );
 		$mem = self::ini_bytes( ini_get( 'memory_limit' ) );
 		self::add( 'php_memory', $g, 'PHP memory limit (web/cron context)', $mem >= 128 * 1048576 ? self::PASS : self::WARN, ini_get( 'memory_limit' ) . '; conversion itself runs outside PHP, but importing a large document builds its blocks in PHP', 'Raise memory_limit to at least 256M for large documents.' );
 		$ml = ini_get( 'max_execution_time' );
@@ -195,7 +195,13 @@ final class Health {
 	private static function check_converter() {
 		$g = 'PDF converter (optional)';
 		$s = Settings::all();
-		$http = 'http' === $s['transport'];
+		if ( PdfEngine::BROWSER === PdfEngine::active() ) {
+			$e = PdfEngine::status();
+			self::add( 'pdf_browser', $g, 'PDF conversion in the browser', $e['ok'] ? self::PASS : self::FAIL, $e['ok'] ? 'PDF.js ' . PdfEngine::assets()['pdfjs'] . ' is included; no external service is used. The browser itself is checked when an import starts.' : 'converter files are missing', 'Install the plugin again from a complete package.' );
+			self::add( 'cli_bin', $g, 'Converter executable', self::OPT, 'Not used: PDF files are read in the browser.', '' );
+			return;
+		}
+		$http = PdfEngine::HTTP === PdfEngine::active();
 		self::add( 'transport', $g, 'Transport', self::PASS, $s['transport'], '' );
 		if ( $http ) {
 			$u = (string) $s['service_url'];

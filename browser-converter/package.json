@@ -1,0 +1,17 @@
+{
+	"name": "tdp-browser-converter",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"description": "Browser-side PDF to structured document converter for Technical Document Publisher, built on Mozilla PDF.js",
+	"license": "GPL-2.0-or-later",
+	"engines": { "node": ">=22.13.0" },
+	"scripts": {
+		"build": "node scripts/build.mjs",
+		"check-build": "node scripts/build.mjs --check",
+		"lint": "eslint .",
+		"test": "node --test \"test/*.test.mjs\""
+	},
+	"dependencies": { "pdfjs-dist": "6.5.438" },
+	"devDependencies": { "esbuild": "0.28.2", "eslint": "10.17.0", "@eslint/js": "10.0.1", "globals": "17.15.1" }
+}

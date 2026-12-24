@@ -415,7 +415,7 @@ final class Reader {
 				$u = array( 'k' => $kind, 'runs' => $runs, 'text' => $this->text_of( $runs ), 'italic' => $this->italic_ratio( $runs ) );
 				if ( 'heading' === $kind ) {
 					$u['level']  = $level;
-					$u['styled'] = (bool) preg_grep( '/^heading [1-9]$/', $this->styles->names( $ps ) );
+					$u['styled'] = preg_grep( '/^heading [1-9]$/', $this->styles->names( $ps ) ) || null !== $this->styles->style_outline( $ps ); // declared by a style, not set on this one paragraph
 					if ( null !== $label ) {
 						$u['number'] = $label;
 						array_unshift( $u['runs'], $this->run_obj( $label . ' ', false, false, false, null ) );

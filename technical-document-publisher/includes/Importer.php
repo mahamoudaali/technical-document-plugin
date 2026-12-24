@@ -168,7 +168,9 @@ final class Importer {
 		update_post_meta( $post_id, $M . 'lang', $lang );
 		update_post_meta( $post_id, $M . 'version', $version );
 		update_post_meta( $post_id, $M . 'pub_date', $date );
-		update_post_meta( $post_id, $M . 'comments', 'el' === $lang ? 'Δημοσιευμένο έγγραφο' : __( 'Published Document', 'technical-document-publisher' ) ); // shown on the page, so in the language of the document
+		// Left empty on purpose: the publication table falls back to a label in the DOCUMENT's language.
+		// Storing a translated string here would freeze the locale that happened to be active when the job ran.
+		update_post_meta( $post_id, $M . 'comments', '' );
 		update_post_meta( $post_id, $M . 'description', $md['description']['text'] ?? '' );
 		update_post_meta( $post_id, $M . 'lifecycle', 'draft' );
 		Matcher::remember( $post_id, $md );
@@ -199,8 +201,11 @@ final class Importer {
 			wp_update_post( array( 'ID' => $att_id, 'post_parent' => $post_id ) );
 		}
 		do_action( 'wpml_set_element_language_details', array( 'element_id' => $post_id, 'element_type' => 'post_' . $cpt, 'trid' => false, 'language_code' => $lang, 'source_language_code' => null ) );
-		wp_set_current_user( (int) $job['user_id'] ?: get_current_user_id() );
-		Audit::log( 'draft_created', $post_id, array( 'job' => (int) $job['id'], 'sha256' => $job['sha256'], 'engine' => $ir['generator']['engine'] ?? '', 'coverage' => $ir['verification']['coverage'] ?? null ), 'done', $family, $lang );
+		// The audit entry belongs to whoever uploaded the document, which is not necessarily whoever is running the job
+		// (cron, WP-CLI, or another administrator pressing Run). Record that actor on the ENTRY rather than switching
+		// the request's identity: wp_set_current_user() here would leave every later capability check in this request
+		// evaluating as the uploader.
+		Audit::log( 'draft_created', $post_id, array( 'job' => (int) $job['id'], 'sha256' => $job['sha256'], 'engine' => $ir['generator']['engine'] ?? '', 'coverage' => $ir['verification']['coverage'] ?? null ), 'done', $family, $lang, (int) $job['user_id'] ?: get_current_user_id() );
 		return $post_id;
 	}
 

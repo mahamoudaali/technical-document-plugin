@@ -95,7 +95,7 @@ Every acceptance criterion that is not PASS in `ACCEPTANCE_CRITERIA.md` (17 deta
 - **Covers:** C-08
 - **Prerequisites:** UAT-04/05 documents with numbered headings to 4 levels and some unnumbered headings.
 - **Actions:** Compare the heading outline of each draft with the PDF's own table of contents/bookmarks. Edit one heading in the editor and reload the public page.
-- **Expected results:** Levels and numbering identical to the source; no artificial pre-introduction section; inline TOC lists levels 2–4 in the same order; the edited heading appears in the TOC without any other action.
+- **Expected results:** Levels and numbering identical to the source; no artificial pre-introduction section; inline TOC lists levels 2–4 in the same order; the edited heading appears in the TOC without any other action. **Known result for 1.3.0-rc3:** new PDF files are expected to fail this case before manual correction ([release blocker](PDF_HEADINGS_LIMITATION.md)). Record Word and PDF separately, with the minutes needed for correction.
 - **Evidence required:** Outline comparison table; before/after TOC screenshots.
 - **Pass/fail criteria:** PASS: zero level/number/order mismatches in all documents. FAIL: any mismatch not flagged by the plugin.
 

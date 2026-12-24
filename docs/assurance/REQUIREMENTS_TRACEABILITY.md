@@ -10,7 +10,8 @@ Test names: **B** `tests/wp/run_browser.php`, **R** `tests/wp/run.php`, **R2** `
 | F-02 | Import Word | .docx becomes a draft | `Docx/Reader.php` | W, D, E | UAT import | Report | PASS | |
 | F-03 | Keep the text | At least 99 % of words | `normalize.js`, `Importer::reconcile` | C, W, evaluation | Compare with the original | [Holdout](HOLDOUT_REPORT.md): lowest 99.19 % | PASS | |
 | F-04 | Find headings, acceptance set | Precision and recall 0.95 | `headings.js`, `Docx/VisualHeadings.php`, `Reader::numbered_depth` | Evaluation | | 1.00 on 12 files | PASS | The rules were tuned on these files |
-| F-05 | Find headings, unseen documents | Precision and recall 0.95 | Same | Holdout | Check every import | 0.44 / 0.57 and 1.00 / 0.80 | FAIL | Accepted limitation; review of headings is mandatory |
+| F-05a | Find headings, new Word files | Precision, recall and levels 0.95 | Same | Holdout | Check every import | 1.00 / 0.80 / 0.74 | FAIL | Editor completes the headings |
+| F-05b | Find headings, new PDF files | Precision, recall and levels 0.95 | Same | Holdout | Set headings by hand | 0.09 / 0.17 / 0.64 | FAIL | [Release-blocking](PDF_HEADINGS_LIMITATION.md) for automatic contents lists |
 | F-06 | Tables with header cells | Regular tables rebuilt, others kept as text with a warning | `tables.js`, `BlockCompiler::table` | C, W, B | UAT review | Report | PASS | Tables without lines stay text |
 | F-07 | Contents list | Every heading of levels 2 to 4 is linked | `Toc::render` | R, E | Preview | 0 broken links | PASS | |
 | F-08 | Title, version, date, identifier | Proposed, editor can change | `Importer`, `Matcher::remember` | B, E | UAT details | 12/12 titles and versions; 3/6 and 2/5 titles on unseen files | PARTIAL | Titles in cover blocks are missed |
@@ -25,8 +26,8 @@ Test names: **B** `tests/wp/run_browser.php`, **R** `tests/wp/run.php`, **R2** `
 | F-17 | Greek and English interface | All plugin texts in the person's language | `languages/`, `admin.js` | B, E | Read by a Greek speaker | Screens in the [guides](../guides/README.md) | PASS | Some WordPress texts stay English |
 | F-18 | Guides for editors | Full, quick, FAQ, checklist; two languages; Word and PDF | `docs/guides/source` | Instructions tried by script | Reading by editors | [Guides](../guides/README.md) | PARTIAL | No editor has tried them |
 | F-19 | Demonstration in Playground | Empty and populated site work from a fresh browser | `blueprint.json`, `demo/` | CI populate | Open the links | [Release notes](../operations/RELEASE_1.3.0-rc3.md) | PASS | |
-| S-01 | Rights on every route | Refused without right and nonce | `Rest`, `Caps` | S | | S: 33 pass | PASS | |
-| S-02 | Import belongs to its owner | Others cannot see or change it | [PR 13](https://github.com/mahamoudaali/technical-document-plugin/pull/13) | In PR 13 | | Test merge 45/45 | PARTIAL | Not in this branch. For browser results the owner is already checked |
+| S-01 | Rights on every route | Refused without right and nonce | `Rest`, `Caps` | S | | S: 45 pass | PASS | |
+| S-02 | Import belongs to its owner | Others cannot see or change it | `Rest::owns`, `Jobs::recent` | S | | S: 45 pass | PASS | People who may edit others' content keep access |
 | S-03 | Browser result is untrusted | Hostile results refused or cleaned | `IrSanitizer::clean`, `Jobs::open_waiting` | B | | B: 77 pass | PASS | |
 | S-04 | Hostile files | Bombs, traversal, scripts, macros refused | `Docx/Package.php`, `PdfPreflight` | W, D, S | | Suites | PASS | |
 | S-05 | No outside service by default | No request to another host | `PdfEngine::automatic` | E | | 0 requests | PASS | |

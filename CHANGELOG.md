@@ -14,11 +14,17 @@ Release notes, known issues and risks: [docs/operations/RELEASE_1.3.0-rc3.md](do
 - A populated Playground demonstration with invented documents.
 - Illustrated editor guides in English and Greek, as Word and tagged PDF files.
 
+### Known limitation
+
+- The automatic contents list from new PDF files is not reliable and is [release-blocking](docs/assurance/PDF_HEADINGS_LIMITATION.md). An editor must set the headings.
+
 ### Fixed
 
 - Word files whose title and headings are made by formatting now get a title, contents, version and identifier.
 - A table with header rows only no longer triggers a recovery warning in the editor.
 - Tables with five or more columns keep whole words and scroll sideways, also by keyboard.
+- An import belongs to the person who started it. Others cannot see, run or cancel it unless they may edit other people's content (PR 13).
+- The converter service checks a request before it reads the file, and limits time and size (PR 13).
 - A version that was withdrawn can be published again.
 - The page of an earlier edition says again that it was superseded.
 - Two imports at the same moment no longer fail each other's lock check.

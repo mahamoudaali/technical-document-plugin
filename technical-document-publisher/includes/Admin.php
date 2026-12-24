@@ -229,7 +229,7 @@ final class Admin {
 		echo '<div id="tdp-status" role="status" aria-live="polite" class="tdp-status"></div>';
 		echo '<p class="tdp-run"><progress id="tdp-progress" aria-label="' . esc_attr__( 'Import progress', 'technical-document-publisher' ) . '" max="6" value="0" hidden></progress> <button type="button" class="button" id="tdp-cancel" hidden>' . esc_html__( 'Cancel import', 'technical-document-publisher' ) . '</button> <button type="button" class="button" id="tdp-retry" hidden>' . esc_html__( 'Try again', 'technical-document-publisher' ) . '</button></p>';
 		echo '<h2>' . esc_html__( 'Recent imports', 'technical-document-publisher' ) . '</h2><table class="widefat striped"><thead><tr><th>#</th><th>' . esc_html__( 'Status', 'technical-document-publisher' ) . '</th><th>' . esc_html__( 'Language', 'technical-document-publisher' ) . '</th><th>' . esc_html__( 'Message', 'technical-document-publisher' ) . '</th><th>' . esc_html__( 'Draft', 'technical-document-publisher' ) . '</th></tr></thead><tbody>';
-		foreach ( Jobs::recent( 20 ) as $j ) {
+		foreach ( Jobs::recent( 20, current_user_can( 'edit_others_posts' ) ? 0 : get_current_user_id() ) as $j ) {
 			$link = $j['post_id'] ? '<a href="' . esc_url( get_edit_post_link( (int) $j['post_id'], 'raw' ) ) . '">' . esc_html__( 'Review', 'technical-document-publisher' ) . '</a>' : '';
 			echo '<tr><td>' . (int) $j['id'] . '</td><td>' . esc_html( self::job_status( $j['status'] ) ) . '</td><td>' . esc_html( $j['lang'] ) . '</td><td>' . esc_html( (string) $j['message'] ) . '</td><td>' . $link . '</td></tr>'; // phpcs:ignore
 		}

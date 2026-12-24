@@ -2,7 +2,7 @@
 
 Status words: PASS, PARTIAL, FAIL, BLOCKED, NOT TESTED. Measured on 24 December 2026.
 
-These figures are for documents the rules were tuned on. On documents never seen before, headings are much weaker: see the [holdout report](HOLDOUT_REPORT.md). The latest totals of all suites are in the [release notes](../operations/RELEASE_1.3.0-rc3.md).
+These figures are for documents the rules were tuned on. On new PDF files only 17 % of the headings were found, which [blocks the release](PDF_HEADINGS_LIMITATION.md) of automatic contents lists from PDF. The latest totals of all suites are in the [release notes](../operations/RELEASE_1.3.0-rc3.md).
 
 ## The document set
 
@@ -52,7 +52,7 @@ Checks in one run: 51 of 51 with the twelve originals, 51 of 51 with the invente
 | --- | --- |
 | Converter unit tests, lint, build matches source | 19 pass; clean; match |
 | `tests/wp/run_browser.php` (engine, tokens, hostile results, matching, dates, tables) | 77 pass |
-| `tests/wp/run_rc2.php`, `run_docx.php`, `tests/security/run.php` | 68, 63 and 33 pass |
+| `tests/wp/run_rc2.php`, `run_docx.php`, `tests/security/run.php` | 85, 63 and 45 pass |
 | `tests/wp/run.php` | 84 pass. Seven of these failed before, here and on `main`; see below |
 | Word reader, Python converter, import screen | 111 pass; 31 pass and 1 skipped; 5 pass |
 | PHP security rules, PHP 8.0 compatibility, Bandit, npm audit | No findings |

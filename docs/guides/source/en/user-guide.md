@@ -14,7 +14,7 @@ The pictures use invented documents. The colours and fonts of your website may d
 - A user name and password for the website, with permission to import and publish documents. An administrator gives you this permission.
 - A current version of Firefox, Chrome, Edge or Safari.
 - The original file: Word (.docx) if you have it, otherwise a PDF whose text you can select with the mouse.
-! Prefer the Word file when both exist. A Word file that uses heading styles gives the best result.
+! Prefer the Word file when both exist. A Word file that uses heading styles gives the best result. The contents list from a PDF file is only a proposal: check every line of it.
 
 # Open the import screen
 1. Sign in to the website administration.
@@ -79,6 +79,7 @@ Scroll down to **Conversion review**.
 
 # Review and correct headings
 Headings are the most important thing to check. They build the contents list, and people who use a screen reader move through the page with them.
+! **PDF files:** in new documents most headings can be wrong or missing. Set them by hand before you publish. **Word files:** usually only a few are missing.
 ! Expect to correct headings in brochures, slides, forms and legal texts. In such documents the tool often cannot tell a heading from other large or bold text.
 ## See all headings
 1. Select **Document Overview** (number 3 in the picture of section 5).

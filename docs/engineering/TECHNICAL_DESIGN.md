@@ -258,8 +258,8 @@ There is no PHP library. Integration points: the Documents post type and its tax
 
 | Item | Effect | Direction |
 | --- | --- | --- |
-| Heading detection on unseen documents: precision 0.44 and 1.00, recall 0.57 and 0.80 in the last two rounds | Editors correct headings by hand | Ask for Word files with heading styles; better authoring brings more than better guessing |
-| Imports belong to any person with the import right until [PR 13](https://github.com/mahamoudaali/technical-document-plugin/pull/13) is merged | A colleague with that right can see or cancel a job | Merge PR 13 first |
+| PDF headings on new files: precision 0.09, recall 0.17 | **Release-blocking** for automatic contents lists; an editor sets the headings | [Root causes and options](../assurance/PDF_HEADINGS_LIMITATION.md) |
+| Word headings on new files: precision 1.00, recall 0.80 | Editors add missed headings | Heading styles in the source |
 | `Docx/Reader.php` has 1,544 lines | Slow to learn | Split by element (tables, notes, pictures) when next changed; 115 tests protect it |
 | Rules exist twice, in JavaScript for PDF and PHP for Word | A change may need both | Shared test cases before any merge of the two |
 | Built PDF.js files are in Git | Larger repository | Needed by Playground; CI checks that they match the source |

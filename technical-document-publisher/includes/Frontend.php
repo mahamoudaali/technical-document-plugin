@@ -80,6 +80,21 @@ final class Frontend {
 	}
 
 	/* ---------- view model ---------- */
+	/**
+	 * The publication table's Comments cell. An editor's own text wins; otherwise a default in the
+	 * DOCUMENT's language is supplied here rather than stored, because a stored translation is fixed to
+	 * whatever locale was active when the import ran. Imports up to 1.3.0-rc2 did store the English
+	 * default, so that exact string is treated as "not set" and re-rendered in the document's language;
+	 * for an English document this changes nothing.
+	 */
+	private static function comments( $id, $lang ) {
+		$c = (string) Lifecycle::meta( $id, 'comments' );
+		if ( '' === $c || 'Published Document' === $c ) {
+			return Labels::get( 'comments_default', $lang );
+		}
+		return $c;
+	}
+
 	public static function view( $post ) {
 		$id   = $post->ID;
 		$tx   = Settings::taxonomies();
@@ -122,7 +137,7 @@ final class Frontend {
 			'class'       => $cls,
 			'description' => Lifecycle::meta( $id, 'description' ),
 			'version'     => Lifecycle::meta( $id, 'version' ),
-			'comments'    => Lifecycle::meta( $id, 'comments' ),
+			'comments'    => self::comments( $id, $lang_of_view ),
 			'pdf_url'     => $pdf ? wp_get_attachment_url( $pdf ) : '', // historical key name: the original source file (Word or PDF)
 			'src_type'    => 'docx' === Lifecycle::meta( $id, 'source_type' ) ? 'docx' : 'pdf',
 			'pdf_size'    => $pdf && ( $f = get_attached_file( $pdf ) ) && file_exists( $f ) ? size_format( filesize( $f ), 1 ) : '',

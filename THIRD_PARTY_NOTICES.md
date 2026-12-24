@@ -15,3 +15,23 @@
 
 ## Python and PHP dependencies
 See `sbom/` (CycloneDX) for the converter's Python packages. The plugin itself has no PHP dependencies.
+
+The SBOMs record names, versions and package URLs but carry no `licenses` fields, so the licences of the
+default (native) converter profile are stated here. All are permissive and compatible with the plugin's GPL-2.0-or-later
+licence; none is a paid or source-available dependency. Licences are as declared by each package's own distribution metadata.
+
+| Package | Version | Licence |
+| --- | --- | --- |
+| cffi | 2.1.1 | MIT-0 |
+| charset-normalizer | 3.5.3 | MIT |
+| cryptography | 51.0.1 | Apache-2.0 OR BSD-3-Clause |
+| pdfminer.six | 20260107 | MIT |
+| pdfplumber | 0.11.11 | MIT |
+| pillow | 13.0.0 | MIT-CMU |
+| pycparser | 3.12 | BSD-3-Clause |
+| pypdf | 7.4.0 | BSD-3-Clause |
+| pypdfium2 | 5.15.2 | BSD-3-Clause and Apache-2.0 (bundles PDFium, BSD-3-Clause) |
+
+The optional `docling` profile is not installed by default and is not part of the plugin ZIP. Its 116 pinned
+packages are listed in `sbom/converter-docling.cdx.json`; a licence review of that profile is required before it
+is enabled on a government deployment.

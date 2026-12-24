@@ -34,7 +34,7 @@ On multisite, include the target site's `--url` and activate per site. Resolve b
 
 Illustrated guides for editors in [English and Greek](docs/guides/README.md), as Word and PDF files.
 
-Check the headings of every import. On documents the converter had never seen, it found 57 and 80 % of the headings in the last two test rounds, and 44 and 100 % of the headings it marked were right ([holdout report](docs/assurance/HOLDOUT_REPORT.md)). At least 99.8 % of the words were kept.
+Check the headings of every import. **PDF:** the automatic contents list is not reliable. On the last new files 17 % of the headings were found and 9 % of the marked lines were headings, so this function is [release-blocking](docs/assurance/PDF_HEADINGS_LIMITATION.md). **Word:** 80 % were found, and all marked ones were right. At least 99.8 % of the words were kept in both ([holdout report](docs/assurance/HOLDOUT_REPORT.md)).
 
 1. **Import.** Open **Documents → Import document**. Drop a file to match one editable current document by exact title and language. For a changed title, choose **Upload new version** beside the original document instead. Browsing and Media Library selection are also available.
 2. **Review.** Compare the draft with the original. Check tables, lists, images, footnotes and flagged content. The contents list follows saved heading blocks, using H2–H4 by default.

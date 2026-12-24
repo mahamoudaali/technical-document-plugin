@@ -5,7 +5,7 @@
 2. Choose category and classification. Leave the other options as they are.
 3. Choose the Word or PDF file and select **Start import**.
 4. Select **Open draft for review**.
-5. Select **Document Overview**, then **Outline**. Compare the headings with the original.
+5. Select **Document Overview**, then **Outline**. Compare the headings with the original. In a PDF import, expect to correct many.
 6. Correct text, tables and pictures. Select **Save draft**.
 7. Select **Meta Boxes**. Check version, official publication date and comments. Save again.
 8. In the list **Documents**, select **Preview** under the draft. Test the contents list.

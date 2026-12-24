@@ -22,7 +22,7 @@ const phpErr = t => /(Warning|Notice|Deprecated|Fatal error|Parse error):/.test(
   // valid import
   await p.setInputFiles('#tdp-file', GOOD); await p.click('#tdp-go');
   await p.waitForFunction(() => /ok|err/.test(document.getElementById('tdp-status').className), null, { timeout: 120000 });
-  const st = await p.textContent('#tdp-status'); ok('valid PDF imported via UI', /Draft created/.test(st), st);
+  const st = await p.textContent('#tdp-status'); ok('valid PDF imported via UI', /A draft was created/.test(st), st);
   const href = await p.getAttribute('#tdp-status a', 'href'); await p.click('#tdp-status a');
   await p.waitForFunction(() => window.wp && wp.data && wp.data.select('core/block-editor') && wp.data.select('core/block-editor').getBlocks().length > 0, null, { timeout: 60000 });
   const inv = await p.evaluate(() => { const f = []; const w = bs => bs.forEach(x => { f.push(x); w(x.innerBlocks); }); w(wp.data.select('core/block-editor').getBlocks()); return f.filter(x => !x.isValid).length; });

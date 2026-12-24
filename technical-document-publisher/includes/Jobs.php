@@ -27,9 +27,14 @@ final class Jobs {
 		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::t() . ' WHERE id=%d', $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
 	}
 
-	public static function recent( $n = 20 ) {
+	/** @param int $user_id 0 = every job; otherwise only the jobs that user queued. */
+	public static function recent( $n = 20, $user_id = 0 ) {
 		global $wpdb;
-		return $wpdb->get_results( $wpdb->prepare( 'SELECT id,status,attempts,attachment_id,lang,post_id,error_code,message,created_gmt,updated_gmt FROM ' . self::t() . ' ORDER BY id DESC LIMIT %d', $n ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
+		$cols = 'SELECT id,status,attempts,attachment_id,lang,post_id,error_code,message,created_gmt,updated_gmt FROM ' . self::t();
+		$sql  = $user_id
+			? $wpdb->prepare( $cols . ' WHERE user_id=%d ORDER BY id DESC LIMIT %d', (int) $user_id, $n ) // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
+			: $wpdb->prepare( $cols . ' ORDER BY id DESC LIMIT %d', $n ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a code constant (never user input); values are bound with %s/%d placeholders.
+		return $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 	}
 
 	public static function now( $offset = 0 ) {

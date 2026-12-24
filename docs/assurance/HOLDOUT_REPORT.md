@@ -1,6 +1,6 @@
 # Holdout test: how well does the converter handle documents it was never tuned on?
 
-**Short answer.** Every supported file was read, no text was silently lost and the downloaded original was always identical. Headings are a different matter: on unseen documents they are found much less reliably than on the twelve acceptance files, so **an editor must check the headings of every import before publishing**. The heading targets are **not met** on unseen documents. Parser work has stopped; the limits below are accepted and documented.
+**Short answer.** Every supported file was read, no text was silently lost and the downloaded original was always identical. Headings are a different matter: on unseen documents they are found much less reliably than on the twelve acceptance files, so **an editor must check the headings of every import before publishing**. The heading targets are **not met** on unseen documents. **The table below mixes Word and PDF. Separately, the last independent results are: Word precision 1.00, recall 0.80, levels 0.74; PDF 0.09, 0.17 and 0.64.** For PDF this blocks the release of automatic contents lists: [causes and options](PDF_HEADINGS_LIMITATION.md). Parser work has stopped; the limits below are accepted and documented.
 
 ## Why a holdout
 

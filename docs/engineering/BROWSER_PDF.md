@@ -36,7 +36,7 @@ A PDF holds no paragraphs. It holds instructions such as "draw these letters at 
 
 1. `extract.js` reads positioned text, ruled lines, pictures, links, bookmarks and tags through PDF.js.
 2. `layout.js` joins text into lines, finds columns and reading order, and separates running headers.
-3. `headings.js` scores headings. Evidence includes numbering, size, weight, spacing, shading, tags and bookmarks. One sign alone is not enough, and uncertain headings are flagged. `patterns.js` holds the Greek and English numbering rules.
+3. `headings.js` scores headings. Evidence includes numbering, size, weight, spacing, shading, tags and bookmarks. One sign alone is not enough, and uncertain headings are flagged. On new files the result is weak and [release-blocking](../assurance/PDF_HEADINGS_LIMITATION.md) for automatic contents lists. `patterns.js` holds the Greek and English numbering rules.
 4. `tables.js` rebuilds a table from tags, ruled lines or row rules. A table that does not form a regular grid stays as text with a warning. Cells are never invented.
 5. `normalize.js` writes the [IR](../IR_SCHEMA.md), records removed text and measures how much of the text arrived.
 

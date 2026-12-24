@@ -6,7 +6,7 @@
  * Concept: each test states an ATTACKER GOAL and asserts the attacker does NOT reach it. A security test that only
  * checks "the happy path works" proves nothing; the assertion is always on the negative outcome.
  */
-use TechDocPublisher\{Lifecycle, Settings, Jobs, Health, PrivateStorage, ConverterClient, BlockCompiler, IrValidator, Media};
+use TechDocPublisher\{Lifecycle, Settings, Jobs, Health, PrivateStorage, ConverterClient, BlockCompiler, IrValidator, Media, Audit};
 
 define( 'TDPUB_TESTING', true );
 define( 'FIXD', getenv( 'TDP_FIX' ) ?: dirname( __DIR__ ) . '/fixtures/pdf' );
@@ -302,7 +302,107 @@ t( 'SEC-31', 'a file named .pdf that is not a PDF (script) is rejected by conten
 $n = $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}tdpub_jobs WHERE status='running'" );
 t( 'SEC-32', 'no job is left running after the attack battery (bounded resources)', 0 === (int) $n, (string) $n );
 
+// ---------- 10. Object-level authorisation: a capability is not a licence over other people's records
+// Two users hold exactly the same capability. Everything below asserts that the SECOND one cannot see or touch
+// the first one's import, because the file behind it belongs to the first one.
+$own_a = mkuser( 'author', array( 'tdpub_import', 'upload_files' ) );
+$own_b = mkuser( 'author', array( 'tdpub_import', 'upload_files' ) );
+wp_set_current_user( $own_a );
+$tmp_a = wp_tempnam( 'own.pdf' );
+copy( FIXD . '/guidelines_en.pdf', $tmp_a );
+file_put_contents( $tmp_a, "\n%u-" . wp_generate_uuid4(), FILE_APPEND );
+$job_a = Jobs::from_upload( array( 'name' => 'own.pdf', 'tmp_name' => $tmp_a, 'size' => filesize( $tmp_a ), 'error' => 0 ), array( 'lang' => 'en' ) );
+t( 'SEC-33', 'fixture: an import queued by one capability holder', ! is_wp_error( $job_a ) && $job_a > 0, is_wp_error( $job_a ) ? $job_a->get_error_message() : '' );
+wp_set_current_user( $own_b );
+$peek = array();
+foreach ( array( array( 'GET', "/imports/$job_a" ), array( 'POST', "/imports/$job_a/run" ), array( 'POST', "/imports/$job_a/retry" ), array( 'POST', "/imports/$job_a/cancel" ) ) as $c ) {
+	list( $code, $data ) = rest( $c[0], $c[1] );
+	if ( 404 !== $code ) {
+		$peek[] = $c[0] . ' ' . $c[1] . ' => ' . $code;
+	}
+}
+t( 'SEC-34', 'another holder of the same capability cannot read, run, retry or cancel a job they did not queue', ! $peek, implode( '; ', $peek ) );
+t( 'SEC-35', 'the queued job is untouched after the cross-user attempts (still queued, still owned by its uploader)',
+	'queued' === Jobs::get( $job_a )['status'] && (int) Jobs::get( $job_a )['user_id'] === (int) $own_a, wp_json_encode( array( Jobs::get( $job_a )['status'], Jobs::get( $job_a )['user_id'] ) ) );
+list( $code_list, $list_b ) = rest( 'GET', '/imports' );
+$foreign = array_filter( (array) $list_b, fn( $row ) => (int) $row['id'] === (int) $job_a );
+t( 'SEC-36', 'the import listing shows the caller their own jobs only (no enumeration of other uploads)', 200 === $code_list && ! $foreign, count( (array) $list_b ) . ' row(s) incl. foreign: ' . count( $foreign ) );
+wp_set_current_user( $admin_id );
+list( $code_adm, $list_adm ) = rest( 'GET', '/imports' );
+t( 'SEC-37', 'a user who may edit other people\'s content still sees every job (supervision is not broken by the ownership check)',
+	200 === $code_adm && array_filter( (array) $list_adm, fn( $row ) => (int) $row['id'] === (int) $job_a ), count( (array) $list_adm ) . ' row(s)' );
+
+// ---------- 11. The request's identity survives running somebody else's job
+// Jobs run from cron, WP-CLI or another administrator's click. If processing a job re-pointed the current user at
+// the uploader, every capability check for the REST of that request would be answered for the wrong person.
+wp_set_current_user( $own_a );
+$tmp_c = wp_tempnam( 'own2.pdf' );
+copy( FIXD . '/guidelines_en.pdf', $tmp_c );
+file_put_contents( $tmp_c, "\n%u-" . wp_generate_uuid4(), FILE_APPEND );
+$job_c = Jobs::from_upload( array( 'name' => 'own2.pdf', 'tmp_name' => $tmp_c, 'size' => filesize( $tmp_c ), 'error' => 0 ), array( 'lang' => 'en' ) );
+wp_set_current_user( $admin_id );
+$before_uid = get_current_user_id();
+$ran        = Jobs::run( (int) $job_c ); // a job that is genuinely processed here, not one an earlier test already finished
+t( 'SEC-38a', 'fixture: the identity test really did process a job owned by somebody else', ! is_wp_error( $job_c ) && is_array( $ran ) && 'succeeded' === $ran['status'], is_array( $ran ) ? $ran['status'] . ' ' . $ran['error_code'] : 'error' );
+t( 'SEC-38', 'running another user\'s import does not replace the current user for the rest of the request', (int) get_current_user_id() === (int) $before_uid, 'before ' . $before_uid . ', after ' . get_current_user_id() );
+$entry = $wpdb->get_row( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}tdpub_audit WHERE event='draft_created' ORDER BY id DESC LIMIT %d", 1 ), ARRAY_A );
+t( 'SEC-39', 'the audit entry still attributes the draft to the uploader, not to whoever ran the job', $entry && (int) $entry['user_id'] === (int) $own_a, wp_json_encode( $entry ) . ' uploader ' . $own_a );
+
+// ---------- 12. A conversion response is bounded against THIS site's configured limit, and read in chunks
+// The budget used to be a fixed 512 MB -- ten times the default upload limit -- and each entry was materialised in
+// PHP memory in one piece, so one large response could exhaust memory_limit or the private volume. The budget now
+// follows the configured limit, and entries are streamed. Both properties are asserted here.
+update_option( Settings::OPT, array_merge( (array) get_option( Settings::OPT ), array( 'max_upload_mb' => 8 ) ) );
+$budget = ConverterClient::max_expanded_bytes();
+t( 'SEC-40', 'the expansion budget follows the configured upload limit instead of a fixed 512 MB', $budget > 0 && $budget <= 512 * 1048576 && $budget >= 64 * 1048576, number_format( $budget ) . ' bytes for an 8 MB upload limit' );
+$lie = "$work/lying.zip";
+$zl  = new ZipArchive();
+$zl->open( $lie, ZipArchive::CREATE | ZipArchive::OVERWRITE );
+$zl->addFromString( 'ir.json', str_repeat( "\0", 200 * 1048576 ) );
+$zl->close();
+$raw_lie = file_get_contents( $lie );
+$cdpos   = strpos( $raw_lie, "PK\x01\x02" );
+file_put_contents( $lie, substr_replace( $raw_lie, pack( 'V', 1024 ), $cdpos + 24, 4 ) ); // understate it in the central directory
+unset( $raw_lie );
+$probe = new ZipArchive();
+$probe->open( $lie );
+$claimed = (int) $probe->statIndex( 0 )['size'];
+$probe->close();
+$mem0 = memory_get_peak_usage( true );
+wp_mkdir_p( "$work/out-lie" );
+$rl   = ConverterClient::unzip_safe( $lie, "$work/out-lie" );
+$left = file_exists( "$work/out-lie/ir.json" ) ? filesize( "$work/out-lie/ir.json" ) : 0;
+t( 'SEC-41', 'an archive that understates its entry size is still stopped, on the bytes actually read rather than the claim',
+	1024 === $claimed && is_wp_error( $rl ) && $left <= $budget && ( memory_get_peak_usage( true ) - $mem0 ) < 64 * 1048576,
+	'claimed ' . $claimed . ', result ' . ( is_wp_error( $rl ) ? $rl->get_error_message() : 'ACCEPTED' ) . ', left ' . number_format( $left ) );
+@unlink( $lie );
+
+// An HONEST oversized response: 200 MB against a 64 MB budget. This is the case the fixed 512 MB cap let through,
+// and it has to be refused before any of it is read into PHP memory.
+$fat = "$work/fat.zip";
+$zf  = new ZipArchive();
+$zf->open( $fat, ZipArchive::CREATE | ZipArchive::OVERWRITE );
+$zf->addFromString( 'ir.json', str_repeat( "\0", 200 * 1048576 ) );
+$zf->close();
+$mem1 = memory_get_peak_usage( true );
+wp_mkdir_p( "$work/out-fat" );
+$rf   = ConverterClient::unzip_safe( $fat, "$work/out-fat" );
+$fsz  = file_exists( "$work/out-fat/ir.json" ) ? filesize( "$work/out-fat/ir.json" ) : 0;
+t( 'SEC-41b', 'a conversion response larger than the configured budget is refused without being read into memory',
+	is_wp_error( $rf ) && 0 === $fsz && ( memory_get_peak_usage( true ) - $mem1 ) < 32 * 1048576,
+	( is_wp_error( $rf ) ? $rf->get_error_message() : 'ACCEPTED' ) . ', wrote ' . number_format( $fsz ) . ' bytes, memory +' . round( ( memory_get_peak_usage( true ) - $mem1 ) / 1048576 ) . ' MB' );
+@unlink( $fat );
+update_option( Settings::OPT, array_merge( (array) get_option( Settings::OPT ), array( 'max_upload_mb' => 50 ) ) );
+
+// ---------- 13. Audit queries stay parameterised
+$rows_inj = Audit::recent( 5, "1 OR 1=1" );
+$tables_ok = (bool) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}tdpub_audit" );
+t( 'SEC-42', 'a non-numeric post_id reaching the audit query is bound as a value (no rows unlocked, table intact)', is_array( $rows_inj ) && 0 === count( $rows_inj ) && $tables_ok, count( (array) $rows_inj ) . ' row(s)' );
+
 // cleanup
+foreach ( array( $own_a, $own_b ) as $u ) {
+	wp_delete_user( $u );
+}
 foreach ( array( $sub, $ed, $imp ) as $u ) {
 	wp_delete_user( $u );
 }

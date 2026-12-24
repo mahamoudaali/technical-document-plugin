@@ -331,6 +331,87 @@ $lib = wp_insert_attachment( array( 'post_title' => 'library', 'post_status' => 
 SourceVault::secure_existing();
 t( 'F02-22', 'a file a person put in the Media Library is left alone', is_file( $own['file'] ) && 'inherit' === status_( $lib ) );
 
+/* ---------- pictures: private until a published document shows them ---------- */
+$src_of = static function ( $id ) {
+	clean_post_cache( $id );
+	preg_match( '/<img src="([^"]+)"/', get_post_field( 'post_content', $id, 'raw' ), $m );
+	return html_entity_decode( $m[1] ?? '' );
+};
+$png      = static fn( $u ) => 200 === anon( $u )[0] && "\x89PNG" === substr( anon( $u )[1], 0, 4 );
+$gone     = static fn( $u ) => 404 === anon( $u )[0] && false === strpos( anon( $u )[1], 'PNG' );
+$as_user  = static function ( $user, $url ) {
+	$jar = array( new WP_Http_Cookie( array( 'name' => LOGGED_IN_COOKIE, 'value' => wp_generate_auth_cookie( $user, time() + 600, 'logged_in' ) ) ) );
+	return (int) wp_remote_retrieve_response_code( wp_remote_get( $url, array( 'cookies' => $jar, 'redirection' => 0 ) ) );
+};
+list( $p, , $img ) = draft_( 'Signal Manual' );
+$pic  = $src_of( $p );
+$file = get_attached_file( $img );
+$sha  = hash_file( 'sha256', $file );
+t( 'IMG-1', 'a draft picture is in private storage with no copy under uploads', 0 === strpos( $file, PrivateStorage::dir() . '/' ) && ! copies_in_uploads( $sha ) && false !== strpos( $pic, '?tdpub_picture=' ), array( $file, $pic ) );
+t( 'IMG-2', 'its address gives an anonymous visitor nothing', $gone( $pic ), anon( $pic )[0] );
+t( 'IMG-3', 'a signed-in editor sees it; a subscriber does not', 200 === $as_user( $admin, $pic ) && 200 === $as_user( $editor, $pic ) && 404 === $as_user( wp_insert_user( array( 'user_login' => 'sub_' . wp_generate_password( 6, false ), 'user_pass' => $pass, 'role' => 'subscriber' ) ), $pic ) );
+$writer = wp_insert_user( array( 'user_login' => 'au_' . wp_generate_password( 6, false ), 'user_pass' => $pass, 'role' => 'author' ) );
+$paste  = wp_insert_post( wp_slash( array( 'post_title' => 'paste', 'post_status' => 'publish', 'post_author' => $writer, 'post_content' => "<img src=\"$pic\">" ) ) );
+t( 'IMG-4', 'pasting the address into someone else\'s published post does not open it', $gone( $pic ) );
+wp_delete_post( $paste, true );
+Lifecycle::set_heading_review( $p, true );
+edit_( $p, later() );
+t( 'IMG-5', 'scheduled: still closed', $gone( $pic ) );
+Lifecycle::publish_version( $p );
+t( 'IMG-6', 'published: anonymous visitors get it, from the same address', $png( $pic ) && $pic === $src_of( $p ) );
+$page = anon( $SITE . wp_make_link_relative( Lifecycle::family_url( $p ) ) )[1];
+t( 'IMG-7', 'published: the document page shows that address', false !== strpos( $page, substr( $pic, strpos( $pic, '?' ) ) ) );
+edit_( $p, array( 'post_password' => 'x' ) );
+t( 'IMG-8', 'password-protected: closed without the password', $gone( $pic ) );
+edit_( $p, array( 'post_password' => '' ) );
+edit_( $p, array( 'post_status' => 'draft' ) );
+t( 'IMG-9', 'withdrawn: closed at once', $gone( $pic ) );
+edit_( $p, array( 'post_status' => 'publish' ) );
+wp_trash_post( $p );
+t( 'IMG-10', 'trashed: closed', $gone( $pic ) );
+wp_untrash_post( $p );
+$path = get_attached_file( $img );
+wp_delete_attachment( $img, true );
+t( 'IMG-11', 'deleting the picture deletes the private file', ! is_file( $path ) );
+
+/* a picture stored by an earlier build, and switching the plugin off and on */
+$u    = wp_upload_dir( null, false );
+$sub  = Media::DIR . '/' . bin2hex( random_bytes( 16 ) );
+$earlier = static function ( $status ) use ( &$sub, $u ) {
+	$sub = Media::DIR . '/' . bin2hex( random_bytes( 16 ) );
+	wp_mkdir_p( $u['basedir'] . "/$sub" );
+	$im = imagecreatetruecolor( 9, 9 );
+	imagepng( $im, $u['basedir'] . "/$sub/fig.png" );
+	imagepng( $im, $u['basedir'] . "/$sub/fig-150x150.png" );
+	$att = wp_insert_attachment( array( 'post_title' => 'fig', 'post_status' => 'inherit', 'post_mime_type' => 'image/png' ), $u['basedir'] . "/$sub/fig.png" );
+	wp_update_attachment_metadata( $att, array( 'sizes' => array( 'thumbnail' => array( 'file' => 'fig-150x150.png' ) ) ) );
+	$url  = $u['baseurl'] . "/$sub/fig.png";
+	$post = wp_insert_post( wp_slash( array( 'post_type' => Settings::cpt(), 'post_title' => 'Earlier', 'post_status' => $status, 'post_content' => "<!-- wp:image {\"id\":$att} --><figure class=\"wp-block-image\"><img src=\"$url\" class=\"wp-image-$att\"/></figure><!-- /wp:image -->" ) ) );
+	wp_update_post( array( 'ID' => $att, 'post_parent' => $post ) );
+	return array( $post, $att, $url );
+};
+list( $open, $oa, $ou ) = $earlier( 'publish' );
+list( $shut, $sa, $su ) = $earlier( 'draft' );
+update_post_meta( $shut, '_tdpub_headings_reviewed', array( 'user' => $admin, 'gmt' => time(), 'sig' => Lifecycle::content_signature( $shut ) ) );
+delete_option( SourceVault::DONE );
+$c = SourceVault::secure_existing();
+t( 'UPG-1', 'upgrade moves earlier pictures to private storage and removes resized copies', 0 === $c['failed'] && $gone( $su ) && ! glob( $u['basedir'] . "/$sub/*.png" ) && get_post_meta( $oa, SourceVault::VAULT, true ), $c );
+t( 'UPG-2', 'posts point at the new address; the published one still shows its picture', $png( $src_of( $open ) ) && $gone( $src_of( $shut ) ) && false !== strpos( $src_of( $shut ), 'tdpub_picture=' ), array( $src_of( $open ), $src_of( $shut ) ) );
+$rec = Lifecycle::meta( $shut, 'headings_reviewed' );
+t( 'UPG-3', 'a confirmation that held before the upgrade still holds', $rec['sig'] === Lifecycle::content_signature( $shut ) );
+SourceVault::release_pictures();
+$direct = $src_of( $open );
+t( 'DEA-1', 'switching off: a published picture is an ordinary file again and the post links it', false !== strpos( $direct, '/tdpub-media/' ) && $png( $direct ), $direct );
+t( 'DEA-2', 'switching off: a draft picture stays private', get_post_meta( $sa, SourceVault::VAULT, true ) && false !== strpos( $src_of( $shut ), 'tdpub_picture=' ) );
+SourceVault::secure_existing();
+t( 'DEA-3', 'switching on again restores the protected address', $png( $src_of( $open ) ) && false !== strpos( $src_of( $open ), 'tdpub_picture=' ) && 200 !== anon( $direct )[0] );
+
+/* the RC1 relocation command must not bring private files back into uploads */
+list( $p, $att, $img ) = draft_( 'Relocation Check' );
+$sha = hash_file( 'sha256', get_attached_file( $att ) );
+TechDocPublisher\Migrator::relocate_media( false, true );
+t( 'REL-P1', 'relocate_media --include-pdfs leaves a private original where it is', ! copies_in_uploads( $sha ) && is_readable( get_attached_file( $att ) ) && is_readable( get_attached_file( $img ) ) );
+
 /* ---------- F-06: the committed Playground links install one fixed, reviewed commit ---------- */
 $refs = array();
 foreach ( array( 'blueprint.json', 'demo/blueprint.json', 'tests/playground/blueprint.json' ) as $f ) {

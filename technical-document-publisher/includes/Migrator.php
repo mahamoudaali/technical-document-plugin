@@ -142,7 +142,8 @@ final class Migrator {
 			$content = $p->post_content;
 			foreach ( array_unique( $ids ) as $aid ) {
 				$file = get_attached_file( $aid );
-				if ( ! $file || ! is_file( $file ) || false !== strpos( $file, '/' . Media::DIR . '/' ) ) {
+				// A file in private storage must never be "relocated" into uploads.
+				if ( get_post_meta( $aid, SourceVault::VAULT, true ) || ! $file || ! is_file( $file ) || false !== strpos( $file, '/' . Media::DIR . '/' ) ) {
 					continue;
 				}
 				$meta   = wp_get_attachment_metadata( $aid );
@@ -187,6 +188,9 @@ final class Migrator {
 			if ( ! $dry_run && $content !== $p->post_content ) {
 				wp_update_post( wp_slash( array( 'ID' => $p->ID, 'post_content' => $content ) ) );
 			}
+		}
+		if ( ! $dry_run && $out ) {
+			delete_option( SourceVault::DONE ); // the next administrator, cron or WP-CLI request moves them into private storage
 		}
 		return $out;
 	}

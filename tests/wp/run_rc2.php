@@ -72,10 +72,13 @@ t( 'PS-7', 'no IR JSON anywhere under uploads', '' === $leak, $leak );
 $pdf = (int) Lifecycle::meta( $post, 'pdf_id' );
 $rel = get_post_meta( $pdf, '_wp_attached_file', true );
 t( 'MED-1', 'uploaded source PDF of a draft is outside uploads and its media record is private', 0 === strpos( $rel, 'tdpub-vault/' ) && 'private' === get_post_status( $pdf ) && is_file( get_attached_file( $pdf ) ) && 0 !== strpos( get_attached_file( $pdf ), $u['basedir'] . '/tdpub-media' ), $rel );
-$imgs = get_posts( array( 'post_type' => 'attachment', 'numberposts' => -1, 'post_status' => 'any', 'fields' => 'ids', 'meta_query' => array( array( 'key' => '_wp_attached_file', 'value' => 'tdpub-media', 'compare' => 'LIKE' ) ) ) );
-t( 'MED-2', 'extracted images are stored under unguessable folders', count( $imgs ) >= 1 && ! array_filter( $imgs, static fn( $i ) => ! preg_match( '#^tdpub-media/[0-9a-f]{32}/#', get_post_meta( $i, '_wp_attached_file', true ) ) ), count( $imgs ) . ' attachments' );
-$dir = dirname( get_attached_file( $imgs[0] ) );
-t( 'MED-3', 'media folders carry an index.html and no directory listing rule', is_file( $dir . '/index.html' ) && is_file( $u['basedir'] . '/tdpub-media/.htaccess' ) );
+$imgs = get_posts( array( 'post_type' => 'attachment', 'numberposts' => -1, 'post_status' => 'any', 'fields' => 'ids', 'meta_key' => '_tdpub_owned_image' ) );
+t( 'MED-2', 'extracted images are in private storage under unguessable folders, not in uploads', count( $imgs ) >= 1 && ! array_filter( $imgs, static fn( $i ) => ! preg_match( '#^picture/[0-9a-f]{32}/#', get_post_meta( $i, '_tdpub_vault', true ) ) || 0 === strpos( get_attached_file( $i ), $u['basedir'] . '/tdpub-media' ) ), count( $imgs ) . ' attachments' );
+$img = wp_insert_attachment( array( 'post_title' => 'dir probe', 'post_mime_type' => 'text/plain' ) );
+\TechDocPublisher\Media::in_protected_dir( function () { return wp_upload_bits( 'probe.txt', null, 'x' ); } );
+$dirs = glob( $u['basedir'] . '/tdpub-media/*', GLOB_ONLYDIR );
+wp_delete_attachment( $img, true );
+t( 'MED-3', 'media folders carry an index.html and no directory listing rule', $dirs && is_file( $u['basedir'] . '/tdpub-media/index.html' ) && is_file( $u['basedir'] . '/tdpub-media/.htaccess' ) );
 t( 'MED-4', 'private folder name has 128 bits of randomness (two imports differ)', ( function () use ( $pdf ) { $k = import( 'guidelines_el.pdf', 'el' ); $mine = get_post_meta( $pdf, '_tdpub_vault', true ); return ! is_wp_error( $k ) && preg_match( '#^source/[0-9a-f]{32}/#', $mine ) && dirname( get_post_meta( (int) Lifecycle::meta( (int) $k['post_id'], 'pdf_id' ), '_tdpub_vault', true ) ) !== dirname( $mine ); } )() );
 $nodl = trailingslashit( $u['baseurl'] ) . 'tdpub-media/';
 list( $c ) = http( $nodl );
@@ -144,12 +147,15 @@ preg_match_all( '/wp-image-(\d+)/', $kc, $mm );
 foreach ( array_unique( $mm[1] ) as $aid ) {
 	$f = get_attached_file( (int) $aid );
 	$meta = wp_get_attachment_metadata( (int) $aid );
-	$oldurl = trailingslashit( dirname( wp_get_attachment_url( (int) $aid ) ) ) ;
+	$url = wp_get_attachment_url( (int) $aid );
 	copy( $f, $dated . '/' . basename( $f ) );
 	unlink( $f );
+	// RC1 had no private storage: forget it, as on a site upgrading from that version
+	delete_post_meta( (int) $aid, '_tdpub_vault' );
+	delete_post_meta( (int) $aid, '_tdpub_owned_image' );
 	update_post_meta( (int) $aid, '_wp_attached_file', '2026/01/' . basename( $f ) );
 	if ( is_array( $meta ) ) { $meta['file'] = '2026/01/' . basename( $f ); wp_update_attachment_metadata( (int) $aid, $meta ); }
-	$kc = str_replace( $oldurl, trailingslashit( $u['baseurl'] ) . '2026/01/', $kc );
+	$kc = str_replace( esc_url( $url ), trailingslashit( $u['baseurl'] ) . '2026/01/' . basename( $f ), $kc );
 	++$moved;
 }
 wp_update_post( wp_slash( array( 'ID' => $kpost, 'post_content' => $kc ) ) );

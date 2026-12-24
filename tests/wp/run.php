@@ -336,7 +336,8 @@ t( 'LAB-4', 'English document on the same site keeps English chrome and lang="en
 $body_before = get_post( $cur_id )->post_content;
 deactivate_plugins( 'technical-document-publisher/technical-document-publisher.php' );
 clean_post_cache( $cur_id );
-t( 'DEA-1', 'content + meta + PDF intact after deactivation', get_post( $cur_id )->post_content === $body_before && Lifecycle::meta( $cur_id, 'family_id' ) && file_exists( get_attached_file( Lifecycle::meta( $cur_id, 'pdf_id' ) ) ) );
+$neutral = static fn( $c ) => preg_replace( '#(<img src=")[^"]*"#', '$1"', $c ); // published pictures go back to uploads addresses
+t( 'DEA-1', 'content + meta + PDF intact after deactivation (only picture addresses change)', $neutral( get_post( $cur_id )->post_content ) === $neutral( $body_before ) && false === strpos( get_post( $cur_id )->post_content, 'tdpub_picture=' ) && Lifecycle::meta( $cur_id, 'family_id' ) && file_exists( get_attached_file( Lifecycle::meta( $cur_id, 'pdf_id' ) ) ) );
 $wpdb->suppress_errors( true );
 t( 'DEA-2', 'audit/job tables and rows kept after deactivation', false !== $wpdb->query( "SELECT 1 FROM {$wpdb->prefix}tdpub_audit LIMIT 1" ) && (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}tdpub_audit" ) > 0 );
 echo "::DEACTIVATED_HTTP_CHECK::" . get_permalink( $cur_id ) . "\n";

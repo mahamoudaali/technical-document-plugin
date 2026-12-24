@@ -22,6 +22,9 @@ final class Installer {
 
 	/** Deactivation is non-destructive: no content, meta, tables or files are touched. */
 	public static function deactivate() {
+		if ( PrivateStorage::ready() ) {
+			SourceVault::release_pictures(); // published pages keep their pictures while the plugin is off
+		}
 		flush_rewrite_rules( false );
 	}
 

@@ -3,21 +3,13 @@
   "S1": {
    "file": "S1.pdf",
    "expected": 21,
-   "output": 33,
+   "output": 26,
    "matched": 21,
    "optional": 5,
-   "wrong": 7,
+   "wrong": 0,
    "level_ok": 21,
    "missed": [],
-   "extra": [
-    "ΔΗΜΟΤΙΚΑ ΣΧΟΛΕΙΑ & ΓΕΝΙΚΗ ΕΠΙΘΕΩΡΗΣΗ ΔΗΜΟΤΙΚΗΣ ΕΚΠΑΙΔΕΥΣΗΣ",
-    "ΤΕΣΕΚ & ΓΕΝΙΚΗ ΕΠΙΘΕΩΡΗΣΗ ΤΕΧΝΙΚΗΣ ΕΚΠΑΙΔΕΥΣΗΣ",
-    "ΔΙΟΙΚΗΣΗ",
-    "ΤΟΜΕΑΣ ΕΠΙΜΟΡΦΩΣΗΣ",
-    "ΤΟΜΕΑΣ ΕΚΠΑΙΔΕΥΤΙΚΗΣ ΤΕΚΜΗΡΙΩΣΗΣ",
-    "ΚΕΝΤΡΟ ΕΚΠΑΙΔΕΥΤΙΚΗΣ ΕΡΕΥΝΑΣ ΚΑΙ ΑΞΙΟΛΟΓΗΣΗΣ (ΚΕΕΑ)",
-    "ΤΟΜΕΑΣ ΕΚΠΑΙΔΕΥΤΙΚΗΣ ΤΕΧΝΟΛΟΓΙΑΣ"
-   ],
+   "extra": [],
    "levels": [],
    "words": 0.99906191369606,
    "chars": 1.0,
@@ -37,8 +29,8 @@
    "language": null,
    "version": "",
    "blocks": {
-    "paragraph": 176,
-    "heading": 33,
+    "paragraph": 183,
+    "heading": 26,
     "list": 10,
     "table": 40
    }
@@ -46,20 +38,17 @@
   "S2": {
    "file": "S2.pdf",
    "expected": 6,
-   "output": 13,
+   "output": 10,
    "matched": 6,
    "optional": 0,
-   "wrong": 7,
+   "wrong": 4,
    "level_ok": 6,
    "missed": [],
    "extra": [
     "Α) Αναγκαία",
     "Β) Προτίμησης",
     "Γ) Στατιστικά",
-    "Δ) Εμπορικής Προώθησης",
-    "Α) Αναγκαία",
-    "Β) Στατιστικά",
-    "Γ) Εμπορικής Προώθησης"
+    "Δ) Εμπορικής Προώθησης"
    ],
    "levels": [],
    "words": 1.0,
@@ -71,8 +60,8 @@
    "language": null,
    "version": "",
    "blocks": {
-    "heading": 13,
-    "paragraph": 12,
+    "heading": 10,
+    "paragraph": 15,
     "table": 3
    }
   }
@@ -80,13 +69,13 @@
  "aggregate": {
   "files": 2,
   "expected": 27,
-  "output": 46,
+  "output": 36,
   "matched": 27,
   "optional": 5,
-  "wrong": 14,
+  "wrong": 4,
   "level_ok": 27,
   "title_ok": 2,
-  "precision": 0.6585365853658537,
+  "precision": 0.8709677419354839,
   "recall": 1.0,
   "level_accuracy": 1.0,
   "lowest_words": 0.99906191369606,

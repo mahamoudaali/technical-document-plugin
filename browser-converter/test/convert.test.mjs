@@ -62,5 +62,6 @@ test( 'letterhead, contents entries on two lines and small print in tables do no
 	assert.equal( ir.metadata.date.text, 'Σεπτέμβριος 2025' );
 	assert.deepEqual( headings( ir ), [ [ 1, '1. Εισαγωγή' ], [ 1, '2. Κανόνες χρήσης' ], [ 1, 'Παράρτημα Ι - Συχνές ερωτήσεις' ], [ 1, 'Παράρτημα ΙΙ - Στοιχεία επικοινωνίας' ] ] );
 	assert.ok( ir.blocks.some( ( b ) => text( b ).startsWith( 'ΚΥΠΡΙΑΚΗ ΔΗΜΟΚΡΑΤΙΑ' ) ), 'the letterhead stays in the text' );
+	assert.equal( ir.blocks.filter( ( b ) => b.type === 'paragraph' && text( b ) === 'ΖΩΝΕΣ ΚΑΙ ΥΠΕΥΘΥΝΟΙ' ).length, 2, 'the label of a table is text, not a section' );
 	assert.ok( ir.verification.coverage > 0.99 );
 } );

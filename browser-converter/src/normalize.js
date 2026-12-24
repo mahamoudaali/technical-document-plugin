@@ -113,6 +113,18 @@ export function markLetterhead( units ) {
 	} while ( i < first.length && ( OFFICE_RE.test( plainUpper( textOf( first[ i ] ) ) ) || /(?:\sΚΑΙ|\sAND|,)$/u.test( plainUpper( textOf( first[ i - 1 ] ) ) ) ) ); // an office name can run over two lines
 }
 
+/** Where sections are numbered, a line in text size without a section number that stands directly on a table names the table. */
+export function markTableLabels( units, body ) {
+	if ( units.filter( ( u ) => u.role === 'heading' && u.head.number?.kind === 'decimal' ).length < 2 ) {
+		return;
+	}
+	units.forEach( ( u, i ) => {
+		if ( u.role === 'heading' && units[ i + 1 ]?.kind === 'table' && u.size < 1.12 * body && ( ! u.head.number || u.head.number.kind === 'letter' ) ) {
+			u.role = 'paragraph';
+		}
+	} );
+}
+
 const meta = ( text, page, confidence, source ) => ( { text, page, confidence, source } );
 
 /** Title, version, identifier, dates and authority. Only what the document states; otherwise null. */
@@ -353,6 +365,7 @@ export function normalize( raw, version ) {
 		}
 	}
 	units = units.filter( ( u ) => ! drop.has( u ) );
+	markTableLabels( units, body );
 	const heads = units.filter( ( u ) => u.role === 'heading' );
 	assignLevels( heads, flags );
 	const notes = units.filter( ( u ) => u.role === 'footnote' );

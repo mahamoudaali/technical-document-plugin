@@ -3,9 +3,9 @@
   "H1": {
    "file": "H1.pdf",
    "expected": 18,
-   "output": 22,
+   "output": 20,
    "matched": 18,
-   "optional": 4,
+   "optional": 2,
    "wrong": 0,
    "level_ok": 18,
    "missed": [],
@@ -29,9 +29,9 @@
    "language": null,
    "version": "",
    "blocks": {
-    "paragraph": 161,
+    "paragraph": 163,
     "list": 5,
-    "heading": 22,
+    "heading": 20,
     "table": 3,
     "footnote": 13
    }
@@ -260,9 +260,9 @@
  "aggregate": {
   "files": 6,
   "expected": 303,
-  "output": 316,
+  "output": 314,
   "matched": 294,
-  "optional": 18,
+  "optional": 16,
   "wrong": 4,
   "level_ok": 281,
   "title_ok": 5,

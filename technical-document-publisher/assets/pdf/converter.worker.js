@@ -1339,6 +1339,16 @@ function markLetterhead(units) {
     i++;
   } while (i < first.length && (OFFICE_RE.test(plainUpper(textOf(first[i]))) || /(?:\sΚΑΙ|\sAND|,)$/u.test(plainUpper(textOf(first[i - 1])))));
 }
+function markTableLabels(units, body) {
+  if (units.filter((u) => u.role === "heading" && u.head.number?.kind === "decimal").length < 2) {
+    return;
+  }
+  units.forEach((u, i) => {
+    if (u.role === "heading" && units[i + 1]?.kind === "table" && u.size < 1.12 * body && (!u.head.number || u.head.number.kind === "letter")) {
+      u.role = "paragraph";
+    }
+  });
+}
 var meta = (text, page, confidence, source) => ({ text, page, confidence, source });
 function readMetadata(units, furniture, info, flags) {
   const md = { title: null, subtitle: null, description: null, version: null, date: null, identifier: null, authority: null, pdf: info };
@@ -1561,6 +1571,7 @@ function normalize(raw, version) {
     }
   }
   units = units.filter((u) => !drop.has(u));
+  markTableLabels(units, body);
   const heads = units.filter((u) => u.role === "heading");
   assignLevels(heads, flags);
   const notes = units.filter((u) => u.role === "footnote");

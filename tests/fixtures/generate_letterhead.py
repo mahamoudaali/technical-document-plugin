@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Synthetic Greek PDF for three layouts met in official documents: a letterhead above the title, contents entries that
-run over two lines, and long tables in small print. Fictional text. usage: generate_letterhead.py OUTPUT.pdf"""
+run over two lines, and long tables in small print below a bold label. Fictional text. usage: generate_letterhead.py OUTPUT.pdf"""
 import sys
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfmetrics
@@ -41,7 +41,7 @@ for head in ('1. Εισαγωγή', '2. Κανόνες χρήσης'):
 c.showPage()
 for head in ('Παράρτημα Ι - Συχνές ερωτήσεις', 'Παράρτημα ΙΙ - Στοιχεία επικοινωνίας'):
     line(90, head, 'B', 11)
-    line(112, text[0])
+    line(112, text[0]); line(130, 'ΖΩΝΕΣ ΚΑΙ ΥΠΕΥΘΥΝΟΙ', 'B', 11)
     top, rows = 140, 60
     for k in range(rows + 1):
         c.line(70, H - top - k * 9.5, 520, H - top - k * 9.5)

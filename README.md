@@ -39,30 +39,23 @@ Publishing a new revision keeps the earlier source file accessible. Confirm that
 
 ## Screenshots
 
-Captured from the Playground demo with synthetic documents.
+From the Playground demo, using synthetic documents.
 
 | Import screen | Draft preview |
 | --- | --- |
 | ![Import screen with file drop zone, language and document matching options](docs/images/import-screen.png) | ![Draft preview showing the publication table and version history](docs/images/draft-preview.png) |
 
-## Release status
+## Readiness
 
-| Stage | Status |
+| Level | Status |
 | --- | --- |
-| Demonstration | The Playground link above runs `main` with synthetic data. It is not a test environment for real documents. |
-| Release candidate | 1.3.0-rc2 is offered for staging review. No GitHub release or tag has been published. |
-| Production | Not approved. The [readiness review](docs/assurance/GOVERNMENT_READINESS_REVIEW.md#7-go--no-go-for-staging) sets conditions for staging and further conditions for production. |
+| Demonstration | Available. The Playground link runs `main` with synthetic data. Do not upload real documents. |
+| Staging | 1.3.0-rc2 is a release candidate for staging review. Approval is recorded per site on the [deployment checklist](GOVCY-CHECKLIST.md). |
+| Production | Not ready and not approved. No release or tag has been published. |
 
 ## Supported environments
 
-| Component | Requirement |
-| --- | --- |
-| WordPress | 6.2 or later, single site or multisite (activated per site) |
-| PHP | 8.0 or later. CI checks syntax on 8.0 to 8.4. |
-| PHP extensions | ZIP, DOM, XMLReader, mbstring, fileinfo; an image editor such as GD |
-| PDF conversion (optional) | Python process or internal HTTP service. CI tests Python 3.12. |
-
-Tested combinations are listed in the [compatibility matrix](docs/assurance/COMPATIBILITY_MATRIX.md). Results apply only to the builds named there.
+WordPress 6.2+ (single site or multisite, activated per site) and PHP 8.0+ with ZIP, DOM, XMLReader, mbstring, fileinfo and an image editor such as GD. PDF conversion also needs Python, as a local process or internal service. CI checks PHP syntax on 8.0 to 8.4 and tests the converter on Python 3.12. See the [compatibility matrix](docs/assurance/COMPATIBILITY_MATRIX.md) for the builds tested.
 
 ## Developer guide
 
@@ -75,11 +68,9 @@ Tested combinations are listed in the [compatibility matrix](docs/assurance/COMP
 
 ## Architecture
 
-WordPress handles intake, the job queue, review, publication and page rendering. A built-in PHP reader converts DOCX files. PDF files go to a separate Python converter, so parser failures stay outside the web request. Both paths produce the same validated intermediate format, which is compiled into core Gutenberg blocks. See the [architecture](docs/engineering/ARCHITECTURE.md) and [design decisions](docs/engineering/DECISIONS.md).
+WordPress handles intake, the job queue, review, publication and rendering. DOCX files are read in PHP; PDF files go to a separate Python converter. Both produce one validated intermediate format that is compiled into core Gutenberg blocks. See [architecture](docs/engineering/ARCHITECTURE.md).
 
 ## Testing
-
-Run from the repository root with Node.js, PHP and Python. The [documentation index](docs/README.md#reproduce-the-release-checks) lists prerequisites.
 
 ```sh
 node --test tests/js/import.test.cjs
@@ -88,19 +79,18 @@ python3 -m pytest -q tests/python
 bash tools/build.sh
 ```
 
-`test_reader.py` needs the generated fixtures. Running `tests/docx/generate_docx.py` rewrites the committed files, so restore them before committing. WordPress integration and browser suites need a disposable site and are not part of CI. The [test workflow](.github/workflows/tests.yml) shows what runs on each push.
+See [prerequisites](docs/README.md#reproduce-the-release-checks) and the [test workflow](.github/workflows/tests.yml). WordPress integration and browser suites need a disposable site and do not run in CI.
 
 ## Security
 
-Report vulnerabilities through a [private advisory](https://github.com/mahamoudaali/technical-document-plugin/security/advisories/new), not a public issue. The [security policy](SECURITY.md) describes scope and deployment boundaries.
+Report vulnerabilities through a [private advisory](https://github.com/mahamoudaali/technical-document-plugin/security/advisories/new), not a public issue. See the [security policy](SECURITY.md).
 
 ## Known limitations
 
-- PDF import needs the optional converter, which does not run in the Playground demo. Scanned documents are not read (OCR is out of scope).
-- Conversion needs editorial review. Check headings, tables, lists, images and footnotes against the original.
-- A draft does not make its attachment private. A direct file URL may remain reachable.
-- WPML, the production government theme and screen-reader use have not been verified. See [accessibility conformance](docs/assurance/ACCESSIBILITY_CONFORMANCE.md).
-- The review is internal engineering assurance, not a penetration test or independent audit.
+- PDF conversion needs the optional converter, which the demo does not include. Scanned documents are not supported.
+- Every conversion needs editorial review against the original.
+- A draft does not make its attachment private; a direct file URL may remain reachable.
+- WPML, the production government theme and screen readers have not been verified.
 
 ## Documentation
 

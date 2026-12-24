@@ -246,10 +246,13 @@ async function refusals( admin, tmp ) {
 	const admin = await browser.newContext( { viewport: { width: 1360, height: 900 } } ), visitor = await browser.newContext( { viewport: { width: 1360, height: 900 } } );
 	const p = await tab( admin );
 	await p.goto( `${ BASE }/wp-login.php` );
+	await p.waitForFunction( () => document.activeElement?.id === 'user_login' ); // WordPress moves the focus there a moment after loading
 	await p.fill( '#user_login', USER );
 	await p.fill( '#user_pass', PASS );
 	await p.click( '#wp-submit' );
-	await p.waitForURL( /wp-admin/ );
+	await p.waitForURL( /wp-admin/ ).catch( async ( e ) => {
+		throw new Error( `not signed in: ${ await p.evaluate( () => `${ location.href } ${ document.readyState } ${ document.body.innerText.slice( 0, 300 ) }` ) } :: ${ e.message }` );
+	} );
 	const tmp = fs.mkdtempSync( path.join( os.tmpdir(), 'tdpub-e2e-' ) );
 	const guard = ( id, job ) => job.catch( ( e ) => check( id, 'finished', false, e.message ) );
 	const queue = [ ...set ], line = async () => {

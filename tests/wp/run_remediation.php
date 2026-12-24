@@ -200,6 +200,14 @@ edit_( $v2, later() );
 cron_publishes( $v2 );
 t( 'F01-13', 'an approved schedule publishes and supersedes the previous version', 'publish' === status_( $v2 ) && 'current' === Lifecycle::meta( $v2, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $v1, 'lifecycle' ), array( status_( $v2 ), Lifecycle::meta( $v2, 'lifecycle' ) ) );
 
+list( $v3 ) = draft_( 'Harbour Rules' );
+Lifecycle::set_heading_review( $v3, true );
+update_post_meta( $v3, '_tdpub_version', '3.0' );
+rest_( "$base/$v3", array( 'status' => 'future', 'date' => '2031-01-01T10:00:00' ) );
+$scheduled = 'future' === status_( $v3 );
+cron_publishes( $v3 );
+t( 'F01-14', 'a schedule made by a publisher in the block editor (REST) publishes on time', $scheduled && 'publish' === status_( $v3 ) && 'current' === Lifecycle::meta( $v3, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $v2, 'lifecycle' ), array( $scheduled, status_( $v3 ) ) );
+
 /* ---------- F-03: the headings confirmation holds on every route ---------- */
 list( $h ) = draft_( 'Quarry Guidance' );
 wp_publish_post( $h );
@@ -325,7 +333,7 @@ t( 'F02-22', 'a file a person put in the Media Library is left alone', is_file( 
 
 /* ---------- F-06: the committed Playground links install one fixed, reviewed commit ---------- */
 $refs = array();
-foreach ( array( 'blueprint.json', 'demo/blueprint.json' ) as $f ) {
+foreach ( array( 'blueprint.json', 'demo/blueprint.json', 'tests/playground/blueprint.json' ) as $f ) {
 	$json = json_decode( file_get_contents( dirname( __DIR__, 2 ) . "/$f" ), true );
 	$walk = static function ( $node ) use ( &$walk, &$refs ) {
 		if ( ! is_array( $node ) ) {
@@ -338,7 +346,7 @@ foreach ( array( 'blueprint.json', 'demo/blueprint.json' ) as $f ) {
 	};
 	$walk( $json );
 }
-t( 'F06-1', 'every source in both blueprints is the same full commit id', 3 === count( $refs ) && 1 === count( array_unique( $refs ) ) && preg_match( '/^commit:[0-9a-f]{40}$/', $refs[0] ), $refs );
+t( 'F06-1', 'every source in the committed blueprints is the same full commit id', 6 === count( $refs ) && 1 === count( array_unique( $refs ) ) && preg_match( '/^commit:[0-9a-f]{40}$/', $refs[0] ), $refs );
 
 echo "\nRESULT pass={$GLOBALS['R']['pass']} fail={$GLOBALS['R']['fail']}\n";
 if ( $GLOBALS['R']['fail'] ) {

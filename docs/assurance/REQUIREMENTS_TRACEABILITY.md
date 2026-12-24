@@ -26,8 +26,8 @@ Test names: **B** `tests/wp/run_browser.php`, **R** `tests/wp/run.php`, **R2** `
 | F-16 | Cancel and retry | Nothing is saved after cancel | `Jobs::cancel`, `Jobs::retry` | B, E | | Report | PASS | |
 | F-17 | Greek and English interface | All plugin texts in the person's language | `languages/`, `admin.js` | B, E | Read by a Greek speaker | Screens in the [guides](../guides/README.md) | PASS | Some WordPress texts stay English |
 | F-18 | Guides for editors | Full, quick, FAQ, checklist; two languages; Word and PDF | `docs/guides/source` | Instructions tried by script | Reading by editors | [Guides](../guides/README.md) | PARTIAL | No editor has tried them |
-| F-19 | Demonstration in Playground | Empty and populated site work from a fresh browser | `blueprint.json`, `demo/` | CI populate | Open the links | [Release notes](../operations/RELEASE_1.3.0-rc3.md) | PASS | |
-| S-01 | Rights on every route | Refused without right and nonce; scheduling included | `Rest`, `Caps`, `Lifecycle` | S, X | UAT-23 | S: 45 pass; X: F01-0 to 13 | PASS | |
+| F-19 | Demonstration in Playground | Empty and populated site work from a fresh browser | `blueprint.json`, `demo/` | CI populate, X: F06-1 | Open the links | [Release notes](../operations/RELEASE_1.3.0-rc3.md) | UNVERIFIED | Links for the new commit not yet opened |
+| S-01 | Rights on every route | Refused without right and nonce; scheduling included | `Rest`, `Caps`, `Lifecycle` | S, X | UAT-23 | S: 45 pass; X: F01-0 to 14 | PASS | |
 | S-07 | Unpublished source files are private | Not listed or downloadable anonymously in any state except published | `SourceVault` | X | UAT-24 | X: F02-1 to 22 | PASS | Extracted pictures are unlisted only |
 | S-02 | Import belongs to its owner | Others cannot see or change it | `Rest::owns`, `Jobs::recent` | S | | S: 45 pass | PASS | People who may edit others' content keep access |
 | S-03 | Browser result is untrusted | Hostile results refused or cleaned | `IrSanitizer::clean`, `Jobs::open_waiting` | B | | B: 88 pass | PASS | |
@@ -42,4 +42,4 @@ Test names: **B** `tests/wp/run_browser.php`, **R** `tests/wp/run.php`, **R2** `
 | Q-05 | Real theme, hosting, WPML | Works on staging | | | [Staging plan](../operations/STAGING_DEPLOYMENT.md) | | NOT TESTED | No access |
 | Q-06 | Results agree with the supplied QA report | Compared line by line | | | | | BLOCKED | `QA_Report.md` was not supplied. `Inventory.csv` and `Headings.csv` were used |
 
-`X` = `tests/wp/run_remediation.php` (52 checks).
+`X` = `tests/wp/run_remediation.php` (53 checks).

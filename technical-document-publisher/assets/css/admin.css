@@ -10,3 +10,4 @@
 .tdpub-admin [hidden]{display:none!important}
 .tdpub-admin progress{display:block;width:100%;max-width:660px;height:12px;margin:12px 0}
 #tdp-pdf-status{max-width:48em}
+#tdp-status:empty{margin:0;padding:0;border:0;background:none;box-shadow:none}

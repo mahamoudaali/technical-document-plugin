@@ -12,7 +12,7 @@ Turn a DOCX or text-based PDF into an editable WordPress draft. Editors review t
 - [Empty site](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fmahamoudaali%2Ftechnical-document-plugin%2Fmain%2Fblueprint.json): import your own Word or PDF file.
 - [Populated demonstration](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fmahamoudaali%2Ftechnical-document-plugin%2Fmain%2Fdemo%2Fblueprint.json): six invented documents with contents, version history and originals.
 
-![A demonstration document in Playground](docs/images/playground-demo-document.png)
+![A document from the demonstration, with contents and version history](docs/images/demo-document.png)
 
 Word files are read by WordPress and PDF files by the browser. No Python, account or outside service is involved. See the [Playground guide](docs/operations/PLAYGROUND.md).
 

@@ -1,5 +1,7 @@
 # Technical Document Publisher
 
+Project lead and maintainer · [Mahmoud Ali](https://github.com/mahamoudaali) · [Contributors](AUTHORS.md)
+
 [![Tests](https://github.com/mahamoudaali/technical-document-plugin/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/mahamoudaali/technical-document-plugin/actions/workflows/tests.yml)
 [![Security checks](https://github.com/mahamoudaali/technical-document-plugin/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/mahamoudaali/technical-document-plugin/actions/workflows/security.yml)
 

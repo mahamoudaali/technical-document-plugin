@@ -1252,3 +1252,93 @@ msgstr "Αυτό είναι παλιό αρχείο Word (.doc). Στο Word ε�
 #: includes/Source.php:68
 msgid "Only Word (.docx) and PDF (.pdf) files are accepted, and the file content must match its extension."
 msgstr "Γίνονται δεκτά μόνο αρχεία Word (.docx) και PDF (.pdf), και το περιεχόμενο πρέπει να συμφωνεί με την κατάληξη του αρχείου."
+
+#: includes/Admin.php
+#, php-format
+msgid "Read with: %1$s · text carried over: %2$s"
+msgstr "Ανάγνωση με: %1$s · κείμενο που μεταφέρθηκε: %2$s"
+
+#: includes/Admin.php
+msgid "Headings"
+msgstr "Επικεφαλίδες"
+
+#: includes/Admin.php
+msgid "Paragraphs"
+msgstr "Παράγραφοι"
+
+#: includes/Admin.php
+msgid "Lists"
+msgstr "Λίστες"
+
+#: includes/Admin.php
+msgid "Tables"
+msgstr "Πίνακες"
+
+#: includes/Admin.php
+msgid "Pictures"
+msgstr "Εικόνες"
+
+#: includes/Admin.php
+msgid "Footnotes"
+msgstr "Υποσημειώσεις"
+
+#: includes/Admin.php
+msgid "Table cells"
+msgstr "Κελιά πινάκων"
+
+#: includes/Admin.php
+msgid "Links"
+msgstr "Σύνδεσμοι"
+
+#: includes/Admin.php
+msgid "Problem"
+msgstr "Πρόβλημα"
+
+#: includes/Admin.php
+msgid "Note"
+msgstr "Σημείωση"
+
+#: includes/Admin.php
+msgid "Import started"
+msgstr "Έναρξη εισαγωγής"
+
+#: includes/Admin.php
+msgid "Import failed"
+msgstr "Η εισαγωγή απέτυχε"
+
+#: includes/Admin.php
+msgid "Joined to a published document"
+msgstr "Σύνδεση με δημοσιευμένο έγγραφο"
+
+#: includes/Admin.php
+msgid "Published"
+msgstr "Δημοσιεύτηκε"
+
+#: includes/Admin.php
+msgid "Moved to version history"
+msgstr "Μεταφορά στο ιστορικό εκδόσεων"
+
+#: includes/Admin.php
+msgid "Added to version history"
+msgstr "Προσθήκη στο ιστορικό εκδόσεων"
+
+#: includes/Admin.php
+msgid "Withdrawn"
+msgstr "Αποσύρθηκε"
+
+#: includes/Admin.php
+msgid "Publication refused"
+msgstr "Η δημοσίευση απορρίφθηκε"
+
+#: includes/Admin.php
+msgid "File moved"
+msgstr "Μεταφορά αρχείου"
+
+#: includes/Admin.php
+msgid "Private files moved"
+msgstr "Μεταφορά ιδιωτικών αρχείων"
+
+#: includes/Admin.php
+#, php-format
+msgid "page %s"
+msgstr "σελίδα %s"

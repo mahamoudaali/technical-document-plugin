@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-24T12:09:00+00:00\n"
+"POT-Creation-Date: 2026-12-24T13:54:49+00:00\n"
 "Project-Id-Version: Technical Document Publisher 1.3.0-rc2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/technical-document-publisher\n"
 "X-Domain: technical-document-publisher\n"
@@ -68,6 +68,7 @@ msgid "Area"
 msgstr ""
 
 #: includes/Admin.php:59
+#: includes/Admin.php:268
 msgid "Check"
 msgstr ""
 
@@ -278,8 +279,9 @@ msgstr ""
 msgid "Automatic"
 msgstr ""
 
+#. translators: 1: converter name 2: percentage
 #: includes/Admin.php:144
-#: includes/Admin.php:322
+#: includes/Admin.php:366
 #: includes/PdfEngine.php:117
 msgid "Browser (PDF.js)"
 msgstr ""
@@ -476,6 +478,7 @@ msgid "Running"
 msgstr ""
 
 #: includes/Admin.php:244
+#: includes/Admin.php:277
 msgid "Draft created"
 msgstr ""
 
@@ -483,127 +486,219 @@ msgstr ""
 msgid "Cancelled"
 msgstr ""
 
+#: includes/Admin.php:253
+msgid "Headings"
+msgstr ""
+
+#: includes/Admin.php:254
+msgid "Paragraphs"
+msgstr ""
+
 #: includes/Admin.php:255
-msgid "Document details and conversion review"
+msgid "Lists"
 msgstr ""
 
-#: includes/Admin.php:261
-msgid "This document was not created by the document importer and uses the standard theme template."
+#: includes/Admin.php:256
+msgid "Tables"
 msgstr ""
 
-#: includes/Admin.php:275
-msgid "This older edition will appear in version history. The current page will stay live."
+#: includes/Admin.php:257
+msgid "Pictures"
 msgstr ""
 
-#: includes/Admin.php:275
-msgid "Publishing replaces this page and moves its previous version into history."
+#: includes/Admin.php:258
+msgid "Footnotes"
+msgstr ""
+
+#: includes/Admin.php:259
+msgid "Table cells"
+msgstr ""
+
+#: includes/Admin.php:260
+msgid "Links"
+msgstr ""
+
+#: includes/Admin.php:267
+msgid "Problem"
+msgstr ""
+
+#: includes/Admin.php:269
+msgid "Note"
 msgstr ""
 
 #: includes/Admin.php:276
-msgid "Save any changes to the version number before publishing."
+msgid "Import started"
 msgstr ""
 
 #: includes/Admin.php:278
-msgid "This is a separate document. Publishing it will leave existing pages unchanged."
+msgid "Import failed"
+msgstr ""
+
+#: includes/Admin.php:279
+msgid "Joined to a published document"
+msgstr ""
+
+#: includes/Admin.php:280
+msgid "Published"
+msgstr ""
+
+#: includes/Admin.php:281
+msgid "Moved to version history"
+msgstr ""
+
+#: includes/Admin.php:282
+msgid "Added to version history"
 msgstr ""
 
 #: includes/Admin.php:283
-msgid "Is this an edition of a published document?"
+msgid "Withdrawn"
 msgstr ""
 
-#: includes/Admin.php:283
-msgid "No, keep it separate"
+#: includes/Admin.php:284
+msgid "Publication refused"
 msgstr ""
 
-#: includes/Admin.php:287
-msgid "Save the draft to apply this."
+#: includes/Admin.php:285
+msgid "File moved"
 msgstr ""
 
-#: includes/Admin.php:291
-msgid "Preview summary for version history"
+#: includes/Admin.php:286
+msgid "Private files moved"
 msgstr ""
 
+#. translators: %s: page number or numbers
 #: includes/Admin.php:292
-msgid "Version"
+#, php-format
+msgid "page %s"
 msgstr ""
 
-#: includes/Admin.php:293
-msgid "Official publication date"
+#: includes/Admin.php:299
+msgid "Document details and conversion review"
 msgstr ""
 
-#: includes/Admin.php:297
-msgid "Identifier in the document"
+#: includes/Admin.php:305
+msgid "This document was not created by the document importer and uses the standard theme template."
 msgstr ""
 
-#: includes/Admin.php:300
-msgid "Issuing authority in the document"
+#: includes/Admin.php:319
+msgid "This older edition will appear in version history. The current page will stay live."
 msgstr ""
 
-#: includes/Admin.php:303
-msgid "PDF file created (not the official date)"
+#: includes/Admin.php:319
+msgid "Publishing replaces this page and moves its previous version into history."
 msgstr ""
 
-#: includes/Admin.php:306
-msgid "PDF file changed (not the official date)"
-msgstr ""
-
-#: includes/Admin.php:308
-msgid "Uploaded to this site"
-msgstr ""
-
-#: includes/Admin.php:310
-msgid "Comments (publication table)"
-msgstr ""
-
-#: includes/Admin.php:311
-msgid "Description (italic block under the title)"
-msgstr ""
-
-#: includes/Admin.php:314
-msgid "Original document:"
-msgstr ""
-
-#: includes/Admin.php:317
-msgid "Add to version history"
-msgstr ""
-
-#: includes/Admin.php:317
-msgid "Publish as current version"
+#: includes/Admin.php:320
+msgid "Save any changes to the version number before publishing."
 msgstr ""
 
 #: includes/Admin.php:322
-msgid "Conversion review"
+msgid "This is a separate document. Publishing it will leave existing pages unchanged."
 msgstr ""
 
-#: includes/Admin.php:325
-msgid "Structure at import"
+#: includes/Admin.php:327
+msgid "Is this an edition of a published document?"
 msgstr ""
 
-#: includes/Admin.php:326
-msgid "Element"
+#: includes/Admin.php:327
+msgid "No, keep it separate"
 msgstr ""
 
-#: includes/Admin.php:326
-msgid "Extracted"
+#: includes/Admin.php:331
+msgid "Save the draft to apply this."
 msgstr ""
 
-#: includes/Admin.php:326
-msgid "Saved"
+#: includes/Admin.php:335
+msgid "Preview summary for version history"
 msgstr ""
 
-#: includes/Admin.php:330
-msgid "Compiled text matches the initial saved draft."
+#: includes/Admin.php:336
+msgid "Version"
 msgstr ""
 
-#: includes/Admin.php:330
-msgid "Text changed when the draft was saved."
+#: includes/Admin.php:337
+msgid "Official publication date"
 msgstr ""
 
-#: includes/Admin.php:340
-msgid "Content not copied into the body (recorded, not lost)"
+#: includes/Admin.php:341
+msgid "Identifier in the document"
+msgstr ""
+
+#: includes/Admin.php:344
+msgid "Issuing authority in the document"
 msgstr ""
 
 #: includes/Admin.php:347
+msgid "PDF file created (not the official date)"
+msgstr ""
+
+#: includes/Admin.php:350
+msgid "PDF file changed (not the official date)"
+msgstr ""
+
+#: includes/Admin.php:352
+msgid "Uploaded to this site"
+msgstr ""
+
+#: includes/Admin.php:354
+msgid "Comments (publication table)"
+msgstr ""
+
+#: includes/Admin.php:355
+msgid "Description (italic block under the title)"
+msgstr ""
+
+#: includes/Admin.php:358
+msgid "Original document:"
+msgstr ""
+
+#: includes/Admin.php:361
+msgid "Add to version history"
+msgstr ""
+
+#: includes/Admin.php:361
+msgid "Publish as current version"
+msgstr ""
+
+#: includes/Admin.php:366
+msgid "Conversion review"
+msgstr ""
+
+#. translators: 1: converter name 2: percentage
+#: includes/Admin.php:366
+#, php-format
+msgid "Read with: %1$s · text carried over: %2$s"
+msgstr ""
+
+#: includes/Admin.php:369
+msgid "Structure at import"
+msgstr ""
+
+#: includes/Admin.php:370
+msgid "Element"
+msgstr ""
+
+#: includes/Admin.php:370
+msgid "Extracted"
+msgstr ""
+
+#: includes/Admin.php:370
+msgid "Saved"
+msgstr ""
+
+#: includes/Admin.php:374
+msgid "Compiled text matches the initial saved draft."
+msgstr ""
+
+#: includes/Admin.php:374
+msgid "Text changed when the draft was saved."
+msgstr ""
+
+#: includes/Admin.php:384
+msgid "Content not copied into the body (recorded, not lost)"
+msgstr ""
+
+#: includes/Admin.php:391
 msgid "Audit trail"
 msgstr ""
 
@@ -760,148 +855,148 @@ msgstr ""
 msgid "The conversion result could not be written."
 msgstr ""
 
-#: includes/Docx/Reader.php:536
+#: includes/Docx/Reader.php:552
 msgid "The document contains equations. Only their plain text was imported; check them against the original."
 msgstr ""
 
-#: includes/Docx/Reader.php:602
+#: includes/Docx/Reader.php:618
 msgid "The document uses special symbol characters that could not be converted to text and were left out."
 msgstr ""
 
-#: includes/Docx/Reader.php:712
+#: includes/Docx/Reader.php:728
 msgid "The document contains text boxes. Their text was imported as ordinary paragraphs at the position of the box; check the reading order."
 msgstr ""
 
 #. translators: %s object kind
-#: includes/Docx/Reader.php:722
+#: includes/Docx/Reader.php:738
 #, php-format
 msgid "The document contains an object that cannot be converted (%s: chart, diagram, embedded object). It is NOT in the draft; insert it manually from the original."
 msgstr ""
 
-#: includes/Docx/Reader.php:725
+#: includes/Docx/Reader.php:741
 msgid "Shapes or lines without text or picture were skipped."
 msgstr ""
 
-#: includes/Docx/Reader.php:736
+#: includes/Docx/Reader.php:752
 msgid "A picture is referenced but missing from the document and was not imported."
 msgstr ""
 
-#: includes/Docx/Reader.php:740
+#: includes/Docx/Reader.php:756
 msgid "A picture is linked from the web rather than embedded and was not imported."
 msgstr ""
 
-#: includes/Docx/Reader.php:744
+#: includes/Docx/Reader.php:760
 msgid "The document contains too many pictures to import safely."
 msgstr ""
 
-#: includes/Docx/Reader.php:748
+#: includes/Docx/Reader.php:764
 msgid "A picture could not be read (missing or too large) and was not imported."
 msgstr ""
 
-#: includes/Docx/Reader.php:754
+#: includes/Docx/Reader.php:770
 msgid "A picture is in a format that cannot be shown on the web (for example EMF, WMF, TIFF or SVG) and was not imported. Export it as PNG or JPEG in Word and add it manually."
 msgstr ""
 
-#: includes/Docx/Reader.php:761
+#: includes/Docx/Reader.php:777
 msgid "A picture could not be saved."
 msgstr ""
 
-#: includes/Docx/Reader.php:842
+#: includes/Docx/Reader.php:858
 msgid "A merged table cell contained extra text; it was kept as a separate cell."
 msgstr ""
 
-#: includes/Docx/Reader.php:883
+#: includes/Docx/Reader.php:899
 msgid "A table has no marked header row; its first row was treated as the header. Check it."
 msgstr ""
 
-#: includes/Docx/Reader.php:888
+#: includes/Docx/Reader.php:904
 msgid "A table has merged cells; the merge was kept. Check the table on the page."
 msgstr ""
 
-#: includes/Docx/Reader.php:923
+#: includes/Docx/Reader.php:939
 msgid "A picture inside a table cell was moved below the table (cells can only hold text). Check its position."
 msgstr ""
 
-#: includes/Docx/Reader.php:944
+#: includes/Docx/Reader.php:960
 msgid "A table inside a table cell was flattened to text lines. Check it."
 msgstr ""
 
-#: includes/Docx/Reader.php:1081
+#: includes/Docx/Reader.php:1097
 msgid "The Word page headers and footers were not copied into the body; they are listed under \"removed\" for review."
 msgstr ""
 
-#: includes/Docx/Reader.php:1139
+#: includes/Docx/Reader.php:1155
 msgid "The page headers or footers show different version numbers. Check the version before publishing."
 msgstr ""
 
-#: includes/Docx/Reader.php:1154
+#: includes/Docx/Reader.php:1170
 msgid "The document has no Title style. The bold text at the top was used as the title. Verify it."
 msgstr ""
 
-#: includes/Docx/Reader.php:1155
+#: includes/Docx/Reader.php:1171
 msgid "Some headings were recognised by their numbering and formatting, because the document does not use Heading styles for them. Check the table of contents."
 msgstr ""
 
-#: includes/Docx/Reader.php:1156
+#: includes/Docx/Reader.php:1172
 msgid "Some short bold lines may be headings. They were kept as paragraphs. Change them to headings in the editor if needed."
 msgstr ""
 
-#: includes/Docx/Reader.php:1157
+#: includes/Docx/Reader.php:1173
 msgid "A long table was divided at its section titles, so that they appear in the table of contents. Its column headings were repeated."
 msgstr ""
 
-#: includes/Docx/Reader.php:1164
+#: includes/Docx/Reader.php:1180
 msgid "The Word table of contents was not copied; the generated table of contents replaces it."
 msgstr ""
 
-#: includes/Docx/Reader.php:1191
+#: includes/Docx/Reader.php:1207
 msgid "No title paragraph was found; the document-property title was used. Verify it."
 msgstr ""
 
-#: includes/Docx/Reader.php:1204
+#: includes/Docx/Reader.php:1220
 msgid "The title was inferred from the only top-level heading; verify it."
 msgstr ""
 
-#: includes/Docx/Reader.php:1244
+#: includes/Docx/Reader.php:1260
 msgid "The description was inferred from the text under the title; verify it."
 msgstr ""
 
-#: includes/Docx/Reader.php:1279
+#: includes/Docx/Reader.php:1295
 msgid "Headings deeper than level 6 were shown as level 6."
 msgstr ""
 
-#: includes/Docx/Reader.php:1304
+#: includes/Docx/Reader.php:1320
 msgid "Image has no alternative text; add a description before publishing (accessibility)."
 msgstr ""
 
-#: includes/Docx/Reader.php:1364
+#: includes/Docx/Reader.php:1380
 msgid "A footnote that is not referenced in the text was added at the end."
 msgstr ""
 
-#: includes/Docx/Reader.php:1372
+#: includes/Docx/Reader.php:1388
 msgid "The Word document has no text to import."
 msgstr ""
 
-#: includes/Docx/Reader.php:1375
+#: includes/Docx/Reader.php:1391
 msgid "No headings were found. Use the Heading styles in Word so the table of contents can be built; otherwise add headings in the editor."
 msgstr ""
 
 #. translators: %s percent
-#: includes/Docx/Reader.php:1440
+#: includes/Docx/Reader.php:1456
 #, php-format
 msgid "The Word reader could not account for all of the text (%s%% found), so no draft was created rather than a draft with missing content. Please report this document."
 msgstr ""
 
-#: includes/Docx/Reader.php:1455
+#: includes/Docx/Reader.php:1471
 msgid "The document mixes Greek and Latin text. Check the language setting."
 msgstr ""
 
-#: includes/Docx/Reader.php:1503
+#: includes/Docx/Reader.php:1519
 msgid "A list mixes bullets and numbers at different levels; the nested levels use the type of the top level."
 msgstr ""
 
 #. translators: %s: list of failed checks
-#: includes/Health.php:344
+#: includes/Health.php:345
 #, php-format
 msgid "This action is disabled because System Health reports an unsafe condition: %s"
 msgstr ""
@@ -1098,11 +1193,11 @@ msgstr ""
 msgid "The result from the browser was refused because it is incomplete or not in the expected form. Try again."
 msgstr ""
 
-#: includes/Lifecycle.php:172
+#: includes/Lifecycle.php:170
 msgid "This post is not a managed technical document."
 msgstr ""
 
-#: includes/Lifecycle.php:185
+#: includes/Lifecycle.php:183
 msgid "Another publication for this document is in progress. Try again shortly."
 msgstr ""
 

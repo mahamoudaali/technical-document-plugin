@@ -248,6 +248,50 @@ final class Admin {
 		return $t[ $s ] ?? $s;
 	}
 
+	private static function element( $name ) {
+		$t = array(
+			'heading'   => __( 'Headings', 'technical-document-publisher' ),
+			'paragraph' => __( 'Paragraphs', 'technical-document-publisher' ),
+			'list'      => __( 'Lists', 'technical-document-publisher' ),
+			'table'     => __( 'Tables', 'technical-document-publisher' ),
+			'image'     => __( 'Pictures', 'technical-document-publisher' ),
+			'footnote'  => __( 'Footnotes', 'technical-document-publisher' ),
+			'cell'      => __( 'Table cells', 'technical-document-publisher' ),
+			'link'      => __( 'Links', 'technical-document-publisher' ),
+		);
+		return $t[ $name ] ?? $name;
+	}
+
+	private static function severity( $level ) {
+		$t = array(
+			'error'   => __( 'Problem', 'technical-document-publisher' ),
+			'warning' => __( 'Check', 'technical-document-publisher' ),
+			'info'    => __( 'Note', 'technical-document-publisher' ),
+		);
+		return $t[ $level ] ?? $level;
+	}
+
+	private static function event( $name ) {
+		$t = array(
+			'import_queued'          => __( 'Import started', 'technical-document-publisher' ),
+			'draft_created'          => __( 'Draft created', 'technical-document-publisher' ),
+			'import_failed'          => __( 'Import failed', 'technical-document-publisher' ),
+			'version_attached'       => __( 'Joined to a published document', 'technical-document-publisher' ),
+			'lifecycle_publish'      => __( 'Published', 'technical-document-publisher' ),
+			'version_superseded'     => __( 'Moved to version history', 'technical-document-publisher' ),
+			'version_archived'       => __( 'Added to version history', 'technical-document-publisher' ),
+			'version_withdrawn'      => __( 'Withdrawn', 'technical-document-publisher' ),
+			'publish_denied'         => __( 'Publication refused', 'technical-document-publisher' ),
+			'media_relocated'        => __( 'File moved', 'technical-document-publisher' ),
+			'private_files_migrated' => __( 'Private files moved', 'technical-document-publisher' ),
+		);
+		return $t[ $name ] ?? $name;
+	}
+
+	private static function page( $numbers ) {
+		return sprintf( /* translators: %s: page number or numbers */ __( 'page %s', 'technical-document-publisher' ), $numbers );
+	}
+
 	/* ---------- document meta box ---------- */
 	public static function metabox() {
 		$cpt = Settings::cpt();
@@ -319,34 +363,34 @@ final class Admin {
 		$rev = json_decode( (string) $m( 'review' ), true );
 		if ( $rev ) {
 			$cov = $rev['verification']['coverage'] ?? null;
-			echo '<h3>' . esc_html__( 'Conversion review', 'technical-document-publisher' ) . '</h3><p>' . esc_html( sprintf( 'Engine: %s · content coverage: %s', 'browser-pdfjs' === ( $rev['engine']['engine'] ?? '' ) ? __( 'Browser (PDF.js)', 'technical-document-publisher' ) : ( $rev['engine']['engine'] ?? '?' ), null === $cov ? 'n/a' : round( $cov * 100, 2 ) . '%' ) ) . '</p>';
+			echo '<h3>' . esc_html__( 'Conversion review', 'technical-document-publisher' ) . '</h3><p>' . esc_html( sprintf( /* translators: 1: converter name 2: percentage */ __( 'Read with: %1$s · text carried over: %2$s', 'technical-document-publisher' ), 'browser-pdfjs' === ( $rev['engine']['engine'] ?? '' ) ? __( 'Browser (PDF.js)', 'technical-document-publisher' ) : ( $rev['engine']['engine'] ?? '?' ), null === $cov ? '—' : round( $cov * 100, 2 ) . '%' ) ) . '</p>';
 			if ( ! empty( $rev['reconciliation'] ) ) {
 				$report = $rev['reconciliation'];
 				echo '<details open><summary>' . esc_html__( 'Structure at import', 'technical-document-publisher' ) . '</summary>';
 				echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Element', 'technical-document-publisher' ) . '</th><th>' . esc_html__( 'Extracted', 'technical-document-publisher' ) . '</th><th>' . esc_html__( 'Saved', 'technical-document-publisher' ) . '</th></tr></thead><tbody>';
 				foreach ( $report['extracted'] as $name => $count ) {
-					printf( '<tr><th scope="row">%s</th><td>%d</td><td>%d</td></tr>', esc_html( ucfirst( $name ) ), (int) $count, (int) $report['saved'][ $name ] );
+					printf( '<tr><th scope="row">%s</th><td>%d</td><td>%d</td></tr>', esc_html( self::element( $name ) ), (int) $count, (int) $report['saved'][ $name ] );
 				}
 				echo '</tbody></table><p>' . esc_html( $report['text_ok'] ? __( 'Compiled text matches the initial saved draft.', 'technical-document-publisher' ) : __( 'Text changed when the draft was saved.', 'technical-document-publisher' ) ) . '</p></details>';
 			}
 			if ( ! empty( $rev['flags'] ) ) {
 				echo '<ul class="tdp-flags">';
 				foreach ( $rev['flags'] as $f ) {
-					printf( '<li class="sev-%s"><strong>%s</strong>%s — %s</li>', esc_attr( $f['severity'] ), esc_html( $f['code'] ), isset( $f['page'] ) && '' !== (string) $f['page'] ? ' p.' . esc_html( (string) $f['page'] ) : '', esc_html( $f['message'] ) );
+					printf( '<li class="sev-%s" data-code="%s"><strong>%s</strong>%s — %s</li>', esc_attr( $f['severity'] ), esc_attr( $f['code'] ), esc_html( self::severity( $f['severity'] ) ), isset( $f['page'] ) && '' !== (string) $f['page'] ? ', ' . esc_html( self::page( $f['page'] ) ) : '', esc_html( $f['message'] ) );
 				}
 				echo '</ul>';
 			}
 			if ( ! empty( $rev['removed'] ) ) {
 				echo '<details><summary>' . esc_html__( 'Content not copied into the body (recorded, not lost)', 'technical-document-publisher' ) . '</summary><ul>';
 				foreach ( $rev['removed'] as $r ) {
-					echo '<li><code>' . esc_html( $r['kind'] ) . '</code> p.' . esc_html( implode( ',', $r['pages'] ) ) . ': ' . esc_html( $r['text'] ) . '</li>';
+					echo '<li>' . ( $r['pages'] ? esc_html( self::page( implode( ', ', $r['pages'] ) ) ) . ': ' : '' ) . esc_html( $r['text'] ) . '</li>';
 				}
 				echo '</ul></details>';
 			}
 		}
 		echo '<h3>' . esc_html__( 'Audit trail', 'technical-document-publisher' ) . '</h3><ul>';
 		foreach ( Audit::recent( 15, $post->ID ) as $a ) {
-			echo '<li>' . esc_html( $a['created_gmt'] . ' — ' . $a['event'] . ' (user ' . $a['user_id'] . ')' ) . '</li>';
+			echo '<li>' . esc_html( get_date_from_gmt( $a['created_gmt'], 'Y-m-d H:i' ) . ' — ' . self::event( $a['event'] ) . ' (' . ( get_the_author_meta( 'display_name', (int) $a['user_id'] ) ?: '—' ) . ')' ) . '</li>';
 		}
 		echo '</ul></div>';
 	}

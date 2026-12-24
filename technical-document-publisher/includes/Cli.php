@@ -43,7 +43,9 @@ final class Cli {
 	 * Publish a draft as the current version (supersedes the previous one).
 	 *
 	 * ## OPTIONS
+	 *
 	 * <post_id>
+	 * : The draft to publish.
 	 *
 	 * [--headings-checked]
 	 * : Confirm that a person compared the headings of a PDF import with the original.

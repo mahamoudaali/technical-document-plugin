@@ -412,6 +412,11 @@ $sha = hash_file( 'sha256', get_attached_file( $att ) );
 TechDocPublisher\Migrator::relocate_media( false, true );
 t( 'REL-P1', 'relocate_media --include-pdfs leaves a private original where it is', ! copies_in_uploads( $sha ) && is_readable( get_attached_file( $att ) ) && is_readable( get_attached_file( $img ) ) );
 
+/* the command line can publish a checked draft */
+list( $p ) = draft_( 'Command Line' );
+WP_CLI::runcommand( "tdpub publish $p --headings-checked --user=admin", array( 'launch' => true, 'return' => true, 'exit_error' => false ) );
+t( 'CLI-1', 'wp tdpub publish <id> accepts the id and publishes', 'publish' === status_( $p ), status_( $p ) );
+
 /* ---------- F-06: the committed Playground links install one fixed, reviewed commit ---------- */
 $refs = array();
 foreach ( array( 'blueprint.json', 'demo/blueprint.json', 'tests/playground/blueprint.json' ) as $f ) {

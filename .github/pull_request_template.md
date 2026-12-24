@@ -4,7 +4,6 @@ Describe the user impact, scope and any migration steps.
 
 Type: feature / fix / docs / chore / release
 Related issue or pull request:
-AI assistance used (tool, or "none"):
 
 ## Verification
 

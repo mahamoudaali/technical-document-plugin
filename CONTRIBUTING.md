@@ -25,6 +25,10 @@ Write a short imperative commit subject that says what changes. Keep author and 
 - Close or update superseded pull requests and delete merged branches.
 - See [repository governance](docs/engineering/REPOSITORY_GOVERNANCE.md) for release and protection rules.
 
+## AI assistance
+
+Parts of the code, tests and documentation were written with AI coding assistants, including Claude and Codex. If you use one, say so in the pull request description. You remain responsible for the change.
+
 ## Local checks
 
 Run the checks relevant to the files you changed from the repository root. See [test prerequisites](docs/README.md#reproduce-the-release-checks) and the [test workflow](.github/workflows/tests.yml) for dependencies.

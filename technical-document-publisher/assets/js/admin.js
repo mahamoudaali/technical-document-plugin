@@ -212,7 +212,7 @@
       }
       if (!window.confirm(C.i18n.confirm)) return;
       var out = document.getElementById('tdp-publish-status'); out.textContent = C.i18n.publishing; pub.disabled = true;
-      api('/documents/' + pub.dataset.id + '/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ headings_checked: !!headings }) }).then(function () { out.textContent = C.i18n.published; setTimeout(function () { location.reload(); }, 800); })
+      api('/documents/' + pub.dataset.id + '/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ headings_checked: !!headings, headings_epoch: Number((document.getElementById('tdp-headings-epoch') || {}).value || 0) }) }).then(function () { out.textContent = C.i18n.published; setTimeout(function () { location.reload(); }, 800); })
         .catch(function (e) { out.textContent = e.message; pub.disabled = false; });
     });
   }

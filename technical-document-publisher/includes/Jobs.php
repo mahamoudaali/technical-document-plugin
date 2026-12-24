@@ -117,9 +117,7 @@ final class Jobs {
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		add_filter( 'upload_mimes', array( Source::class, 'upload_mimes' ), 99 );
-		$id = Media::in_protected_dir( function () use ( $file, $kind ) {
-			return media_handle_sideload( array( 'name' => sanitize_file_name( $file['name'] ), 'tmp_name' => $file['tmp_name'], 'type' => Source::mime( $kind ), 'error' => 0, 'size' => $file['size'] ), 0, null, array( 'test_form' => false, 'test_type' => true ) );
-		} );
+		$id = SourceVault::ingest( array( 'name' => sanitize_file_name( $file['name'] ), 'tmp_name' => $file['tmp_name'], 'type' => Source::mime( $kind ), 'error' => 0, 'size' => $file['size'] ), Source::mime( $kind ) );
 		remove_filter( 'upload_mimes', array( Source::class, 'upload_mimes' ), 99 );
 		if ( is_wp_error( $id ) ) {
 			return $id;

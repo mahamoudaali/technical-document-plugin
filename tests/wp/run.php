@@ -11,6 +11,12 @@ define( 'FIXD', getenv( 'TDP_FIX' ) ?: dirname( __DIR__ ) . '/fixtures/pdf' );
 $GLOBALS['R'] = array( 'pass' => 0, 'fail' => 0, 'rows' => array() );
 $FIX = FIXD;
 $R = &$GLOBALS['R'];
+/** A person confirms the headings of a PDF draft, then publishes it. Publication refuses an unconfirmed PDF. */
+function publish_reviewed( $id ) {
+	Lifecycle::set_heading_review( $id, true );
+	return Lifecycle::publish_version( $id );
+}
+
 function t( $id, $name, $ok, $detail = '' ) {
 	global $R;
 	$R[ $ok ? 'pass' : 'fail' ]++;
@@ -106,7 +112,7 @@ t( 'PUB-1', 'draft is not publicly reachable (anonymous)', in_array( $code, arra
 t( 'PUB-2', 'drafts absent from version history', array() === Lifecycle::history( $en1 ) );
 
 // ---- lifecycle: publish v1, import v2, publish v2
-$r1 = Lifecycle::publish_version( $en1 );
+$r1 = publish_reviewed( $en1 );
 t( 'LIF-1', 'publish v1 -> current & published', ! is_wp_error( $r1 ) && 'current' === Lifecycle::meta( $en1, 'lifecycle' ) && 'publish' === get_post_status( $en1 ) );
 $fam = Lifecycle::meta( $en1, 'family_id' );
 $j2  = import( 'guidelines_en_v2.pdf', 'en', $fam );
@@ -118,7 +124,7 @@ list( $c, $b ) = http( $famurl );
 t( 'LIF-4', 'stable family URL serves current v1', 200 === $c && false !== strpos( $b, 'data-lifecycle="current"' ) && false !== strpos( $b, '<td>1.0</td>' ), "HTTP $c" );
 $oldperm = get_permalink( $en1 );
 $pdf1    = wp_get_attachment_url( Lifecycle::meta( $en1, 'pdf_id' ) );
-$r2      = Lifecycle::publish_version( $en2 );
+$r2      = publish_reviewed( $en2 );
 t( 'LIF-5', 'publish v2 supersedes v1', ! is_wp_error( $r2 ) && $r2['superseded'] === array( $en1 ) && 'current' === Lifecycle::meta( $en2, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $en1, 'lifecycle' ) );
 list( $c, $b ) = http( $famurl );
 t( 'LIF-6', 'SAME family URL now serves v2 (URL stable)', 200 === $c && false !== strpos( $b, '<td>1.1</td>' ) && false !== strpos( $b, 'Updated in this revision' ), "HTTP $c" );
@@ -137,14 +143,14 @@ $aud = Audit::recent( 50, 0 );
 $ev  = array_column( $aud, 'event' );
 t( 'LIF-12', 'lifecycle transition recorded in audit log (publish + supersede, completed)', in_array( 'lifecycle_publish', $ev, true ) && in_array( 'version_superseded', $ev, true ) && ! Audit::pending( $fam, 'en' ) );
 $n_before = count( Audit::recent( 500 ) );
-$r3 = Lifecycle::publish_version( $en2 );
+$r3 = publish_reviewed( $en2 );
 t( 'LIF-13', 'publish is idempotent (no change, no new supersede)', ! is_wp_error( $r3 ) && $r3['idempotent'] && count( Audit::recent( 500 ) ) === $n_before );
 // ---- ROLL: rollback by re-publishing the previous version; withdrawing the current version
-$rb = Lifecycle::publish_version( $en1 );
+$rb = publish_reviewed( $en1 );
 t( 'ROLL-1', 're-publishing the superseded v1 makes it current again and supersedes v2', ! is_wp_error( $rb ) && 'current' === Lifecycle::meta( $en1, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $en2, 'lifecycle' ) );
 $html_fam = wp_remote_retrieve_body( wp_remote_get( Lifecycle::family_url( $en1 ), array( 'timeout' => 30 ) ) );
 t( 'ROLL-2', 'family URL serves the rolled-back v1 text, not v2', false !== strpos( $html_fam, 'Teams should read the guide from the start' ) && false === strpos( $html_fam, 'Updated in this revision' ) );
-Lifecycle::publish_version( $en2 ); // restore v2 as current for the remaining tests
+publish_reviewed( $en2 ); // restore v2 as current for the remaining tests
 t( 'ROLL-3', 'v2 restored as current', 'current' === Lifecycle::meta( $en2, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $en1, 'lifecycle' ) );
 wp_update_post( array( 'ID' => $en2, 'post_status' => 'draft' ) ); clean_post_cache( $en2 ); wp_cache_flush();
 t( 'ROLL-4', 'unpublishing the current version marks it withdrawn (no stale "current" flag) and audits it', 'current' !== Lifecycle::meta( $en2, 'lifecycle' ) && null === Lifecycle::current_for( Lifecycle::meta( $en2, 'family_id' ), 'en' ) );
@@ -157,34 +163,34 @@ wp_update_post( array( 'ID' => $en2, 'post_status' => 'publish' ) ); clean_post_
 t( 'ROLL-7', 're-publishing the withdrawn version restores it as current', 'current' === Lifecycle::meta( $en2, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $en1, 'lifecycle' ) );
 t( 'ROLL-8', '... published, and served at the stable address again', 'publish' === get_post_status( $en2 ) && false !== strpos( http( $famurl )[1], 'Updated in this revision' ) );
 // An older edition that was made current by a rollback, then withdrawn, comes back as current and not as history.
-Lifecycle::publish_version( $en1 );
+publish_reviewed( $en1 );
 $had_base = Lifecycle::meta( $en1, 'base_id' );
 update_post_meta( $en1, Lifecycle::M . 'base_id', $en2 );
 wp_update_post( array( 'ID' => $en1, 'post_status' => 'draft' ) ); clean_post_cache( $en1 ); wp_cache_flush();
-$back = Lifecycle::publish_version( $en1 );
+$back = publish_reviewed( $en1 );
 t( 'ROLL-9', 'an older edition restored after withdrawal becomes current', ! is_wp_error( $back ) && 'current' === Lifecycle::meta( $en1, 'lifecycle' ) && 'publish' === get_post_status( $en1 ), is_wp_error( $back ) ? $back->get_error_message() : wp_json_encode( $back ) );
 $had_base ? update_post_meta( $en1, Lifecycle::M . 'base_id', $had_base ) : delete_post_meta( $en1, Lifecycle::M . 'base_id' );
-Lifecycle::publish_version( $en2 );
+publish_reviewed( $en2 );
 // A draft that was never published must not slip in while there is no current version.
 wp_update_post( array( 'ID' => $en2, 'post_status' => 'draft' ) ); clean_post_cache( $en2 ); wp_cache_flush();
 $stamp = Lifecycle::meta( $en2, 'published_gmt' );
 delete_post_meta( $en2, Lifecycle::M . 'published_gmt' );
-$never = Lifecycle::publish_version( $en2 );
+$never = publish_reviewed( $en2 );
 t( 'ROLL-10', 'a draft that was never published still needs the version it was made from', is_wp_error( $never ) && 'tdpub_conflict' === $never->get_error_code() );
 update_post_meta( $en2, Lifecycle::M . 'published_gmt', $stamp );
-Lifecycle::publish_version( $en2 );
+publish_reviewed( $en2 );
 t( 'ROLL-11', 'state for the remaining tests: v2 current, v1 in history', 'current' === Lifecycle::meta( $en2, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $en1, 'lifecycle' ) );
 // language isolation
-$r_el = Lifecycle::publish_version( $el1 );
+$r_el = publish_reviewed( $el1 );
 t( 'ISO-1', 'publishing Greek does not touch English lifecycle', 'current' === Lifecycle::meta( $en2, 'lifecycle' ) && 'current' === Lifecycle::meta( $el1, 'lifecycle' ) );
 $el2 = import( 'guidelines_el_v2.pdf', 'el', Lifecycle::meta( $el1, 'family_id' ) );
-Lifecycle::publish_version( (int) $el2['post_id'] );
+publish_reviewed( (int) $el2['post_id'] );
 $hist_el = Lifecycle::history( (int) $el2['post_id'] );
 t( 'ISO-2', 'Greek history contains only Greek versions of its family', 1 === count( $hist_el ) && 'el' === Lifecycle::meta( $hist_el[0]->ID, 'lang' ) );
 t( 'ISO-3', 'English history unaffected by Greek publish', 1 === count( Lifecycle::history( $en2 ) ) && 'en' === Lifecycle::meta( Lifecycle::history( $en2 )[0]->ID, 'lang' ) );
 // same family id used for an EN translation member of the Greek family: isolated by language
 $tr = import( 'guidelines_en_notoc_nohf.pdf', 'en', Lifecycle::meta( $el1, 'family_id' ) );
-Lifecycle::publish_version( (int) $tr['post_id'] );
+publish_reviewed( (int) $tr['post_id'] );
 t( 'ISO-4', 'EN member of a family does not supersede the EL member', 'current' === Lifecycle::meta( (int) $el2['post_id'], 'lifecycle' ) && 'current' === Lifecycle::meta( (int) $tr['post_id'], 'lifecycle' ) );
 
 // ---- crash recovery / concurrency

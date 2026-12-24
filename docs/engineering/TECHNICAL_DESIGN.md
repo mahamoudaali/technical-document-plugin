@@ -204,7 +204,7 @@ flowchart LR
 Controls and evidence: [security controls](SECURITY_CONTROLS.md), [threat model](THREAT_MODEL.md), [privacy](PRIVACY_AND_DATA_PROTECTION.md). Three points matter most in a review:
 
 1. **The browser result is input, not output.** `IrSanitizer` rebuilds it field by field. It does not filter bad parts out of it.
-2. **A draft's original file is unlisted, not locked.** It has an unguessable address in the uploads folder. Anyone who has the address can open it. The web server must enforce more if that is not enough.
+2. **A draft's original file is private; its pictures are unlisted.** The uploaded file is kept outside uploads until publication. Pictures have an unguessable address that the web server serves to anyone who has it.
 3. **Classification is a label.** It controls no access.
 
 ## 10. Accessibility and performance

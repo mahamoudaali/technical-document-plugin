@@ -182,7 +182,7 @@ final class Rest {
 	public static function publish( \WP_REST_Request $r ) {
 		$id = (int) $r['id'];
 		if ( true === $r->get_param( 'headings_checked' ) ) {
-			Lifecycle::set_heading_review( $id, true );
+			Lifecycle::set_heading_review( $id, true, (int) $r->get_param( 'headings_epoch' ) );
 		}
 		if ( Lifecycle::needs_heading_review( $id ) ) {
 			return Lifecycle::heading_review_error();

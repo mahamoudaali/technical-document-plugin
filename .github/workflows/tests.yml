@@ -89,7 +89,7 @@ jobs:
         with: { name: browser-pdf-report, path: '${{ runner.temp }}/browser-pdf.json', if-no-files-found: ignore }
   wordpress-suites:
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { suite: [wp/run, wp/run_rc2, wp/run_docx, security/run] } }
+    strategy: { fail-fast: false, matrix: { suite: [wp/run, wp/run_rc2, wp/run_docx, wp/run_remediation, security/run] } }
     services:
       mysql:
         image: mysql:8.4

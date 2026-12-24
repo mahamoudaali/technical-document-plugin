@@ -71,7 +71,7 @@ final class Importer {
 			copy( $src, $tmp );
 			$mime = array( 'png' => 'image/png', 'jpg' => 'image/jpeg', 'gif' => 'image/gif', 'webp' => 'image/webp' )[ strtolower( pathinfo( $b['file'], PATHINFO_EXTENSION ) ) ] ?? 'image/png';
 			$id = Media::in_protected_dir( function () use ( $job, $b, $tmp, $src, $mime ) {
-				return media_handle_sideload( array( 'name' => 'tdp-' . $job['id'] . '-' . $b['file'], 'tmp_name' => $tmp, 'type' => $mime, 'error' => 0, 'size' => filesize( $src ) ), 0 );
+				return media_handle_sideload( array( 'name' => 'tdp-' . $job['id'] . '-' . $b['file'], 'tmp_name' => $tmp, 'type' => $mime, 'error' => 0, 'size' => filesize( $src ) ), 0, null, array( 'post_status' => 'private' ) );
 			} );
 			if ( is_wp_error( $id ) ) {
 				@unlink( $tmp ); // phpcs:ignore
@@ -80,6 +80,7 @@ final class Importer {
 				}
 				return $id;
 			}
+			update_post_meta( $id, SourceVault::IMAGE, 1 );
 			$made[]                = $id;
 			$images[ $b['file'] ] = array( 'id' => $id, 'url' => wp_get_attachment_url( $id ) );
 		}

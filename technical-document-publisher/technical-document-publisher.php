@@ -16,7 +16,7 @@ namespace TechDocPublisher;
 defined( 'ABSPATH' ) || exit;
 
 const VERSION    = '1.3.0-rc3';
-const DB_VERSION = '2';
+const DB_VERSION = '3'; // 3: imported files are secured again after an update, also after a rollback in between
 define( 'TDPUB_FILE', __FILE__ );
 define( 'TDPUB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TDPUB_URL', plugin_dir_url( __FILE__ ) );

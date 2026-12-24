@@ -42,6 +42,7 @@ foreach ( json_decode( file_get_contents( __DIR__ . '/content.json' ), true )['d
 		if ( Lifecycle::meta( $post, 'version' ) !== $doc[ $age ][0] || get_the_title( $post ) !== $doc['title'] ) {
 			throw new RuntimeException( "{$doc['id']}: unexpected title or version" );
 		}
+		Lifecycle::set_heading_review( $post, true ); // the invented PDF drafts have been checked; publication requires it
 		$ok = Lifecycle::publish_version( $post );
 		if ( is_wp_error( $ok ) ) {
 			throw new RuntimeException( $doc['id'] . ': ' . $ok->get_error_message() );

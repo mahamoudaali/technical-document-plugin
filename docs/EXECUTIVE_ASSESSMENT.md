@@ -21,7 +21,7 @@ Technical Document Publisher 1.3.0-rc3, 24 December 2026.
 | Area | Status | Reason |
 | --- | --- | --- |
 | Functions | PARTIAL | All twelve supplied documents and nineteen unseen ones were imported and published with identical originals. Headings miss the target of 95 % for both file types, and by far for PDF (table above) |
-| Engineering quality | PASS | 365 automated checks in WordPress and 176 outside it pass, and the browser tests pass, the package can be rebuilt byte for byte, design and decisions are written down. No independent review yet |
+| Engineering quality | PASS | 417 automated checks in WordPress and 176 outside it pass, and the browser tests pass, the package can be rebuilt byte for byte, design and decisions are written down. No independent review yet |
 | Security | PARTIAL | No open finding in the plugin's own code. Imports now belong to their owner (PR 13 is merged). One point is open: an optional Python part has a known vulnerability without a released fix |
 | Accessibility | PARTIAL | No automated finding against WCAG 2.2 AA on public pages. No test by people. No conformance is claimed |
 | Demonstration | PASS | Two public links, tested today from fresh browsers, a ten-minute script and an offline copy |

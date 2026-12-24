@@ -1233,10 +1233,6 @@ msgstr "Ο διακομιστής δεν μπόρεσε να αποθηκεύσ�
 msgid "The result from the browser was refused because it is incomplete or not in the expected form. Try again."
 msgstr "Το αποτέλεσμα από το πρόγραμμα περιήγησης απορρίφθηκε επειδή είναι ελλιπές ή δεν έχει την αναμενόμενη μορφή. Δοκιμάστε ξανά."
 
-#: includes/Lifecycle.php:149
-msgid "This document comes from a PDF file. Check its headings, tick the confirmation under Document details and conversion review, and save the draft. Then publish it."
-msgstr "Αυτό το έγγραφο προέρχεται από αρχείο PDF. Ελέγξτε τις επικεφαλίδες του, σημειώστε την επιβεβαίωση στο πλαίσιο «Στοιχεία εγγράφου και έλεγχος μετατροπής» και αποθηκεύστε το πρόχειρο. Μετά δημοσιεύστε το."
-
 #: includes/Lifecycle.php:210
 msgid "This post is not a managed technical document."
 msgstr "Αυτή η δημοσίευση δεν είναι τεχνικό έγγραφο που διαχειρίζεται το πρόσθετο."
@@ -1389,3 +1385,27 @@ msgstr "Αυτό είναι παλιό αρχείο Word (.doc). Στο Word ε�
 #: includes/Source.php:68
 msgid "Only Word (.docx) and PDF (.pdf) files are accepted, and the file content must match its extension."
 msgstr "Γίνονται δεκτά μόνο αρχεία Word (.docx) και PDF (.pdf), και το περιεχόμενο πρέπει να συμφωνεί με την κατάληξη του αρχείου."
+
+#: includes/Lifecycle.php:192
+msgid "This document comes from a PDF file. Check its headings, tick the confirmation under Document details and conversion review, and save the draft. Then publish it. If you changed the document after you confirmed it, reload the page first."
+msgstr "Αυτό το έγγραφο προέρχεται από αρχείο PDF. Ελέγξτε τις επικεφαλίδες του, σημειώστε την επιβεβαίωση στο πλαίσιο «Στοιχεία εγγράφου και έλεγχος μετατροπής» και αποθηκεύστε το πρόχειρο. Μετά δημοσιεύστε το. Αν αλλάξατε το έγγραφο αφού το επιβεβαιώσατε, φορτώστε πρώτα ξανά τη σελίδα."
+
+#: includes/Lifecycle.php:387
+msgid "WordPress did not publish this document. Check its publication date and try again."
+msgstr "Το WordPress δεν δημοσίευσε αυτό το έγγραφο. Ελέγξτε την ημερομηνία δημοσίευσης και δοκιμάστε ξανά."
+
+#: includes/Lifecycle.php:316
+msgid "You are not allowed to publish this document."
+msgstr "Δεν έχετε δικαίωμα να δημοσιεύσετε αυτό το έγγραφο."
+
+#: includes/Admin.php:287
+msgid "Headings must be confirmed again"
+msgstr "Οι επικεφαλίδες πρέπει να επιβεβαιωθούν ξανά"
+
+#: includes/Admin.php:288
+msgid "Earlier files made private"
+msgstr "Παλαιότερα αρχεία έγιναν ιδιωτικά"
+
+#: includes/Admin.php:289
+msgid "A source file could not be moved"
+msgstr "Δεν ήταν δυνατή η μετακίνηση ενός αρχικού αρχείου"

@@ -87,7 +87,7 @@ An ADR keeps the reason for a choice, so that the next person can judge whether 
 
 - **Context.** On new PDF files most headings were wrong or missing, and the contents list is made from them.
 - **Alternatives.** A warning only (easy to overlook); more rules (did not help new files); no PDF import (loses text and version history).
-- **Decision.** The first publication of a PDF import needs a recorded confirmation. Word files with heading styles are the preferred source.
+- **Decision.** Publication of a PDF import needs a recorded confirmation of the current text. Word files with heading styles are the preferred source.
 - **Rationale.** The step that people can skip is the step that fails. The server refuses, so every normal way to publish follows the same rule.
-- **Trade-offs.** One more step for the editor. A tick can be careless.
+- **Trade-offs.** One more step for the editor, repeated (after reloading the page) if the text changes before publication. A tick can be careless.
 - **Consequences.** Automatic PDF contents lists stay out of this release and are a [future enhancement](FUTURE_ENHANCEMENTS.md).

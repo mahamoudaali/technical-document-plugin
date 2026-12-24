@@ -11,14 +11,14 @@ function imp( $path, $lang, $fam = '' ) {
 	$r = Jobs::run( $id ); return (int) $r['post_id'];
 }
 $out = array();
-$a = imp( $F . 'guidelines_en.pdf', 'en' ); $fam = Lifecycle::meta( $a, 'family_id' ); Lifecycle::publish_version( $a );
-$b = imp( $F . 'guidelines_en_v2.pdf', 'en', $fam ); Lifecycle::publish_version( $b );
-$g = imp( $F . 'guidelines_el.pdf', 'el' ); Lifecycle::publish_version( $g );
+$a = imp( $F . 'guidelines_en.pdf', 'en' ); $fam = Lifecycle::meta( $a, 'family_id' ); Lifecycle::set_heading_review( $a, true ); Lifecycle::publish_version( $a );
+$b = imp( $F . 'guidelines_en_v2.pdf', 'en', $fam ); Lifecycle::set_heading_review( $b, true ); Lifecycle::publish_version( $b );
+$g = imp( $F . 'guidelines_el.pdf', 'el' ); Lifecycle::set_heading_review( $g, true ); Lifecycle::publish_version( $g );
 $out['en'] = $b; $out['en_old'] = $a; $out['el'] = $g;
 if ( $C ) {
-	$h = imp( $C . '/c02_deep_headings.pdf', 'en' ); Lifecycle::publish_version( $h ); $out['headings'] = $h;
-	$m = imp( $C . '/c01_mixed_en_el.pdf', 'en' ); Lifecycle::publish_version( $m ); $out['mixed'] = $m;
-	$tb = imp( $C . '/c04_table_multipage.pdf', 'en' ); Lifecycle::publish_version( $tb ); $out['table'] = $tb;
+	$h = imp( $C . '/c02_deep_headings.pdf', 'en' ); Lifecycle::set_heading_review( $h, true ); Lifecycle::publish_version( $h ); $out['headings'] = $h;
+	$m = imp( $C . '/c01_mixed_en_el.pdf', 'en' ); Lifecycle::set_heading_review( $m, true ); Lifecycle::publish_version( $m ); $out['mixed'] = $m;
+	$tb = imp( $C . '/c04_table_multipage.pdf', 'en' ); Lifecycle::set_heading_review( $tb, true ); Lifecycle::publish_version( $tb ); $out['table'] = $tb;
 }
 foreach ( $out as $k => $id ) { $out[ $k ] = array( 'id' => $id, 'url' => get_permalink( $id ), 'family' => home_url( '/' . ( Settings::get( 'family_base' ) ?: 'document-family' ) . '/' . Lifecycle::meta( $id, 'family_slug' ) . '/' ) ); }
 echo wp_json_encode( $out );

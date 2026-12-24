@@ -15,6 +15,9 @@ final class Lifecycle {
 	public static function init() {
 		add_filter( 'wp_insert_post_data', array( __CLASS__, 'gate_publish' ), 10, 2 );
 		add_action( 'transition_post_status', array( __CLASS__, 'on_transition' ), 10, 3 );
+		add_action( 'publish_future_post', array( __CLASS__, 'check_scheduled' ), 1 ); // before WordPress publishes it
+		add_action( 'wp_after_insert_post', array( __CLASS__, 'record_schedule' ), 20 );
+		add_action( 'post_updated', array( __CLASS__, 'on_content_change' ), 10, 3 );
 		add_action( 'rest_api_init', static function () {
 			add_filter( 'rest_pre_insert_' . Settings::cpt(), array( __CLASS__, 'gate_rest' ) );
 		} );
@@ -128,33 +131,118 @@ final class Lifecycle {
 		return self::versions( $fam, $lang, 'superseded' );
 	}
 
-	/* ---------- review of PDF headings ---------- */
-	/** Headings read from a PDF are a proposal: a person confirms them before the first publication. */
-	public static function needs_heading_review( $post_id ) {
-		return self::is_managed( $post_id ) && 'docx' !== self::meta( $post_id, 'source_type' ) && 'draft' === self::meta( $post_id, 'lifecycle' )
-			&& ! self::meta( $post_id, 'published_gmt' ) && ! self::meta( $post_id, 'headings_reviewed' );
+	/* ---------- what was reviewed and what was approved ---------- */
+	/** Fingerprint of the text of one post. A confirmation or an approval holds only while this value is unchanged. */
+	public static function content_signature( $post_id, $title = null, $content = null ) {
+		$title   = null === $title ? (string) get_post_field( 'post_title', $post_id, 'raw' ) : (string) $title;
+		$content = null === $content ? (string) get_post_field( 'post_content', $post_id, 'raw' ) : (string) $content;
+		$tidy    = static function ( $s ) {
+			return trim( preg_replace( '/\s+/', ' ', $s ) ); // line endings and indentation are not a change of substance
+		};
+		return hash( 'sha256', (int) $post_id . "\0" . $tidy( $title ) . "\0" . $tidy( $content ) );
 	}
 
-	/** Record who confirmed the headings and when, or take the confirmation back. */
-	public static function set_heading_review( $post_id, $confirmed ) {
+	/* ---------- review of PDF headings ---------- */
+	/** How many times a confirmation of this post was cancelled by a change of its text. */
+	public static function heading_epoch( $post_id ) {
+		return (int) self::meta( $post_id, 'headings_epoch' );
+	}
+
+	private static function headings_confirmed( $post_id, $title = null, $content = null ) {
+		$r = self::meta( $post_id, 'headings_reviewed' );
+		return is_array( $r ) && ! empty( $r['sig'] ) && hash_equals( (string) $r['sig'], self::content_signature( $post_id, $title, $content ) );
+	}
+
+	/**
+	 * Headings read from a PDF are a proposal: a person confirms them before publication. The confirmation is for the
+	 * text they saw. A version published earlier can be restored without a new one only if its text did not change.
+	 */
+	public static function needs_heading_review( $post_id, $title = null, $content = null ) {
+		return self::is_managed( $post_id ) && 'docx' !== self::meta( $post_id, 'source_type' ) && 'draft' === self::meta( $post_id, 'lifecycle' )
+			&& ( ! self::meta( $post_id, 'published_gmt' ) || self::heading_epoch( $post_id ) > 0 )
+			&& ! self::headings_confirmed( $post_id, $title, $content );
+	}
+
+	/**
+	 * Record who confirmed the headings and when, or take the confirmation back.
+	 * $epoch is the value the person's screen showed. A screen that is older than the last cancellation cannot confirm.
+	 */
+	public static function set_heading_review( $post_id, $confirmed, $epoch = null ) {
 		if ( ! $confirmed ) {
 			delete_post_meta( $post_id, self::M . 'headings_reviewed' );
-		} elseif ( self::needs_heading_review( $post_id ) ) {
-			update_post_meta( $post_id, self::M . 'headings_reviewed', array( 'user' => get_current_user_id(), 'gmt' => time() ) );
+		} elseif ( self::needs_heading_review( $post_id ) && ( null === $epoch || (int) $epoch === self::heading_epoch( $post_id ) ) ) {
+			update_post_meta( $post_id, self::M . 'headings_reviewed', array( 'user' => get_current_user_id(), 'gmt' => time(), 'sig' => self::content_signature( $post_id ) ) );
 			Audit::log( 'headings_reviewed', $post_id, array( 'user' => get_current_user_id() ) );
 		}
 	}
 
-	public static function heading_review_error() {
-		return new \WP_Error( 'tdpub_headings', __( 'This document comes from a PDF file. Check its headings, tick the confirmation under Document details and conversion review, and save the draft. Then publish it.', 'technical-document-publisher' ), array( 'status' => 409 ) );
+	public static function on_content_change( $post_id, $after, $before ) {
+		if ( ! self::is_managed( $post_id ) || ! self::meta( $post_id, 'headings_reviewed' ) ) {
+			return;
+		}
+		if ( self::content_signature( $post_id, $before->post_title, $before->post_content ) === self::content_signature( $post_id, $after->post_title, $after->post_content ) ) {
+			return;
+		}
+		delete_post_meta( $post_id, self::M . 'headings_reviewed' );
+		update_post_meta( $post_id, self::M . 'headings_epoch', self::heading_epoch( $post_id ) + 1 );
+		Audit::log( 'headings_reset', $post_id, array( 'user' => get_current_user_id() ) );
 	}
 
-	/** The editor's own Publish button gets a readable answer; gate_publish() covers every other route. */
+	public static function heading_review_error() {
+		return new \WP_Error( 'tdpub_headings', __( 'This document comes from a PDF file. Check its headings, tick the confirmation under Document details and conversion review, and save the draft. Then publish it. If you changed the document after you confirmed it, reload the page first.', 'technical-document-publisher' ), array( 'status' => 409 ) );
+	}
+
+	/** The editor's own Publish button gets a readable answer; gate_publish() covers the other routes. */
 	public static function gate_rest( $prepared ) {
-		if ( ! is_wp_error( $prepared ) && ! empty( $prepared->ID ) && in_array( $prepared->post_status ?? '', array( 'publish', 'future' ), true ) && self::needs_heading_review( $prepared->ID ) ) {
+		if ( ! is_wp_error( $prepared ) && ! empty( $prepared->ID ) && in_array( $prepared->post_status ?? '', array( 'publish', 'future' ), true )
+			&& self::needs_heading_review( $prepared->ID, $prepared->post_title ?? null, $prepared->post_content ?? null ) ) {
 			return self::heading_review_error();
 		}
 		return $prepared;
+	}
+
+	/* ---------- who may make a document public ---------- */
+	/** A scheduled publication runs without a user, so the approval given when it was scheduled stands in for one. */
+	private static function schedule_approved( $post_id, $title = null, $content = null ) {
+		$a = self::meta( $post_id, 'approval' );
+		return is_array( $a ) && ! empty( $a['user'] ) && user_can( (int) $a['user'], Caps::PUBLISH )
+			&& hash_equals( (string) $a['sig'], self::content_signature( $post_id, $title, $content ) );
+	}
+
+	private static function authorised( $post_id, $title = null, $content = null ) {
+		return Caps::can_publish() || ( wp_doing_cron() && self::schedule_approved( $post_id, $title, $content ) );
+	}
+
+	public static function record_schedule( $post_id ) {
+		if ( ! self::is_managed( $post_id ) ) {
+			return;
+		}
+		$status = get_post_status( $post_id );
+		if ( 'future' === $status && Caps::can_publish() ) {
+			update_post_meta( $post_id, self::M . 'approval', array( 'user' => get_current_user_id(), 'gmt' => time(), 'sig' => self::content_signature( $post_id ) ) );
+		} elseif ( 'future' !== $status && 'publish' !== $status ) {
+			delete_post_meta( $post_id, self::M . 'approval' );
+		}
+	}
+
+	/** Put a post that must not be public back, without running the save filters or altering its text. */
+	private static function refuse( $post_id, $status, $reason ) {
+		global $wpdb;
+		$wpdb->update( $wpdb->posts, array( 'post_status' => $status ), array( 'ID' => (int) $post_id ) );
+		clean_post_cache( $post_id );
+		Audit::log( 'publish_denied', $post_id, array( 'user' => get_current_user_id(), 'reason' => $reason ) );
+	}
+
+	/** The scheduled time has come. */
+	public static function check_scheduled( $post_id ) {
+		if ( 'future' !== get_post_status( $post_id ) || ! self::is_managed( $post_id ) ) {
+			return;
+		}
+		if ( self::needs_heading_review( $post_id ) ) {
+			self::refuse( $post_id, 'draft', 'headings' );
+		} elseif ( ! self::schedule_approved( $post_id ) ) {
+			self::refuse( $post_id, 'pending', 'schedule_not_approved' );
+		}
 	}
 
 	/* ---------- publish / supersede ---------- */
@@ -163,16 +251,19 @@ final class Lifecycle {
 			return $data;
 		}
 		$id = (int) ( $postarr['ID'] ?? 0 );
-		if ( $id && self::needs_heading_review( $id ) ) {
+		if ( ! $id || ! self::is_managed( $id ) ) {
+			return $data;
+		}
+		$title   = wp_unslash( $data['post_title'] );
+		$content = wp_unslash( $data['post_content'] );
+		if ( self::needs_heading_review( $id, $title, $content ) ) {
 			$data['post_status'] = 'draft';
 			Audit::log( 'publish_denied', $id, array( 'user' => get_current_user_id(), 'reason' => 'headings' ) );
 			return $data;
 		}
-		if ( 'publish' !== $data['post_status'] ) {
-			return $data;
-		}
-		if ( $id && self::is_managed( $id ) && 'publish' !== get_post_status( $id ) && ! Caps::can_publish() && ! wp_doing_cron() ) {
-			$data['post_status'] = 'pending'; // not authorised for lifecycle transitions
+		$allowed = 'future' === $data['post_status'] ? Caps::can_publish() : 'publish' === get_post_status( $id ) || self::authorised( $id, $title, $content );
+		if ( ! $allowed ) {
+			$data['post_status'] = 'pending'; // not authorised to publish or to schedule
 			Audit::log( 'publish_denied', $id, array( 'user' => get_current_user_id() ) );
 		}
 		return $data;
@@ -192,6 +283,15 @@ final class Lifecycle {
 		if ( 'publish' !== $new || 'publish' === $old ) {
 			return;
 		}
+		// Routes that change the status directly (wp_publish_post) skip the save filter, so check again here.
+		if ( self::needs_heading_review( $post->ID ) ) {
+			self::refuse( $post->ID, 'draft', 'headings' );
+			return;
+		}
+		if ( ! self::authorised( $post->ID ) ) {
+			self::refuse( $post->ID, 'pending', 'not_authorised' );
+			return;
+		}
 		self::publish_version( $post->ID );
 	}
 
@@ -208,6 +308,12 @@ final class Lifecycle {
 		$post = get_post( $post_id );
 		if ( ! $post || ! self::is_managed( $post_id ) ) {
 			return new \WP_Error( 'tdpub_not_managed', __( 'This post is not a managed technical document.', 'technical-document-publisher' ), array( 'status' => 400 ) );
+		}
+		if ( self::needs_heading_review( $post_id ) ) {
+			return self::heading_review_error();
+		}
+		if ( ! self::authorised( $post_id ) ) {
+			return new \WP_Error( 'tdpub_forbidden', __( 'You are not allowed to publish this document.', 'technical-document-publisher' ), array( 'status' => 403 ) );
 		}
 		$fam  = self::meta( $post_id, 'family_id' );
 		$lang = self::meta( $post_id, 'lang' );
@@ -252,7 +358,7 @@ final class Lifecycle {
 				}
 				if ( $cur && self::is_older( $post_id, $base ) ) {
 					if ( 'publish' !== get_post_status( $post_id ) ) {
-						$result = wp_update_post( array( 'ID' => $post_id, 'post_status' => 'publish' ), true );
+						$result = wp_update_post( self::publish_now( $post_id ), true );
 						if ( is_wp_error( $result ) ) {
 							return $result;
 						}
@@ -273,9 +379,12 @@ final class Lifecycle {
 			$journal = Audit::log( 'lifecycle_publish', $post_id, array( 'new' => $post_id, 'supersedes' => $olds, 'version' => self::meta( $post_id, 'version' ) ), 'started', $fam, $lang );
 			// Step 1: the new version becomes published + current (olds remain current for a moment; reconcile resolves a crash here).
 			if ( 'publish' !== get_post_status( $post_id ) ) {
-				$r = wp_update_post( array( 'ID' => $post_id, 'post_status' => 'publish' ), true );
+				$r = wp_update_post( self::publish_now( $post_id ), true );
 				if ( is_wp_error( $r ) ) {
 					return $r;
+				}
+				if ( 'publish' !== get_post_status( $post_id ) ) {
+					return new \WP_Error( 'tdpub_not_published', __( 'WordPress did not publish this document. Check its publication date and try again.', 'technical-document-publisher' ), array( 'status' => 409 ) );
 				}
 			}
 			update_post_meta( $post_id, self::M . 'published_gmt', self::next_stamp( $fam, $lang ) );
@@ -295,6 +404,15 @@ final class Lifecycle {
 			self::$busy = false;
 			Lock::release( $key, $tok );
 		}
+	}
+
+	/** "Publish now" for a draft that still carries a later date: WordPress would schedule it instead. */
+	private static function publish_now( $post_id ) {
+		$args = array( 'ID' => $post_id, 'post_status' => 'publish' );
+		if ( strtotime( get_post_field( 'post_date_gmt', $post_id ) . ' UTC' ) > time() ) {
+			$args += array( 'post_date' => current_time( 'mysql' ), 'post_date_gmt' => current_time( 'mysql', true ), 'edit_date' => true );
+		}
+		return $args;
 	}
 
 	/** Strictly increasing ordering stamp per family+lang so same-second publishes keep a deterministic order. */

@@ -17,7 +17,8 @@ Historical evidence is documented in the [security test report](../assurance/SEC
 | Process arguments | Argument array, no shell; absolute interpreter path; Python run with `-s -B` | SECURITY SEC-21..SEC-23 |
 | Zip handling | Result ZIP accepted only for `ir.json` and `images/img-NNNN.png`; size cap; zip-slip, backslash, nesting and bomb refused | SECURITY SEC-17..SEC-19 |
 | **Private files (KI-2)** | IR, job work directories, temp files and logs live **outside the web root**; the `uploads` fallback is accepted only when a loopback HTTP probe proves the web server refuses it; otherwise **fail closed** (import/publish blocked, public site unaffected). RC1 files are migrated copy → verify → delete | HTTP-EXPOSURE 37/37 on real nginx and Apache; UPGRADE 19/19 |
-| Unpublished media | Plugin-created PDFs/images of new imports go to `uploads/tdpub-media/<32 hex>/` (unguessable, no directory index); admins reach the original PDF through an authenticated download handler | HTTP-EXPOSURE; WP-RC2 MED-* |
+| Unpublished media | Uploaded source files are kept in private storage until publication; their media records are private. Extracted pictures go to unguessable folders with private records | `tests/wp/run_remediation.php` F02-* |
+| Publication rights | Publish and schedule need `tdpub_publish`; a schedule carries the approver and a fingerprint of the text; PDF confirmation carries the fingerprint too | `run_remediation.php` F01-*, F03-*, F04-* |
 | Multisite | Per-site tables, locks, settings and private directory; family URL only on the owning site | MULTISITE MS-1..MS-10 |
 | Packaging | ZIP holds runtime files only; reproducible build; SHA-256 manifest | `tools/build.sh`, `SHA256SUMS.txt` |
 | Data retention | Uninstall keeps data unless `TDPUB_REMOVE_ALL_DATA` is defined; the private directory is never deleted automatically | `uninstall.php` |
@@ -37,7 +38,8 @@ Historical evidence is documented in the [security test report](../assurance/SEC
 
 ## Protection boundaries
 * **Protected (access-controlled):** the IR/job/temp/log files (outside the web root), the REST and admin actions, the signed converter channel.
-* **Unlisted, not access-controlled:** the *source PDF and extracted images of an unpublished document*. They must be in the WordPress Media Library, which WordPress serves as static files. RC2 puts them at an unguessable URL with no directory listing; anyone **given** the exact URL can still fetch it. If that is unacceptable, serve the uploads folder behind the web server's own authorisation.
+* **Unlisted, not access-controlled:** pictures extracted from an unpublished document. Pictures taken from a draft stay in an unguessable uploads folder so that the editor can show them: they are not listed, but anyone given the exact address can open one. Files chosen from the Media Library are left where they were. If that is unacceptable, serve the uploads folder behind the web server's own authorisation.
+* **Server code** that writes to the database directly is outside these controls. A changed text is still detected at the next publication.
 * **Public by design:** published documents, their PDFs and images.
 
 ## Known weaknesses and accepted risks

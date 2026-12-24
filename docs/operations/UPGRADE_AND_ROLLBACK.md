@@ -47,6 +47,16 @@ Document records (posts, post meta, family UUIDs, versions, slugs, permalinks, o
 | The process is killed halfway through copying | Source files are only deleted after the copy's SHA-256 matches, so every file exists in at least one place; re-running continues | `run_rc2.php` MIG-* |
 | A file already exists at the destination | Identical SHA-256 → the source is simply removed (already migrated). A different file would be replaced by a verified copy; job file names contain the job id, which is unique per site, so a collision is not expected | MIG-* (source reading) |
 
+## Updating an earlier 1.3.0 candidate
+
+1. Back up the database, `uploads` and private storage.
+2. Install the ZIP over the old version and open any administrator page (or run `wp tdpub system_health`). Uploaded source files of unpublished documents move to private storage. The audit trail records "Earlier files made private"; if it records a move failure, repair folder permissions and load the page again.
+3. Save scheduled documents again as a publisher: earlier schedules carry no approval and will not publish.
+4. Confirm the headings of unpublished PDF drafts again: earlier confirmations are not tied to their text.
+5. Files that 1.0 to 1.2 or RC1 stored in dated upload folders are not moved by this step. Run `wp tdpub relocate_media --include-pdfs` first, then load an administrator page again.
+
+Going back to an older build: it cannot find files held in private storage. Publish the affected documents first, or restore the backup.
+
 ## Rollback procedure
 
 Rollback = restore **code and data together** from the backup taken in step 2. Do not try to roll back by only replacing the plugin folder after the migration has run: RC1 looks for its private files in the old location, which RC2 has emptied (the data is safe in the new location; RC1 just cannot see it).

@@ -58,9 +58,13 @@ Give only `tdpub_import` to people who prepare drafts that others publish. Remov
 - **Go back to an earlier version:** open that version and select **Publish as current version**.
 - **Go back to an earlier plugin:** see [upgrade and rollback](UPGRADE_AND_ROLLBACK.md).
 
+## Scheduling
+
+Only a person with the publish right can schedule. If anyone changes the title or text before the time, or the approver loses the right, the document is not published; it goes to **Pending** or **Draft** and the audit trail records why. A publisher checks it and schedules it again.
+
 ## Backup
 
-Back up together, at the same time: the database, the `uploads` folder, the private storage folder (its path is on the health page) and `wp-config.php`. Restore them together. The private folder holds conversion results; published pages do not need it.
+Back up together, at the same time: the database, the `uploads` folder, the private storage folder (its path is on the health page) and `wp-config.php`. Restore them together. The private folder holds conversion results and the **uploaded files of unpublished, withdrawn and deleted documents**, so it is required for a complete restore. Set `TDPUB_PRIVATE_DIR` to a fixed path; the default path is derived from the site address. Published pages do not need it.
 
 After a restore: run the health check, open one family address, one old version and one download.
 

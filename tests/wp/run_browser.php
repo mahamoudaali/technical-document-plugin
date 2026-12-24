@@ -217,6 +217,7 @@ $go  = static function ( $title, $v, $salt, $text, $md = array(), $lang = 'en' )
 	return import_( $ir, $salt );
 };
 $pub = static function ( $job ) {
+	Lifecycle::set_heading_review( (int) $job['post_id'], true ); // a person checked the headings of this PDF
 	return Lifecycle::publish_version( (int) $job['post_id'] );
 };
 $one = $go( 'Flood Plan', '1.2', 'v12', $A, $id_( 'F-1' ) );

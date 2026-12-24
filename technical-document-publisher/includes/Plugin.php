@@ -12,6 +12,7 @@ final class Plugin {
 		Frontend::init();
 		Jobs::init();
 		Media::init();
+		SourceVault::init();
 		Rest::init();
 		if ( is_admin() ) {
 			Admin::init();

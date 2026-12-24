@@ -8,7 +8,7 @@
 
 | # | Threat | Mitigation | Residual risk |
 |---|---|---|---|
-| T1 | Visitor reads unpublished content (S/I) | IR/temp in private dir outside web root, fail closed; unguessable media folders; authenticated download | Source file/images of unpublished docs are reachable if their URL leaks |
+| T1 | Visitor reads unpublished content (S/I) | IR/temp and uploaded source files in private storage, fail closed; private media records; authenticated download | Pictures of unpublished documents are reachable if their URL leaks |
 | T2 | Low-privilege user imports/publishes (E) | Capabilities, REST permission callbacks and nonces on every route | Admins can do both by design |
 | T3 | Hostile .docx: zip bomb, traversal, XXE, macros (D/T/I/E) | See SECURITY.md Word table; refusal at upload; limits; no extraction by name | Unknown parser bugs in PHP zip/libxml |
 | T4 | Hostile PDF (D/E) | Preflight, process limits, container, no shell | Native parser exploit in Docling/pdfium; run converter isolated |

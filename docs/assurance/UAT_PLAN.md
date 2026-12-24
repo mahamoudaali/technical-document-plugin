@@ -280,3 +280,11 @@ Every acceptance criterion that is not PASS in `ACCEPTANCE_CRITERIA.md` (17 deta
 2. Zero open High findings; Medium findings have an owner and date.
 3. `ACCEPTANCE_CRITERIA.md` regenerated with the new evidence (.
 4. Sign-off: Tester ____  Infrastructure administrator ____  Product Owner ____
+
+## Added for 1.3.0-rc3
+
+### UAT-23 — Publication rights and heading confirmation
+With an account that may edit but not publish managed documents: try Publish, Schedule and Quick Edit. **Expected:** the document stays unpublished. As a publisher, confirm the headings of a PDF draft, change one heading, save. **Expected:** publishing is refused until the page is reloaded and the confirmation ticked again. Schedule a document a few minutes ahead. **Expected:** it publishes on time.
+
+### UAT-24 — Uploaded files of unpublished documents
+Import a file and keep the draft. In a private browser window open `/wp-json/wp/v2/media`. **Expected:** the file is not listed. Publish, download the original, withdraw, and try the old download address. **Expected:** it no longer answers with the file.

@@ -16,6 +16,13 @@ Release notes, known issues and risks: [docs/operations/RELEASE_1.3.0-rc3.md](do
 - A populated Playground demonstration with invented documents.
 - Illustrated editor guides in English and Greek, as Word and tagged PDF files.
 
+### Security
+
+- Publishing and scheduling need the plugin's publish right on every route, checked again when a scheduled time arrives. Schedules made before this change must be saved again by a publisher.
+- The confirmation of PDF headings is tied to the confirmed text, and is checked on every route, including direct WordPress publishing functions.
+- Uploaded source files are kept in private storage until publication. Files from earlier builds are moved on the first administrator, cron or WP-CLI request after the update.
+- "Publish as current version" now publishes at once when the draft still carries a later date.
+
 ### Known limitation
 
 - The automatic contents list from new PDF files is not reliable and is [release-blocking](docs/assurance/PDF_HEADINGS_LIMITATION.md). An editor must check them and confirm this. Improvement is a [future enhancement](docs/engineering/FUTURE_ENHANCEMENTS.md).

@@ -9,6 +9,12 @@ use TechDocPublisher\{Lifecycle, Settings, Jobs, Health, Lock, PrivateStorage, M
 define( 'TDPUB_TESTING', true );
 define( 'FIXD', getenv( 'TDP_FIX' ) ?: dirname( __DIR__ ) . '/fixtures/pdf' );
 $GLOBALS['R'] = array( 'pass' => 0, 'fail' => 0 );
+/** A person confirms the headings of a PDF draft, then publishes it. Publication refuses an unconfirmed PDF. */
+function publish_reviewed( $id ) {
+	Lifecycle::set_heading_review( $id, true );
+	return Lifecycle::publish_version( $id );
+}
+
 function t( $id, $name, $ok, $detail = '' ) {
 	$GLOBALS['R'][ $ok ? 'pass' : 'fail' ]++;
 	echo ( $ok ? 'PASS ' : 'FAIL ' ) . "$id $name" . ( $ok ? '' : " :: $detail" ) . "\n";
@@ -65,12 +71,12 @@ t( 'PS-7', 'no IR JSON anywhere under uploads', '' === $leak, $leak );
 // ---------- media protection
 $pdf = (int) Lifecycle::meta( $post, 'pdf_id' );
 $rel = get_post_meta( $pdf, '_wp_attached_file', true );
-t( 'MED-1', 'uploaded source PDF is stored under an unguessable folder', (bool) preg_match( '#^tdpub-media/[0-9a-f]{32}/#', $rel ), $rel );
+t( 'MED-1', 'uploaded source PDF of a draft is outside uploads and its media record is private', 0 === strpos( $rel, 'tdpub-vault/' ) && 'private' === get_post_status( $pdf ) && is_file( get_attached_file( $pdf ) ) && 0 !== strpos( get_attached_file( $pdf ), $u['basedir'] . '/tdpub-media' ), $rel );
 $imgs = get_posts( array( 'post_type' => 'attachment', 'numberposts' => -1, 'post_status' => 'any', 'fields' => 'ids', 'meta_query' => array( array( 'key' => '_wp_attached_file', 'value' => 'tdpub-media', 'compare' => 'LIKE' ) ) ) );
-t( 'MED-2', 'extracted images are stored under unguessable folders', count( $imgs ) >= 2, count( $imgs ) . ' attachments' );
-$dir = dirname( get_attached_file( $pdf ) );
+t( 'MED-2', 'extracted images are stored under unguessable folders', count( $imgs ) >= 1 && ! array_filter( $imgs, static fn( $i ) => ! preg_match( '#^tdpub-media/[0-9a-f]{32}/#', get_post_meta( $i, '_wp_attached_file', true ) ) ), count( $imgs ) . ' attachments' );
+$dir = dirname( get_attached_file( $imgs[0] ) );
 t( 'MED-3', 'media folders carry an index.html and no directory listing rule', is_file( $dir . '/index.html' ) && is_file( $u['basedir'] . '/tdpub-media/.htaccess' ) );
-t( 'MED-4', 'media folder name has 128 bits of randomness (two imports differ)', ( function () use ( $rel ) { $k = import( 'guidelines_el.pdf', 'el' ); return ! is_wp_error( $k ) && dirname( get_post_meta( (int) Lifecycle::meta( (int) $k['post_id'], 'pdf_id' ), '_wp_attached_file', true ) ) !== dirname( $rel ); } )() );
+t( 'MED-4', 'private folder name has 128 bits of randomness (two imports differ)', ( function () use ( $pdf ) { $k = import( 'guidelines_el.pdf', 'el' ); $mine = get_post_meta( $pdf, '_tdpub_vault', true ); return ! is_wp_error( $k ) && preg_match( '#^source/[0-9a-f]{32}/#', $mine ) && dirname( get_post_meta( (int) Lifecycle::meta( (int) $k['post_id'], 'pdf_id' ), '_tdpub_vault', true ) ) !== dirname( $mine ); } )() );
 $nodl = trailingslashit( $u['baseurl'] ) . 'tdpub-media/';
 list( $c ) = http( $nodl );
 t( 'MED-5', 'media root URL does not list directories (no 200 body listing)', 200 !== $c || '' === http( $nodl )[1] || false === stripos( http( $nodl )[1], 'Index of' ), (string) $c );
@@ -217,7 +223,7 @@ use TechDocPublisher\Frontend;
 $g = import( 'guidelines_el.pdf', 'el' );
 if ( ! is_wp_error( $g ) && 'succeeded' === $g['status'] ) {
 	$gid = (int) $g['post_id'];
-	Lifecycle::publish_version( $gid );
+	publish_reviewed( $gid );
 	$slug = (string) Lifecycle::meta( $gid, 'family_slug' );
 	t( 'FAM-0', 'fixture: Greek document has a percent-encoded (non-ASCII) family slug', 1 === preg_match( '/%[0-9a-f]{2}/', $slug ), $slug );
 	$rules = get_option( 'rewrite_rules' );
@@ -249,7 +255,7 @@ $s1 = import( 'guidelines_en.pdf', 'en' );
 $s2 = is_wp_error( $s1 ) ? $s1 : null;
 if ( ! is_wp_error( $s1 ) && ! empty( $s1['post_id'] ) ) {
 	$old_id = (int) $s1['post_id'];
-	Lifecycle::publish_version( $old_id );
+	publish_reviewed( $old_id );
 	$old_url = get_permalink( $old_id );
 	$old_pdf = wp_get_attachment_url( (int) Lifecycle::meta( $old_id, 'pdf_id' ) );
 	$fam_url = Lifecycle::canonical_url( $old_id );
@@ -262,7 +268,7 @@ if ( ! is_wp_error( $s1 ) && ! empty( $s1['post_id'] ) ) {
 	$new = is_wp_error( $jid ) ? $jid : Jobs::run( $jid );
 	$new_id = is_wp_error( $new ) ? 0 : (int) $new['post_id'];
 	if ( $new_id ) {
-		Lifecycle::publish_version( $new_id );
+		publish_reviewed( $new_id );
 	}
 	t( 'SUP-0', 'fixture: two published editions of one family, the newer one current',
 		$new_id && 'current' === Lifecycle::meta( $new_id, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $old_id, 'lifecycle' ),
@@ -287,7 +293,7 @@ if ( ! is_wp_error( $s1 ) && ! empty( $s1['post_id'] ) ) {
 	$gl = import( 'guidelines_el.pdf', 'el' );
 	if ( ! is_wp_error( $gl ) && ! empty( $gl['post_id'] ) ) {
 		$gold = (int) $gl['post_id'];
-		Lifecycle::publish_version( $gold );
+		publish_reviewed( $gold );
 		$tmp3 = wp_tempnam( 'guidelines_el_v2.pdf' );
 		copy( FIXD . '/guidelines_el_v2.pdf', $tmp3 );
 		file_put_contents( $tmp3, "\n%unique-" . wp_generate_uuid4(), FILE_APPEND );
@@ -295,7 +301,7 @@ if ( ! is_wp_error( $s1 ) && ! empty( $s1['post_id'] ) ) {
 			array( 'lang' => 'el', 'family_id' => Lifecycle::meta( $gold, 'family_id' ) ) );
 		$gnew = is_wp_error( $gj ) ? $gj : Jobs::run( $gj );
 		if ( ! is_wp_error( $gnew ) && ! empty( $gnew['post_id'] ) ) {
-			Lifecycle::publish_version( (int) $gnew['post_id'] );
+			publish_reviewed( (int) $gnew['post_id'] );
 		}
 		list( $gc, $gb ) = http( get_permalink( $gold ) );
 		t( 'SUP-7', 'an archived GREEK edition declares Greek and uses Greek chrome, with no English leaking in',
@@ -330,7 +336,7 @@ if ( ! is_wp_error( $s1 ) && ! empty( $s1['post_id'] ) ) {
 		update_post_meta( $oid, Lifecycle::M . 'base_id', 999999 );      // based on a page that is not the current one
 		update_post_meta( $oid, Lifecycle::M . 'lifecycle', 'draft' );
 		delete_post_meta( $oid, Lifecycle::M . 'published_gmt' );         // never published: not a rollback
-		$res = Lifecycle::publish_version( $oid );
+		$res = publish_reviewed( $oid );
 		t( 'ROLLBACK-4', 'a never-published draft whose base page has changed is still refused (the guard was narrowed, not removed)',
 			is_wp_error( $res ) && 'tdpub_conflict' === $res->get_error_code(), is_wp_error( $res ) ? $res->get_error_code() : wp_json_encode( $res ) );
 	} else {
@@ -349,7 +355,7 @@ if ( ! is_wp_error( $el ) && ! empty( $el['post_id'] ) ) {
 	$eid = (int) $el['post_id'];
 	t( 'L10N-1', 'an imported document stores no translated comment (the locale of the import is not frozen into the row)',
 		'' === (string) Lifecycle::meta( $eid, 'comments' ), '"' . Lifecycle::meta( $eid, 'comments' ) . '"' );
-	$pub = Lifecycle::publish_version( $eid );
+	$pub = publish_reviewed( $eid );
 	list( $lc, $lb ) = http( get_permalink( $eid ) );
 	t( 'L10N-2', 'a Greek document renders the Comments default in Greek',
 		200 === $lc && false !== strpos( $lb, 'Δημοσιευμένο έγγραφο' ) && false === strpos( $lb, 'Published Document' ), "HTTP $lc" );
@@ -373,7 +379,7 @@ if ( ! is_wp_error( $el ) && ! empty( $el['post_id'] ) ) {
 $en2 = import( 'guidelines_en.pdf', 'en' );
 if ( ! is_wp_error( $en2 ) && ! empty( $en2['post_id'] ) ) {
 	$e2 = (int) $en2['post_id'];
-	Lifecycle::publish_version( $e2 );
+	publish_reviewed( $e2 );
 	list( $ec, $eb ) = http( get_permalink( $e2 ) );
 	t( 'L10N-5', 'an English document still renders the English default (no regression for existing sites)',
 		200 === $ec && false !== strpos( $eb, 'Published Document' ), "HTTP $ec" );

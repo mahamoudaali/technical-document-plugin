@@ -54,7 +54,7 @@ A new file joins a family only if title and language agree and nothing contradic
 | Tie the answer to the question | One-time token, the same signed-in person, the same file hash |
 | Stop when unsure | If private storage cannot be proven private, import stops (*fail closed*) |
 
-What it does **not** do: hide a draft's file from someone who has the exact address, or make an original PDF accessible.
+What it does **not** do: hide a picture from a draft from someone who has its exact address, or make an original PDF accessible.
 
 ## 6. Tests and GitHub
 

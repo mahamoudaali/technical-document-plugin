@@ -167,7 +167,7 @@ Carried from the security review in `GOVERNMENT_READINESS_REVIEW.md`:
 
 | Item | Why it matters here | Decision needed |
 | --- | --- | --- |
-| Published originals stay web-reachable at an unguessable token URL with **no capability check** | Anyone with the URL gets the file, drafts included. Unguessable is not the same as access-controlled | Accept for public documents, or request a capability-checked download endpoint — which would change the originals feature |
+| Published originals and extracted pictures are served from unguessable addresses with **no capability check**; uploaded originals of unpublished documents are in private storage | Anyone with a picture's address can open it, drafts included | Accept for public documents, or protect the uploads folder in the web server |
 | Word originals are publicly downloadable | Some bodies permit PDF-only downloads | Set the policy before publishing, not after |
 | Missing alt text warns but does not block | §A4 | Accept with editorial process, or request a hard gate |
 | Converter `/v1/health` is unauthenticated | Discloses engine/version | Mitigated by network binding — verify it |

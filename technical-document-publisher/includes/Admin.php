@@ -284,6 +284,9 @@ final class Admin {
 			'version_withdrawn'      => __( 'Withdrawn', 'technical-document-publisher' ),
 			'headings_reviewed'      => __( 'Headings confirmed', 'technical-document-publisher' ),
 			'publish_denied'         => __( 'Publication refused', 'technical-document-publisher' ),
+			'headings_reset'         => __( 'Headings must be confirmed again', 'technical-document-publisher' ),
+			'sources_secured'        => __( 'Earlier files made private', 'technical-document-publisher' ),
+			'source_move_failed'     => __( 'A source file could not be moved', 'technical-document-publisher' ),
 			'media_relocated'        => __( 'File moved', 'technical-document-publisher' ),
 			'private_files_migrated' => __( 'Private files moved', 'technical-document-publisher' ),
 		);
@@ -360,6 +363,7 @@ final class Admin {
 			echo '<p>' . esc_html__( 'Original document:', 'technical-document-publisher' ) . ' <a href="' . esc_url( 'publish' === $post->post_status ? wp_get_attachment_url( $pdf ) : Media::download_url( $post->ID ) ) . '">' . esc_html( basename( get_attached_file( $pdf ) ) ) . '</a> · SHA-256 <code>' . esc_html( substr( $m( 'pdf_sha256' ), 0, 16 ) ) . '…</code></p>';
 		}
 		if ( Lifecycle::needs_heading_review( $post->ID ) || ( $m( 'headings_reviewed' ) && ! $m( 'published_gmt' ) ) ) {
+			echo '<input type="hidden" name="tdpub_headings_epoch" id="tdp-headings-epoch" value="' . (int) Lifecycle::heading_epoch( $post->ID ) . '">';
 			echo '<div class="notice notice-warning inline"><p><strong>' . esc_html__( 'Check the headings of this PDF', 'technical-document-publisher' ) . '</strong></p>';
 			echo '<p>' . esc_html__( 'A PDF usually does not say which lines are headings, so the headings in this draft are a proposal. Many headings can be wrong or missing. Compare every heading and its level with the original before you publish.', 'technical-document-publisher' ) . '</p>';
 			echo '<p><input type="hidden" name="tdpub_headings_shown" value="1"><label><input type="checkbox" id="tdp-headings" name="tdpub_headings" value="1"' . checked( (bool) $m( 'headings_reviewed' ), true, false ) . '> ' . esc_html__( 'I compared all headings and their levels with the original and corrected them.', 'technical-document-publisher' ) . '</label></p></div>';
@@ -419,8 +423,8 @@ final class Admin {
 		} elseif ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) && checkdate( (int) substr( $d, 5, 2 ), (int) substr( $d, 8, 2 ), (int) substr( $d, 0, 4 ) ) ) {
 			update_post_meta( $post_id, Lifecycle::M . 'pub_date', $d );
 		}
-		if ( ! empty( $_POST['tdpub_headings_shown'] ) && ! Lifecycle::meta( $post_id, 'published_gmt' ) ) {
-			Lifecycle::set_heading_review( $post_id, ! empty( $_POST['tdpub_headings'] ) );
+		if ( ! empty( $_POST['tdpub_headings_shown'] ) ) {
+			Lifecycle::set_heading_review( $post_id, ! empty( $_POST['tdpub_headings'] ), absint( $_POST['tdpub_headings_epoch'] ?? 0 ) );
 		}
 		if ( ! empty( $_POST['tdpub_attach'] ) ) {
 			Matcher::attach( $post_id, absint( $_POST['tdpub_attach'] ) );

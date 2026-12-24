@@ -81,7 +81,7 @@ The plugin stores the converter's intermediate result (the IR: the full text of 
 3. Last resort: a folder inside `wp-content/uploads`, accepted **only if a loopback HTTP probe proves the web server refuses it** (401/403/404). Apache with `.htaccess` honoured passes; **nginx never does** (it ignores `.htaccess`), so on nginx this fallback is refused and import is blocked until option 1 or 2 is available.
 4. Otherwise: **fail closed** — `PRIVATE_STORAGE_UNSAFE`, import and publish are blocked, ordinary page requests are unaffected.
 
-Unpublished *source PDFs and images* must live in the Media Library, so they cannot be moved outside the web root. RC2 stores them in an **unguessable per-file folder** (`uploads/tdpub-media/<32 hex>/`) with no directory index, and the admin reaches the original PDF through an authenticated download handler (nonce + `edit_post`). This is *unlisted*, not *access-controlled*: anyone who is given the exact URL can fetch it. If that is not acceptable for a given document class, use an upload directory protected by the web server.
+Uploaded Word and PDF files stay in private storage until a document that uses them is published, and return there when it is withdrawn, trashed or deleted. Their media records are private in the meantime. Pictures taken from a draft stay in an unguessable uploads folder so that the editor can show them: they are not listed, but anyone given the exact address can open one. Files chosen from the Media Library are left where they were. If that is not acceptable for a given class of document, protect the uploads folder in the web server.
 
 ## The sanitised report
 

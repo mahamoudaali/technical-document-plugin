@@ -13,7 +13,7 @@ Test names: **B** `tests/wp/run_browser.php`, **R** `tests/wp/run.php`, **R2** `
 | F-05a | Find headings, new Word files | Precision, recall and levels 0.95 | Same | Holdout | Check every import | 1.00 / 0.80 / 0.74 | FAIL | Editor completes the headings |
 | F-05b | Find headings, new PDF files | Precision, recall and levels 0.95 | Same | Holdout | Set headings by hand | 0.09 / 0.17 / 0.64 | FAIL | [Release-blocking](PDF_HEADINGS_LIMITATION.md) for automatic contents lists |
 | F-06 | Tables with header cells | Regular tables rebuilt, others kept as text with a warning | `tables.js`, `BlockCompiler::table` | C, W, B | UAT review | Report | PASS | Tables without lines stay text |
-| F-05c | PDF headings are confirmed by a person | No first publication without the confirmation; person and time recorded | `Lifecycle::needs_heading_review`, `gate_rest`, `gate_publish` | B, E | UAT headings | B: HEAD-1 to 9 | PASS | Records a statement, does not measure |
+| F-05c | PDF headings are confirmed by a person | No publication of an unpublished PDF draft without a confirmation of its current text, on every WordPress route | `Lifecycle::needs_heading_review`, `gate_publish`, `on_transition`, `check_scheduled`, `publish_version` | B, E, X | UAT-23 | B: HEAD-1 to 9; X: F03, F04 | PASS | Records a statement, does not measure. Direct database writes publish without it |
 | F-07 | Contents list | Every heading of levels 2 to 4 is linked | `Toc::render` | R, E | Preview | 0 broken links | PASS | |
 | F-08 | Title, version, date, identifier | Proposed, editor can change | `Importer`, `Matcher::remember` | B, E | UAT details | 12/12 titles and versions; 3/6 and 2/5 titles on unseen files | PARTIAL | Titles in cover blocks are missed |
 | F-09 | Match editions | Right family, never a guess | `Matcher::match` | B, E | UAT versions | 6/6 pairs | PASS | |
@@ -27,16 +27,19 @@ Test names: **B** `tests/wp/run_browser.php`, **R** `tests/wp/run.php`, **R2** `
 | F-17 | Greek and English interface | All plugin texts in the person's language | `languages/`, `admin.js` | B, E | Read by a Greek speaker | Screens in the [guides](../guides/README.md) | PASS | Some WordPress texts stay English |
 | F-18 | Guides for editors | Full, quick, FAQ, checklist; two languages; Word and PDF | `docs/guides/source` | Instructions tried by script | Reading by editors | [Guides](../guides/README.md) | PARTIAL | No editor has tried them |
 | F-19 | Demonstration in Playground | Empty and populated site work from a fresh browser | `blueprint.json`, `demo/` | CI populate | Open the links | [Release notes](../operations/RELEASE_1.3.0-rc3.md) | PASS | |
-| S-01 | Rights on every route | Refused without right and nonce | `Rest`, `Caps` | S | | S: 45 pass | PASS | |
+| S-01 | Rights on every route | Refused without right and nonce; scheduling included | `Rest`, `Caps`, `Lifecycle` | S, X | UAT-23 | S: 45 pass; X: F01-0 to 13 | PASS | |
+| S-07 | Unpublished source files are private | Not listed or downloadable anonymously in any state except published | `SourceVault` | X | UAT-24 | X: F02-1 to 22 | PASS | Extracted pictures are unlisted only |
 | S-02 | Import belongs to its owner | Others cannot see or change it | `Rest::owns`, `Jobs::recent` | S | | S: 45 pass | PASS | People who may edit others' content keep access |
 | S-03 | Browser result is untrusted | Hostile results refused or cleaned | `IrSanitizer::clean`, `Jobs::open_waiting` | B | | B: 88 pass | PASS | |
 | S-04 | Hostile files | Bombs, traversal, scripts, macros refused | `Docx/Package.php`, `PdfPreflight` | W, D, S | | Suites | PASS | |
 | S-05 | No outside service by default | No request to another host | `PdfEngine::automatic` | E | | 0 requests | PASS | |
 | S-06 | No known vulnerable dependency | Audits clean | `constraints-*.txt` | npm audit, pip-audit | | pip-audit fails: Pillow 13.0.0, CVE-2026-137940 | BLOCKED | No fixed release exists yet |
 | A-01 | WCAG 2.2 AA on public pages | No finding, and manual audit | Template, `Toc`, `Frontend` | E with axe | [Manual tests](MANUAL_ACCESSIBILITY_TESTS.md) | 0 findings | PARTIAL | No test by people |
-| Q-01 | Chromium, Firefox | All checks pass | | E | | 51/51 each | PASS | |
-| Q-02 | Safari | All checks pass | | E with safaridriver | A person on a Mac | 63/63 | PASS | Invented files, driven by program |
+| Q-01 | Chromium, Firefox | All checks pass | | E | | Chromium 79/79 after the change; Firefox: CI | PARTIAL | Firefox not rerun locally |
+| Q-02 | Safari | All checks pass | | E with safaridriver | A person on a Mac | 63/63 before the change | UNVERIFIED | Not rerun after the change |
 | Q-03 | Performance | Draft in under 10 s for 10 pages | | Measured | | 1.4 to 2.1 s | PASS | One machine only |
 | Q-04 | Reproducible package | Same bytes on two builds | `tools/build.sh` | CI package | | Two builds compared | PASS | |
 | Q-05 | Real theme, hosting, WPML | Works on staging | | | [Staging plan](../operations/STAGING_DEPLOYMENT.md) | | NOT TESTED | No access |
 | Q-06 | Results agree with the supplied QA report | Compared line by line | | | | | BLOCKED | `QA_Report.md` was not supplied. `Inventory.csv` and `Headings.csv` were used |
+
+`X` = `tests/wp/run_remediation.php` (52 checks).

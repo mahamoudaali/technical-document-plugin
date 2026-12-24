@@ -38,7 +38,7 @@ Technical Document Publisher 1.3.0-rc4, 24 December 2026.
 5. Have another developer review the code. This work and its tests were made with an AI assistant, and that is not independent assurance.
 6. Name the owner, the maintainer and the data protection contact.
 
-Details, impact, action, owner role and acceptance criteria for each open issue: [release notes, known issues and risks](operations/RELEASE_1.3.0-rc4.md#known-issues-and-risks).
+Details, impact, action, owner role and acceptance criteria for each open issue: [release notes, known issues and risks](operations/RELEASE_1.3.0-rc4.md#risk-register).
 
 ## Decisions needed from management
 

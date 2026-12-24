@@ -2,7 +2,7 @@
 
 Status words: PASS, PARTIAL, FAIL, BLOCKED, NOT TESTED. Measured on 24 December 2026.
 
-These figures are for documents the rules were tuned on. On new PDF files only 17 % of the headings were found, which [blocks the release](PDF_HEADINGS_LIMITATION.md) of automatic contents lists from PDF. The latest totals of all suites are in the [release notes](../operations/RELEASE_1.3.0-rc3.md).
+These figures are for documents the rules were tuned on. On new PDF files only 17 % of the headings were found, which [blocks the release](PDF_HEADINGS_LIMITATION.md) of automatic contents lists from PDF. The latest totals of all suites are in the [release notes](../operations/RELEASE_1.3.0-rc4.md).
 
 ## The document set
 

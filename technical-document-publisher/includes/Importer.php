@@ -120,6 +120,25 @@ final class Importer {
 			}, $previous ) : '1.0';
 			$flags[] = array( 'code' => 'version_defaulted', 'severity' => 'warning', 'page' => $page, 'message' => __( 'Check the suggested version number before publishing. The file did not specify one.', 'technical-document-publisher' ) );
 		}
+		if ( $current ) {
+			$live    = Lifecycle::meta( $current->ID, 'version' );
+			$older   = Lifecycle::older_number( $version, $live );
+			$flags[] = array(
+				'code'     => $older ? 'older_version' : 'new_version',
+				'severity' => $older ? 'warning' : 'info',
+				'page'     => $page,
+				'message'  => sprintf(
+					$older
+						/* translators: 1: title, 2: version of this file, 3: published version */
+						? __( 'This is an older edition of «%1$s». If you publish it, version %2$s is added to the earlier versions and version %3$s stays the current one.', 'technical-document-publisher' )
+						/* translators: 1: title, 2: version of this file, 3: published version */
+						: __( 'This is an edition of «%1$s». If you publish it, version %2$s becomes the current one at the same address and version %3$s moves to the earlier versions.', 'technical-document-publisher' ),
+					$current->post_title,
+					$version,
+					$live
+				),
+			);
+		}
 		$date = self::parse_date( $md['date']['text'] ?? '' );
 		if ( ! $date ) {
 			// Not today's date and not the date inside the PDF file: neither says when the document was officially issued.

@@ -10,15 +10,15 @@ Test names: **B** `tests/wp/run_browser.php`, **R** `tests/wp/run.php`, **R2** `
 | F-02 | Import Word | .docx becomes a draft | `Docx/Reader.php` | W, D, E | UAT import | Report | PASS | |
 | F-03 | Keep the text | At least 99 % of words | `normalize.js`, `Importer::reconcile` | C, W, evaluation | Compare with the original | [Holdout](HOLDOUT_REPORT.md): lowest 99.19 % | PASS | |
 | F-04 | Find headings, acceptance set | Precision and recall 0.95 | `headings.js`, `Docx/VisualHeadings.php`, `Reader::numbered_depth` | Evaluation | | 1.00 on 12 files | PASS | The rules were tuned on these files |
-| F-05 | Find headings, unseen documents | Precision and recall 0.95 | Same | Holdout | Check every import | 0.44 / 0.57 and 0.71 / 0.54 | FAIL | Accepted limitation; review of headings is mandatory |
+| F-05 | Find headings, unseen documents | Precision and recall 0.95 | Same | Holdout | Check every import | 0.44 / 0.57 and 1.00 / 0.80 | FAIL | Accepted limitation; review of headings is mandatory |
 | F-06 | Tables with header cells | Regular tables rebuilt, others kept as text with a warning | `tables.js`, `BlockCompiler::table` | C, W, B | UAT review | Report | PASS | Tables without lines stay text |
 | F-07 | Contents list | Every heading of levels 2 to 4 is linked | `Toc::render` | R, E | Preview | 0 broken links | PASS | |
-| F-08 | Title, version, date, identifier | Proposed, editor can change | `Importer`, `Matcher::remember` | B, E | UAT details | 12/12 titles and versions; 3/6 and 3/3 titles on unseen files | PARTIAL | Titles in cover blocks are missed |
+| F-08 | Title, version, date, identifier | Proposed, editor can change | `Importer`, `Matcher::remember` | B, E | UAT details | 12/12 titles and versions; 3/6 and 2/5 titles on unseen files | PARTIAL | Titles in cover blocks are missed |
 | F-09 | Match editions | Right family, never a guess | `Matcher::match` | B, E | UAT versions | 6/6 pairs | PASS | |
 | F-10 | One current version | Exactly one after every publication | `Lifecycle::publish_version`, `Lock` | R, B | UAT versions | R: CON, LIF | PASS | |
 | F-11 | Older edition added later | Goes to the history, current page stays | `Lifecycle::is_older` | R2, E | | Report | PASS | |
 | F-12 | Version history and permanent address | Old pages open, address stays | `Frontend::resolve_family`, `Lifecycle::history` | R, E | UAT public page | Report | PASS | |
-| F-13 | Original download | Same bytes as the upload | `Media`, `Frontend::view` | R, E | UAT public page | SHA-256 equal, 12/12 and 17/17 | PASS | |
+| F-13 | Original download | Same bytes as the upload | `Media`, `Frontend::view` | R, E | UAT public page | SHA-256 equal, 12/12 and 19/19 | PASS | |
 | F-14 | Editable in Gutenberg | No recovery warning | `BlockCompiler` | E | UAT review | 0 invalid blocks | PASS | |
 | F-15 | Clear refusals | Plain message, nothing left behind | `Source::check`, `PdfPreflight`, `PdfEngine::errors` | B, D, E | UAT errors | 19/19 | PASS | |
 | F-16 | Cancel and retry | Nothing is saved after cancel | `Jobs::cancel`, `Jobs::retry` | B, E | | Report | PASS | |

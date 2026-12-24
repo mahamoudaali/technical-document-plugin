@@ -34,7 +34,7 @@ Loading takes 10 to 30 seconds. Closing the tab deletes everything. The links us
 | Twelve originals through import, editor, publication and download, Chromium 159 | 51 of 51 checks | PASS |
 | Refusals, cancel, retry, lost connection, Chromium 159 | 19 of 19 checks | PASS |
 | Headings and text on the twelve originals | Precision, recall and levels 1.00; words 99.19 % or more | PASS |
-| Headings on documents never seen before | Precision 0.44 and 0.71, recall 0.57 and 0.54 | FAIL |
+| Headings on documents never seen before | Last two rounds: precision 0.44 and 1.00, recall 0.57 and 0.80, levels 0.24 and 0.74 | FAIL |
 | Firefox 162 with the originals | 51 of 51, earlier today; not repeated after the last Word fix. CI repeats it with invented files | PASS |
 | Safari 27.2 on macOS, invented files ([CI run](https://github.com/mahamoudaali/technical-document-plugin/actions/jobs/159502847284)) | 51 of 51 checks. The earlier failures came from the test, which did not wait for the page to load | PASS |
 | Safari with the file dialog, by a person | | NOT TESTED |

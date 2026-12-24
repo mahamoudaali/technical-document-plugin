@@ -34,7 +34,7 @@ The contents list is not stored. It is made from the headings each time, so a co
 
 Title, version, date and identifier are proposals from the first page. The dates of the PDF file itself are shown but not used, because they say when the file was saved, not when the document was approved.
 
-**Concept: overfitting.** The rules were written while looking at twelve documents and score 100 % on them. On new documents they found a little over half of the headings. A pupil who learned the answers to last year's exam has the same problem. That is why unseen documents were used as a test (a *holdout*), why the figures are published and why the tuning stopped. More rules for the same files would raise the score, not the quality.
+**Concept: overfitting.** The rules were written while looking at twelve documents and score 100 % on them. On new documents they found 57 % of the headings in one round and 80 % in the next. A pupil who learned the answers to last year's exam has the same problem. That is why unseen documents were used as a test (a *holdout*), why the figures are published and why the tuning stopped. More rules for the same files would raise the score, not the quality.
 
 ## 4. Versions
 
@@ -86,14 +86,14 @@ They need: PHP and WordPress plugins; JavaScript for the PDF part. First day: [r
 
 **Quality**
 
-8. *How accurate is it?* Text: at least 99 % of the words in every tested document. Headings: all of them on the twelve test documents, and a little over half on new ones.
+8. *How accurate is it?* Text: at least 99 % of the words in every tested document. Headings: all of them on the twelve test documents, and 57 and 80 % in the last two rounds on new ones.
 9. *So the 100 % was misleading?* On its own, yes. It shows that the rules fit the documents they were written for. The second figure is the honest one, and both are in the report.
 10. *Why did you stop improving?* Each fix helped the documents that caused it and hardly helped new ones. Word files with proper heading styles would help more than any rule.
 11. *What must an editor always check?* Headings, tables, version, date and the document it replaces. The checklist has one page.
 12. *Which files work best?* Word files with heading styles, then numbered PDF documents. Brochures, slides and forms need the most correction.
 13. *Can it read scans?* No. It refuses them with an explanation. Text recognition must be run first.
 14. *How do you know no text is lost?* The words of the page are counted against the words of the file, read by a different library. The editor sees the share for every import.
-15. *Did you test with real documents?* Yes: twelve supplied documents and seventeen official ones it had never seen. They are not in the public repository. All were published with an identical download.
+15. *Did you test with real documents?* Yes: twelve supplied documents and nineteen official ones it had never seen. They are not in the public repository. All were published with an identical download.
 
 **Architecture**
 

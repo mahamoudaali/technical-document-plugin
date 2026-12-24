@@ -258,7 +258,7 @@ There is no PHP library. Integration points: the Documents post type and its tax
 
 | Item | Effect | Direction |
 | --- | --- | --- |
-| Heading detection on unseen documents: precision 0.44 to 0.71, recall 0.54 to 0.57 | Editors correct headings by hand | Ask for Word files with heading styles; better authoring brings more than better guessing |
+| Heading detection on unseen documents: precision 0.44 and 1.00, recall 0.57 and 0.80 in the last two rounds | Editors correct headings by hand | Ask for Word files with heading styles; better authoring brings more than better guessing |
 | Imports belong to any person with the import right until [PR 13](https://github.com/mahamoudaali/technical-document-plugin/pull/13) is merged | A colleague with that right can see or cancel a job | Merge PR 13 first |
 | `Docx/Reader.php` has 1,544 lines | Slow to learn | Split by element (tables, notes, pictures) when next changed; 115 tests protect it |
 | Rules exist twice, in JavaScript for PDF and PHP for Word | A change may need both | Shared test cases before any merge of the two |

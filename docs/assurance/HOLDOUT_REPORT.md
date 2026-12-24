@@ -26,11 +26,11 @@ The expected results were written by the same AI assistant that wrote the parser
 | Same files after fixes (no longer independent) | 1d2f2d3 | S1, S2 | 0.87 | 1.00 | 1.00 | 99.9 % | 2/2 | – |
 | 3. Final holdout, frozen parser | 1d2f2d3 | F1–F6 | **0.44** | **0.57** | **0.24** | 99.8 % | 3/6 | **FAIL** |
 | Same files after the last fix (no longer independent) | 39e88c9 | F1–F6 | 0.44 | 0.57 | 0.71 | 99.8 % | 3/6 | – |
-| 4. Validation of the last fix | 39e88c9 | V1–V3 (Word only) | **0.71** | **0.54** | **1.00** | 100 % | 3/3 | **FAIL** |
+| 4. Validation of the last fix | 39e88c9 | W1–W5 (Word only) | **1.00** | **0.80** | **0.74** | 99.9 % | 2/5 | **FAIL** |
 
-Targets: precision and recall 0.95, levels 0.95, words 99 %. All 17 unseen files were also imported and published through the real plugin in Chromium: 17/17 published, 0 invalid blocks, only WordPress core blocks, 0 broken contents links, 17/17 downloads identical to the original, no script error, no external request.
+Targets: precision and recall 0.95, levels 0.95, words 99 %. All 19 unseen files were also imported and published through the real plugin in Chromium: 19/19 published, 0 invalid blocks, only WordPress core blocks, 0 broken contents links, 19/19 downloads identical to the original, no script error, no external request.
 
-The last fix (levels follow Word's own numbering when every heading has the same style) changed only the Word reader, so F1–F3 remain an independent result for PDF. V1–V3 confirm that the change does no harm; none of them happens to use that numbering pattern, so its benefit is shown only on F4 and F5.
+The last fix (levels follow Word's own numbering when every heading has the same style) changed only the Word reader, so F1–F3 remain an independent result for PDF. W5 uses that numbering pattern, and all 15 headings and levels are right. It comes from the same publisher's template family as F4 and F5, so it confirms the fix for that kind of file, not for every publisher.
 
 Raw results: [`evidence/holdout/`](evidence/holdout/).
 
@@ -43,8 +43,10 @@ Raw results: [`evidence/holdout/`](evidence/holdout/).
 | F1 (vacancy notice) | 3 of 5, two levels wrong | Mixed Greek and Latin letters in Roman numerals; headings that end with a colon |
 | F4, F5 (Word templates) | All 70 found; title missing | The title stands in a cover block without the Title style. Unnumbered appendix subheadings stay on the top level |
 | F6 (Word form) | 10 of 27 | Bold questions and lettered labels without numbering stay paragraphs; section titles inside form tables |
-| V1, V2 (Word) | 15 of 28 | Unnumbered capital-letter subheadings stay paragraphs |
-| V3 (Word checklist) | 5 counted wrong | Band titles of a large table are shown as headings. This reads well, but was not in the expected list written beforehand, so it counts as wrong |
+| W1 (Word form) | 13 of 19, seven levels wrong | Unnumbered questions stay paragraphs; a numbered list inside the instructions gets the top level. Similar to F6 (same publisher) |
+| W3 (Word note) | 2 of 5; title too long | Headings directly under the title are joined to it; a heading that ends with a colon stays a paragraph |
+| W4, W5 (Word) | All 20 found, all levels right; titles wrong or missing | The authority's name is joined to the title; a title on a cover page without the Title style is missed |
+| W2 (Word note) | No headings, and none expected | – |
 
 ## Known limits for editors and administrators
 
@@ -56,6 +58,7 @@ Raw results: [`evidence/holdout/`](evidence/holdout/).
 
 ## Corrections made openly
 
+- **A validation round was withdrawn.** On 24 December 2026 three Word files V1–V3 were first reported as unseen. A hash check while packing the handover showed that they are the new versions of acceptance documents 04, 05 and 06. The round was not independent. It scored 0.71 and 0.54 although the converter's output was the same that scores 1.00 against the supplied heading list: the two reference lists disagree about unnumbered capital-letter lines and table band titles. So a part of every score here depends on who writes the reference. The round was replaced by W1–W5. Every file was compared by hash and by vocabulary with all earlier files before the run.
 - The first file chosen as F1 was in English and was replaced before any run.
 - Three reference mistakes in rounds 1 and 2 (an accent, three full stops, a missing word in a title) were corrected; the first result was measured again with the corrected reference and both are kept.
 
@@ -77,8 +80,10 @@ Raw results: [`evidence/holdout/`](evidence/holdout/).
 | F4.docx | 17 | `6a5b963384145bda…` | https://dsa.cy/images/Toolkit/New/Politiki_Asfaleias_Pliroforion.docx |
 | F5.docx | 44 | `08e6fff25e446373…` | https://dsa.cy/images/Toolkit/New/Sxedio_Epixeirisiakis_Sinexeias.docx |
 | F6.docx | 5 | `9698a169feec098d…` | https://www.dpa.gr/sites/default/files/2020-12/AITIMA-PLIROFORIES%20GIA%20YPEFTHINOUS.docx |
-| V1.docx | 18 | `1f85909ab9c21191…` | https://greece20.gov.gr/ (form Δ1_Οδ.1, version 1.3) |
-| V2.docx | 8 | `83d1596d73600842…` | https://greece20.gov.gr/ (form Δ1_Ε7, version 1.2) |
-| V3.docx | 10 | `5191887e9b9a9a94…` | https://greece20.gov.gr/ (form Δ5_Ε3, version 1.4) |
+| W1.docx | 7 | `8e72b713ccb27d00…` | https://www.dpa.gr/sites/default/files/2020-12/PREVIOUS%20CONSULTATION%20REQUEST%20FORM_el.DOCX |
+| W2.docx | 1 | `af8f58111322ab02…` | https://www.publicprocurement.gov.cy/documents/7/Typoi_kritirion-Domi_Diagonismou.docx |
+| W3.docx | 1 | `d6e8ca2a061b00c8…` | https://www.publicprocurement.gov.cy/documents/8/ (roles of users of a contracting authority) |
+| W4.docx | 2 | `7a0be5356224de8d…` | https://dsa.cy/images/whistleblowing/Entypo-Anaphoras-EE-Parartema-A.docx |
+| W5.docx | 9 | `dc39c886275dfede…` | https://dsa.cy/images/Toolkit/New/Diadikasia_Elegxou_Apotelesmatikotitas_Metron.docx |
 
 The documents are public, but their redistribution has not been cleared, so they are not in this repository.

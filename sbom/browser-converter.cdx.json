@@ -1,0 +1,213 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:1261464a-a68e-46cf-bc7a-e2f713745a5b",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-24T12:34:46.028Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "tools": [
+      {
+        "vendor": "npm",
+        "name": "cli",
+        "version": "10.9.9"
+      }
+    ],
+    "component": {
+      "bom-ref": "tdp-browser-converter@1.0.0",
+      "type": "library",
+      "name": "browser-converter",
+      "version": "1.0.0",
+      "scope": "required",
+      "description": "Browser-side PDF to structured document converter for Technical Document Publisher, built on Mozilla PDF.js",
+      "purl": "pkg:npm/tdp-browser-converter@1.0.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": ""
+        },
+        {
+          "name": "cdx:npm:package:private",
+          "value": "true"
+        }
+      ],
+      "externalReferences": [],
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-2.0-or-later"
+          }
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "@napi-rs/canvas@1.2.1",
+      "type": "library",
+      "name": "@napi-rs/canvas",
+      "version": "1.2.1",
+      "scope": "optional",
+      "description": "Canvas for Node.js with skia backend",
+      "purl": "pkg:npm/%40napi-rs/canvas@1.2.1",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@napi-rs/canvas"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@napi-rs/canvas/-/canvas-1.2.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/Brooooooklyn/canvas.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/Brooooooklyn/canvas#readme"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/Brooooooklyn/canvas/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "75314960a8b8784f58afd1652e2ee137f43ed795559a99c0d47aca913cc642e5a2570e4c5812f6ade2d701a5d4304366ccac6d96a602b42a75348790ab1fae10"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@napi-rs/canvas-linux-x64-gnu@1.2.1",
+      "type": "library",
+      "name": "@napi-rs/canvas-linux-x64-gnu",
+      "version": "1.2.1",
+      "scope": "optional",
+      "description": "Canvas for Node.js with skia backend",
+      "purl": "pkg:npm/%40napi-rs/canvas-linux-x64-gnu@1.2.1",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@napi-rs/canvas-linux-x64-gnu"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@napi-rs/canvas-linux-x64-gnu/-/canvas-linux-x64-gnu-1.2.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/Brooooooklyn/canvas.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/Brooooooklyn/canvas#readme"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/Brooooooklyn/canvas/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d7fef2f18c79f3d3dc404f17baf73464b47012c8c0d45a277d5f995944b8b3ea7023a01ae62f951d4840bfea51d7af7603e9888ee687e45a47f3df8214ad0d9e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pdfjs-dist@6.5.438",
+      "type": "library",
+      "name": "pdfjs-dist",
+      "version": "6.5.438",
+      "scope": "required",
+      "description": "Generic build of Mozilla's PDF.js library.",
+      "purl": "pkg:npm/pdfjs-dist@6.5.438",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/pdfjs-dist"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/mozilla/pdf.js.git"
+        },
+        {
+          "type": "website",
+          "url": "https://mozilla.github.io/pdf.js/"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/mozilla/pdf.js/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "be0f0fc35c7e0052b2e00303be1b9697970e615f1debdf14a0400da0516173bf61a970e7650aa7397a31c371c6f74ed61ce8352583af2e13fbe7a6e875d171a4"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "tdp-browser-converter@1.0.0",
+      "dependsOn": [
+        "pdfjs-dist@6.5.438"
+      ]
+    },
+    {
+      "ref": "@napi-rs/canvas@1.2.1",
+      "dependsOn": [
+        "@napi-rs/canvas-linux-x64-gnu@1.2.1"
+      ]
+    },
+    {
+      "ref": "@napi-rs/canvas-linux-x64-gnu@1.2.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pdfjs-dist@6.5.438",
+      "dependsOn": [
+        "@napi-rs/canvas@1.2.1"
+      ]
+    }
+  ]
+}

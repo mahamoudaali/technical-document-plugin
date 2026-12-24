@@ -7,7 +7,7 @@ Install on a staging site first. For the release decision, use the [deployment c
 - WordPress 6.2 or later and PHP 8.0 or later with ZIP, DOM, XMLReader, mbstring and fileinfo. Enable an image editor such as GD.
 - A Documents post type with the block editor and REST API enabled. Configure the post type and taxonomies under **Settings → Technical Documents**.
 - A writable WordPress uploads directory and a separate directory for unpublished text, job output and diagnostics.
-- Python only for PDF conversion. A DOCX-only site can skip step 4.
+- Python only when PDF files are to be read on the server. The browser engine and Word files need none.
 
 ## 2. Configure storage
 
@@ -39,7 +39,16 @@ Alternatively, upload the ZIP under **Plugins → Add New → Upload Plugin**. O
 
 ## 4. Configure PDF conversion
 
-Choose one transport under **Settings → Technical Documents**.
+Choose an engine under **Settings → Technical Documents**. The same page shows whether PDF conversion works, by which engine, and whether an external service is involved.
+
+| Engine | Choose it when |
+| --- | --- |
+| Automatic | Default. Keeps an existing server converter and otherwise uses the browser. |
+| Browser (PDF.js) | No Python is available, or documents should be read on the editor's computer. See [PDF conversion in the browser](../engineering/BROWSER_PDF.md). |
+| Server (Python) | Conversion should run unattended, by WP-CLI, or with OCR. |
+| HTTP conversion service | The converter runs on another host that you operate. |
+
+For production, choose the engine explicitly. With a server engine selected, PDF import stops while that converter is down and does not fall back to the browser. The web server must send `.js` files as JavaScript and `.wasm` files unmodified. A Content-Security-Policy for the admin area needs `worker-src 'self'` and `script-src 'self' 'wasm-unsafe-eval'`.
 
 ### Local process
 

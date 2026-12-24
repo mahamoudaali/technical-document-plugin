@@ -1,5 +1,7 @@
 # Architecture
 
+> PDF files can also be read in the editor's browser. [PDF conversion in the browser](BROWSER_PDF.md) has the current diagram for all engines. The sections below describe the server engine.
+
 ## 1. The big picture
 ```
  admin / WP-CLI / REST            WordPress (PHP)                         Converter (Python, separate process)

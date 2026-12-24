@@ -9,13 +9,16 @@ Turn a DOCX or text-based PDF into an editable WordPress draft. Editors review t
 
 ## Try it in WordPress Playground
 
-[Launch the demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fmahamoudaali%2Ftechnical-document-plugin%2Fmain%2Ftests%2Fplayground%2Fblueprint.json) with synthetic documents. Four drafts and one deliberately empty document appear in **Recent imports**. Select `d06_greek.docx` from the Media Library to try a Greek import.
+- [Empty site](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fmahamoudaali%2Ftechnical-document-plugin%2Fmain%2Fblueprint.json): import your own Word or PDF file.
+- [Populated demonstration](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fmahamoudaali%2Ftechnical-document-plugin%2Fmain%2Fdemo%2Fblueprint.json): six invented documents with contents, version history and originals.
 
-The demo uses a temporary Documents post type. PDF conversion requires a Python service outside Playground.
+![A demonstration document in Playground](docs/images/playground-demo-document.png)
+
+Word files are read by WordPress and PDF files by the browser. No Python, account or outside service is involved. See the [Playground guide](docs/operations/PLAYGROUND.md).
 
 ## Install on staging
 
-Requires WordPress 6.2+, PHP 8.0+, a block-enabled Documents post type and private storage. See the [installation guide](docs/operations/INSTALLATION.md) for PHP extensions, filesystem permissions and optional PDF processing.
+Requires WordPress 6.2+, PHP 8.0+, a block-enabled Documents post type and private storage. See the [installation guide](docs/operations/INSTALLATION.md) for PHP extensions, filesystem permissions and the choice of [PDF engine](docs/engineering/BROWSER_PDF.md).
 
 From the repository root, build the ZIP and point WP-CLI at the target WordPress installation.
 
@@ -29,6 +32,8 @@ On multisite, include the target site's `--url` and activate per site. Resolve b
 
 ## Editorial workflow
 
+Step-by-step instructions for editors: [English and Greek](docs/operations/EDITOR_GUIDE.md).
+
 1. **Import.** Open **Documents → Import document**. Drop a file to match one editable current document by exact title and language. For a changed title, choose **Upload new version** beside the original document instead. Browsing and Media Library selection are also available.
 2. **Review.** Compare the draft with the original. Check tables, lists, images, footnotes and flagged content. The contents list follows saved heading blocks, using H2–H4 by default.
 3. **Publish.** Select **Publish as current version**. The old page moves into version history. WordPress selects up to 55 words from that edition or uses its excerpt. No AI account, per-document fee or external summary service is required.
@@ -41,7 +46,7 @@ Publishing a new revision keeps the earlier source file accessible. Confirm that
 
 | Area | Implementation |
 | --- | --- |
-| Ingestion | [Job queue](technical-document-publisher/includes/Jobs.php) · [DOCX reader](technical-document-publisher/includes/Docx/) · [PDF converter](technical-document-publisher/converter/) |
+| Ingestion | [Job queue](technical-document-publisher/includes/Jobs.php) · [DOCX reader](technical-document-publisher/includes/Docx/) · [PDF in the browser](browser-converter/src/) · [PDF on the server](technical-document-publisher/converter/) |
 | Editing | [Importer](technical-document-publisher/includes/Importer.php) · [Block compiler](technical-document-publisher/includes/BlockCompiler.php) |
 | Presentation | [Document template](technical-document-publisher/templates/single-technical-document.php) · [Contents](technical-document-publisher/includes/Toc.php) |
 | Publishing | [Version lifecycle](technical-document-publisher/includes/Lifecycle.php) · [Public URLs](technical-document-publisher/includes/Frontend.php) |

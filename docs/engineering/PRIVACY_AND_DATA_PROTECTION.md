@@ -18,7 +18,7 @@
 **Not collected:** IP addresses, user-agent strings, cookies, analytics, tracking, visitor data. The audit log stores a user ID, not a name or e-mail.
 
 ## Transfers and processors
-* Word conversion runs **inside PHP on the same server**. PDF conversion runs on the same server or on a converter service **you configure**; the plugin makes **no other outbound request** (the only others are a loopback self-test and the converter health check). **No third-party AI or cloud service is used**; document text is not sent outside your infrastructure unless you place the converter service elsewhere. If you do, that host is a processor/sub-processor and may be a third-country transfer — your decision.
+* Word conversion runs **inside PHP on the same server**. PDF conversion runs in the browser of the person importing the file, on the same server, or on a converter service **you configure**. The browser engine loads all its files from your site and returns the result only to your site; the plugin makes **no other outbound request** (the only others are a loopback self-test and the converter health check). **No third-party AI or cloud service is used**; document text is not sent outside your infrastructure unless you place the converter service elsewhere. If you do, that host is a processor/sub-processor and may be a third-country transfer — your decision.
 * Documents may contain personal data (names, contact details). Treat uploaded files accordingly: unpublished source files are in the Media Library in an unguessable folder but are **not access-controlled while the file URL is known** (see SECURITY.md, "What is and is not protected").
 
 ## Rights and erasure

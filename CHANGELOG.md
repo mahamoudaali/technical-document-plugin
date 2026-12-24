@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- PDF import in the browser with a bundled copy of PDF.js. It needs no Python, server process or outside service, and works in WordPress Playground.
+- Setting for the PDF engine (automatic, browser, server, HTTP service) with a status table.
+- Progress stages, cancel and "Try again" on the import screen, and a Greek translation of all admin texts.
+- Matching of editions by title, identifier, authority and text. Uncertain cases stay separate and are explained.
+- Identifier, issuing authority and file dates in the review box.
+- A populated Playground demonstration with invented documents.
+
+### Fixed
+
+- Word files whose title and headings are made by formatting now get a title, contents, version and identifier.
+- A table with header rows only no longer triggers a recovery warning in the editor.
+- Tables with five or more columns keep whole words and scroll sideways, also by keyboard.
+- A document without an official date is no longer given the import date in its details.
+
 ## 1.3.0-rc2
 
 - Match current documents by exact title and language, with a direct update action for renamed files.

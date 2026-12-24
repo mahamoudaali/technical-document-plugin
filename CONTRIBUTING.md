@@ -2,6 +2,29 @@
 
 Start from `main` and keep each pull request focused on a single change. Include the behaviour before and after the change, a regression test and any migration or rollback steps.
 
+## Branches and commits
+
+Name branches `<type>/<short-description>` in lower case with hyphens.
+
+| Prefix | Use |
+| --- | --- |
+| `feature/` | New behaviour |
+| `fix/` | Defect or security fix that is safe to discuss publicly |
+| `docs/` | Documentation only |
+| `chore/` | Tooling, dependencies and repository maintenance |
+| `release/` | Release preparation, for example `release/1.3.0` |
+
+Tool-generated names such as `claude/…` or `codex/…` should be renamed to this scheme before a pull request is opened. Dependabot keeps its own `dependabot/` prefix. Existing branches are not renamed.
+
+Write a short imperative commit subject that says what changes. Keep author and co-author trailers, including AI assistance, intact.
+
+## Pull requests
+
+- Open against `main`. Use a draft until it is ready for review.
+- All required checks must pass. Do not skip or disable a check to merge; fix it or record the decision in the pull request.
+- Close or update superseded pull requests and delete merged branches.
+- See [repository governance](docs/engineering/REPOSITORY_GOVERNANCE.md) for release and protection rules.
+
 ## Local checks
 
 Run the checks relevant to the files you changed from the repository root. See [test prerequisites](docs/README.md#reproduce-the-release-checks) and the [test workflow](.github/workflows/tests.yml) for dependencies.

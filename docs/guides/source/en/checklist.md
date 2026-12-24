@@ -12,6 +12,7 @@
 [ ] The title is complete and correct.
 [ ] The first and the last paragraph of every section are there.
 [ ] The outline matches the contents page of the original.
+[ ] PDF only: I compared every heading and its level, and ticked the confirmation.
 [ ] Tables have the right header row and the right numbers in each column.
 [ ] No page numbers or page footers are left in the text.
 [ ] Every picture that carries information has an alternative text.

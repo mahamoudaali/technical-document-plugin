@@ -31,6 +31,7 @@ If you cannot see **Documents** or **Import document**, your account does not ha
 3. Find the file on your computer and open it.
 4. Check that the file name appears in the frame.
 5. Select **Start import** (number 7).
+! The yellow box on this page reminds you to use the Word file if you have it.
 You can also drag one file from a folder and drop it in the frame (number 1).
 ! A dropped file is imported at once. Set the options before you drop it.
 A Word file is chosen in the same way:
@@ -61,7 +62,7 @@ Everything below the title is made of blocks: one for each heading, paragraph, l
 # Review the extracted information
 1. Select **Meta Boxes** at the bottom of the screen.
 2. Read **Document details and conversion review**.
-![07-details] The document details. Numbers 1 to 7 mark status, version, official publication date, comments, description, original file and the publish button. | Document details
+![07-details] The document details. Numbers 1 to 8 mark status, version, official publication date, comments, description, original file, the confirmation of the headings (PDF imports only) and the publish button. | Document details
 3. Check the **Version** (number 2). Correct it if it differs from the document.
 4. Enter the **Official publication date** (number 3).
 5. Write a short note in **Comments (publication table)** (number 4), for example "First publication".
@@ -103,6 +104,14 @@ Main sections are level 2 (H2). Sections inside them are level 3 (H3), and so on
 2. On the small toolbar above it, select the first button.
 3. Select **Paragraph**.
 
+## Confirm the headings (PDF imports only)
+A PDF import cannot be published before you confirm its headings. Word imports have no such step, but check their headings too.
+1. Compare every heading and its level with the original, and correct them.
+2. Select **Save draft**.
+3. Select **Meta Boxes** and find the yellow box **Check the headings of this PDF** (number 7 in the picture of section 6).
+4. Tick **I compared all headings and their levels with the original and corrected them.**
+! Tick it only when it is true. Your name and the time are recorded.
+
 # Check the contents list
 The contents list is built from the headings. You never write it yourself.
 1. Select **Save draft**.
@@ -127,7 +136,7 @@ Select **Save draft** often. To take back a change, press Ctrl+Z (on a Mac, Cmd+
 1. Go through the pre-publication checklist (a separate one-page document).
 2. Select **Save draft**.
 3. Select **Meta Boxes**.
-4. Select **Publish as current version** (number 7 in the picture of section 6).
+4. Select **Publish as current version** (number 8 in the picture of section 6). For a PDF import, the confirmation of the headings must be ticked.
 ! From this moment everyone can read the page and download the original file.
 5. Read the question and confirm.
 > The editor loads again, and the document is published.

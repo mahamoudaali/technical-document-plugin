@@ -15,6 +15,9 @@ final class Lifecycle {
 	public static function init() {
 		add_filter( 'wp_insert_post_data', array( __CLASS__, 'gate_publish' ), 10, 2 );
 		add_action( 'transition_post_status', array( __CLASS__, 'on_transition' ), 10, 3 );
+		add_action( 'rest_api_init', static function () {
+			add_filter( 'rest_pre_insert_' . Settings::cpt(), array( __CLASS__, 'gate_rest' ) );
+		} );
 	}
 
 	/* ---------- helpers ---------- */
@@ -125,12 +128,49 @@ final class Lifecycle {
 		return self::versions( $fam, $lang, 'superseded' );
 	}
 
+	/* ---------- review of PDF headings ---------- */
+	/** Headings read from a PDF are a proposal: a person confirms them before the first publication. */
+	public static function needs_heading_review( $post_id ) {
+		return self::is_managed( $post_id ) && 'docx' !== self::meta( $post_id, 'source_type' ) && 'draft' === self::meta( $post_id, 'lifecycle' )
+			&& ! self::meta( $post_id, 'published_gmt' ) && ! self::meta( $post_id, 'headings_reviewed' );
+	}
+
+	/** Record who confirmed the headings and when, or take the confirmation back. */
+	public static function set_heading_review( $post_id, $confirmed ) {
+		if ( ! $confirmed ) {
+			delete_post_meta( $post_id, self::M . 'headings_reviewed' );
+		} elseif ( self::needs_heading_review( $post_id ) ) {
+			update_post_meta( $post_id, self::M . 'headings_reviewed', array( 'user' => get_current_user_id(), 'gmt' => time() ) );
+			Audit::log( 'headings_reviewed', $post_id, array( 'user' => get_current_user_id() ) );
+		}
+	}
+
+	public static function heading_review_error() {
+		return new \WP_Error( 'tdpub_headings', __( 'This document comes from a PDF file. Check its headings, tick the confirmation under Document details and conversion review, and save the draft. Then publish it.', 'technical-document-publisher' ), array( 'status' => 409 ) );
+	}
+
+	/** The editor's own Publish button gets a readable answer; gate_publish() covers every other route. */
+	public static function gate_rest( $prepared ) {
+		if ( ! is_wp_error( $prepared ) && ! empty( $prepared->ID ) && in_array( $prepared->post_status ?? '', array( 'publish', 'future' ), true ) && self::needs_heading_review( $prepared->ID ) ) {
+			return self::heading_review_error();
+		}
+		return $prepared;
+	}
+
 	/* ---------- publish / supersede ---------- */
 	public static function gate_publish( $data, $postarr ) {
-		if ( 'publish' !== $data['post_status'] || self::$busy ) {
+		if ( ! in_array( $data['post_status'], array( 'publish', 'future' ), true ) || self::$busy ) {
 			return $data;
 		}
 		$id = (int) ( $postarr['ID'] ?? 0 );
+		if ( $id && self::needs_heading_review( $id ) ) {
+			$data['post_status'] = 'draft';
+			Audit::log( 'publish_denied', $id, array( 'user' => get_current_user_id(), 'reason' => 'headings' ) );
+			return $data;
+		}
+		if ( 'publish' !== $data['post_status'] ) {
+			return $data;
+		}
 		if ( $id && self::is_managed( $id ) && 'publish' !== get_post_status( $id ) && ! Caps::can_publish() && ! wp_doing_cron() ) {
 			$data['post_status'] = 'pending'; // not authorised for lifecycle transitions
 			Audit::log( 'publish_denied', $id, array( 'user' => get_current_user_id() ) );

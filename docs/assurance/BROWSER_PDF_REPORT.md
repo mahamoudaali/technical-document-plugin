@@ -44,14 +44,14 @@ Twelve Greek administrative documents: six procedures or forms, each in two edit
 | Screen reader by a person | | NOT TESTED |
 | Site running the Cyprus government theme, WPML | | NOT TESTED |
 
-Checks in one run: 51 of 51 with the twelve originals, 51 of 51 with the invented set, 19 of 19 for refusals and recovery.
+Checks in one run: 63 of 63 with the twelve originals (12 of them for the confirmation of PDF headings), 51 of 51 with the invented set before that step was added, 19 of 19 for refusals and recovery.
 
 ## Test suites
 
 | Suite | Result |
 | --- | --- |
 | Converter unit tests, lint, build matches source | 19 pass; clean; match |
-| `tests/wp/run_browser.php` (engine, tokens, hostile results, matching, dates, tables) | 77 pass |
+| `tests/wp/run_browser.php` (engine, tokens, hostile results, matching, dates, tables, confirmation of headings) | 88 pass |
 | `tests/wp/run_rc2.php`, `run_docx.php`, `tests/security/run.php` | 85, 63 and 45 pass |
 | `tests/wp/run.php` | 84 pass. Seven of these failed before, here and on `main`; see below |
 | Word reader, Python converter, import screen | 111 pass; 31 pass and 1 skipped; 5 pass |

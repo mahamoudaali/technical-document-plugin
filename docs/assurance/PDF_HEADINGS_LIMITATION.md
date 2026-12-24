@@ -2,7 +2,15 @@
 
 24 December 2026, 1.3.0-rc3. Work on the heading rules has stopped. This page explains the limitation, its causes and the options. It starts no new work.
 
-**Decision.** A PDF import must not be used to create a contents list without a person checking every heading. For that purpose the status is **FAIL and release-blocking**. Text, tables, pictures, original files and version history from PDF are not affected. Word files have a separate, better result.
+**Decision for this release (24 December 2026).**
+
+- An editor must check and confirm the headings of every PDF import. The plugin enforces this: without the confirmation the document cannot be published or scheduled. The name and time are recorded.
+- For automated publishing, structured Word files with heading styles are preferred.
+- Better automatic headings from PDF are a [future enhancement](../engineering/FUTURE_ENHANCEMENTS.md). No more work on the heading rules in this release.
+
+The confirmation proves that a person took responsibility. It cannot prove that the check was careful.
+
+**Status.** A contents list from PDF without a check by a person is **FAIL and release-blocking**. The mandatory check keeps that use out of this release. Text, tables, pictures, original files and version history from PDF are not affected. Word files have a separate, better result.
 
 ## Readiness by file type
 
@@ -63,7 +71,7 @@ Effort is a planning estimate for one developer who knows the code, with tests a
 
 ## Recommendation
 
-1. **Now:** option A, and the existing check by an editor.
+1. **Now, decided:** option A, and the mandatory confirmation by an editor. This is the simple half of option B. It does not look for heading tags.
 2. **If automatic contents lists from PDF are required:** G, then B and C, about 15 to 22 days. This makes the function safe even when recognition is weak.
 3. **Only if legal texts are common:** add D.
 4. **Do not** start with more rules, and do not buy a model before G exists.

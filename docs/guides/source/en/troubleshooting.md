@@ -21,6 +21,8 @@
 | Check the version number and the current document. | Someone published in the meantime, or the number is in use. Read the lines at the top of the details and correct the version. |
 | A published document has the same title but very different text. | Decide whether it is an edition of that document. Choose it in the list, or keep it separate. |
 | This page is a picture without selectable text. | The text of that page is not in the draft. Add it by hand. |
+| First compare the headings with the original and tick the confirmation above. | The document comes from a PDF. Follow section 7 of the guide, tick the box and publish. |
+| You have changes that are not saved. | Select **Save draft**, then publish. |
 # Questions
 ## Can visitors see my draft?
 No. A draft is visible only to signed-in staff who may edit it.

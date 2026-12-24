@@ -271,6 +271,46 @@ $html  = ( new TechDocPublisher\BlockCompiler() )->compile( array( 'footnotes' =
 $html  = is_array( $html ) ? implode( "\n", array_filter( $html, 'is_string' ) ) : $html;
 t( 'TAB-1', 'a table with header rows only has body rows, as the editor requires', false === strpos( $html, '<tbody></tbody>' ) && 1 === substr_count( $html, '<thead>' ), $html );
 t( 'TAB-2', 'a table with many columns follows its content', 1 === substr_count( $html, '{"hasFixedLayout":false}' ) && 1 === substr_count( $html, 'has-fixed-layout' ), $html );
+
+/* ---------- a person confirms the headings of a PDF before its first publication ---------- */
+$hj = $go( 'Heading Plan', '1.0', 'hr1', $A );
+$hp = (int) $hj['post_id'];
+$hr = static function ( $route, array $body ) {
+	$q = new WP_REST_Request( 'POST', $route );
+	$q->set_header( 'content-type', 'application/json' );
+	$q->set_body( wp_json_encode( $body ) );
+	return rest_do_request( $q );
+};
+$r = $hr( "/tdpub/v1/documents/$hp/publish", array() );
+t( 'HEAD-1', 'the publish button route refuses a PDF draft without confirmed headings', 409 === $r->get_status() && 'tdpub_headings' === $r->as_error()->get_error_code() && 'draft' === get_post_status( $hp ), $r->get_data() );
+$r = $hr( "/tdpub/v1/documents/$hp/publish", array( 'headings_checked' => false ) );
+t( 'HEAD-2', 'an unticked box does not count', 409 === $r->get_status() && 'draft' === get_post_status( $hp ), $r->get_data() );
+$base = rest_get_route_for_post_type_items( Settings::cpt() );
+foreach ( array( 'publish', 'future' ) as $st ) {
+	$r = $hr( "$base/$hp", array( 'status' => $st, 'date' => '2031-01-01T10:00:00' ) );
+	t( "HEAD-3-$st", 'the Publish button of WordPress is refused with an explanation', 409 === $r->get_status() && 'draft' === get_post_status( $hp ), $r->get_data() );
+	wp_update_post( array( 'ID' => $hp, 'post_status' => $st, 'post_date' => '2031-01-01 10:00:00', 'post_date_gmt' => '2031-01-01 10:00:00', 'edit_date' => true ) );
+	clean_post_cache( $hp );
+	t( "HEAD-4-$st", 'quick edit, bulk edit and scheduling keep the draft', 'draft' === get_post_status( $hp ), get_post_status( $hp ) );
+}
+wp_update_post( array( 'ID' => $hp, 'post_date' => current_time( 'mysql' ), 'post_date_gmt' => current_time( 'mysql', true ), 'edit_date' => true ) ); // a date in the future would schedule it below
+$r = $hr( "$base/$hp", array( 'meta' => array( '_tdpub_headings_reviewed' => 1 ) ) );
+t( 'HEAD-5', 'the confirmation cannot be written through the general WordPress interface', Lifecycle::needs_heading_review( $hp ), $r->get_status() );
+wp_set_current_user( $other );
+$r = $hr( "/tdpub/v1/documents/$hp/publish", array( 'headings_checked' => true ) );
+t( 'HEAD-6', 'a person without the right to publish cannot confirm by that route', in_array( $r->get_status(), array( 401, 403 ), true ) && Lifecycle::needs_heading_review( $hp ), $r->get_status() );
+wp_set_current_user( $admin );
+$r   = $hr( "/tdpub/v1/documents/$hp/publish", array( 'headings_checked' => true ) );
+$who = Lifecycle::meta( $hp, 'headings_reviewed' );
+t( 'HEAD-7', 'with the confirmation it is published, and the person and time are recorded', 200 === $r->get_status() && 'publish' === get_post_status( $hp ) && get_current_user_id() === $who['user'] && $who['gmt'] > time() - 60, $r->get_data() );
+wp_update_post( array( 'ID' => $hp, 'post_status' => 'draft' ) );
+wp_update_post( array( 'ID' => $hp, 'post_status' => 'publish' ) );
+clean_post_cache( $hp );
+t( 'HEAD-8', 'a published document can be withdrawn and published again without a new confirmation', 'publish' === get_post_status( $hp ), get_post_status( $hp ) );
+$hw = $go( 'Word Plan', '1.0', 'hr2', $B );
+update_post_meta( $hw['post_id'], '_tdpub_source_type', 'docx' );
+$r = $hr( "/tdpub/v1/documents/{$hw['post_id']}/publish", array() );
+t( 'HEAD-9', 'a Word import needs no confirmation', 200 === $r->get_status(), $r->get_data() );
 wipe();
 wp_delete_user( $other );
 delete_option( Settings::OPT );

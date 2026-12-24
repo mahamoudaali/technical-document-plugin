@@ -180,8 +180,14 @@ final class Rest {
 	}
 
 	public static function publish( \WP_REST_Request $r ) {
-		$res = Lifecycle::publish_version( (int) $r['id'] );
-		return is_wp_error( $res ) ? $res : $res;
+		$id = (int) $r['id'];
+		if ( true === $r->get_param( 'headings_checked' ) ) {
+			Lifecycle::set_heading_review( $id, true );
+		}
+		if ( Lifecycle::needs_heading_review( $id ) ) {
+			return Lifecycle::heading_review_error();
+		}
+		return Lifecycle::publish_version( $id );
 	}
 
 	public static function versions( \WP_REST_Request $r ) {

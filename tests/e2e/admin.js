@@ -33,6 +33,8 @@ const phpErr = t => /(Warning|Notice|Deprecated|Fatal error|Parse error):/.test(
   const dlg = p.locator('.components-modal__header button[aria-label=Close], .components-guide button[aria-label=Close]'); if (await dlg.count()) await dlg.first().click().catch(() => {});
   await p.evaluate(() => { const t = document.querySelector('.edit-post-meta-boxes-main__presenter button'); if (t.getAttribute('aria-expanded') === 'false') t.click(); }); await p.waitForTimeout(800);
   const box = p.locator('#tdpub'); await box.waitFor({ timeout: 20000 }); ok('metabox present with review section', /Conversion review/.test(await box.innerText()));
+  await p.click('#tdp-publish'); ok('PDF: publishing without confirmed headings is refused and the box gets focus', /compare the headings/.test(await p.textContent('#tdp-publish-status')) && await p.evaluate(() => document.activeElement.id === 'tdp-headings'));
+  await p.check('#tdp-headings');
   p.once('dialog', d => d.accept()); await p.click('#tdp-publish');
   await p.waitForFunction(() => /Published as the current/.test(document.getElementById('tdp-publish-status')?.textContent || '') || !document.getElementById('tdp-publish'), null, { timeout: 30000 }).catch(() => {});
   await p.waitForTimeout(1500);

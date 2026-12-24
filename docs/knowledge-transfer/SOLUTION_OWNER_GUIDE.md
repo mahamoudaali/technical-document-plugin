@@ -86,7 +86,7 @@ They need: PHP and WordPress plugins; JavaScript for the PDF part. First day: [r
 
 **Quality**
 
-8. *How accurate is it?* Text: at least 99 % of the words in every tested document. Headings in new Word files: 80 % found, no false ones. Headings in new PDF files: 17 % found, and most marked lines were wrong. So the contents list from a PDF is a proposal, and this function is blocked for release.
+8. *How accurate is it?* Text: at least 99 % of the words in every tested document. Headings in new Word files: 80 % found, no false ones. Headings in new PDF files: 17 % found, and most marked lines were wrong. So the contents list from a PDF is a proposal. The plugin refuses to publish a PDF import until an editor confirms its headings.
 9. *So the 100 % was misleading?* On its own, yes. It shows that the rules fit the documents they were written for. The second figure is the honest one, and both are in the report.
 10. *Why did you stop improving?* Each rule helped the documents that caused it and hardly helped new ones. A better way needs an independent test set first. [Causes, options and effort](../assurance/PDF_HEADINGS_LIMITATION.md).
 11. *What must an editor always check?* Headings, tables, version, date and the document it replaces. The checklist has one page.

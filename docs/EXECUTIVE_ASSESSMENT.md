@@ -4,7 +4,7 @@ Technical Document Publisher 1.3.0-rc3, 24 December 2026.
 
 **The plugin is ready to be demonstrated and to start user acceptance testing. It is not ready for production.** It turns Word and PDF files into WordPress pages, keeps the text and the original, and manages editions safely.
 
-**One function is blocked: an automatic contents list from PDF files.** In the last independent test the tool found 17 % of the headings in new PDF files, and only 9 % of the lines it marked were headings. Causes, options and effort: [PDF headings](assurance/PDF_HEADINGS_LIMITATION.md).
+**One function is blocked: an automatic contents list from PDF files.** In the last independent test the tool found 17 % of the headings in new PDF files, and only 9 % of the lines it marked were headings. **Decision for this release:** the plugin refuses to publish a PDF import until an editor has confirmed its headings, and Word files with heading styles are preferred. Better PDF recognition is a [future enhancement](engineering/FUTURE_ENHANCEMENTS.md). Causes, options and effort: [PDF headings](assurance/PDF_HEADINGS_LIMITATION.md).
 
 ## Readiness by file type
 
@@ -21,7 +21,7 @@ Technical Document Publisher 1.3.0-rc3, 24 December 2026.
 | Area | Status | Reason |
 | --- | --- | --- |
 | Functions | PARTIAL | All twelve supplied documents and nineteen unseen ones were imported and published with identical originals. Headings miss the target of 95 % for both file types, and by far for PDF (table above) |
-| Engineering quality | PASS | 354 automated checks in WordPress and 176 outside it pass, and the browser tests pass, the package can be rebuilt byte for byte, design and decisions are written down. No independent review yet |
+| Engineering quality | PASS | 365 automated checks in WordPress and 176 outside it pass, and the browser tests pass, the package can be rebuilt byte for byte, design and decisions are written down. No independent review yet |
 | Security | PARTIAL | No open finding in the plugin's own code. Imports now belong to their owner (PR 13 is merged). One point is open: an optional Python part has a known vulnerability without a released fix |
 | Accessibility | PARTIAL | No automated finding against WCAG 2.2 AA on public pages. No test by people. No conformance is claimed |
 | Demonstration | PASS | Two public links, tested today from fresh browsers, a ten-minute script and an offline copy |
@@ -31,7 +31,7 @@ Technical Document Publisher 1.3.0-rc3, 24 December 2026.
 
 ## What must happen before production
 
-1. Decide how contents lists from PDF files are made ([options](assurance/PDF_HEADINGS_LIMITATION.md#options)). Until then an editor sets the headings.
+1. Have an independent person review PR 17 before it is merged.
 2. Run the staging plan on the real theme and hosting.
 3. Test with a screen reader and keyboard, by people.
 4. Let editors process ten real documents and accept the effort for correcting headings.
@@ -46,6 +46,6 @@ Details, impact, action, owner role and acceptance criteria for each open issue:
 | --- | --- |
 | Start acceptance testing now? | Yes, with real editors and public documents only |
 | Accept manual checking of headings in Word files? | Yes. Few corrections are expected when heading styles are used |
-| Contents lists from PDF files? | Use Word or a PDF with heading tags where possible. Fund an independent test set, a trust gate and a review screen (about 15 to 22 developer days) only if automatic lists from PDF are required |
+| Contents lists from PDF files? | **Decided:** mandatory check by an editor. Fund the [future enhancement](engineering/FUTURE_ENHANCEMENTS.md) (about 15 to 22 developer days) only if automatic lists from PDF are required |
 | Require heading styles in new Word documents? | Yes. It improves the result more than further development |
 | Add an approval step before publication (PR 15)? | Decide after the acceptance test. It changes who may publish |

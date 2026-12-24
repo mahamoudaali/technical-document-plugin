@@ -99,7 +99,13 @@ async function reviewAndPublish( p, edit, publish = true ) {
 	if ( publish ) {
 		await p.waitForSelector( '#tdp-publish', { state: 'attached' } );
 		const reload = p.waitForEvent( 'load' );
-		await p.evaluate( () => document.getElementById( 'tdp-publish' ).click() );
+		// Publication of a PDF import needs the confirmation of its headings; a Word import has no such box.
+		editor.refused = await p.evaluate( () => {
+			const box = document.getElementById( 'tdp-headings' ), before = box && ( document.getElementById( 'tdp-publish' ).click(), document.getElementById( 'tdp-publish-status' ).textContent );
+			if ( box ) { box.checked = true; }
+			document.getElementById( 'tdp-publish' ).click();
+			return before;
+		} );
 		await reload.catch( () => {} );
 	}
 	return editor;
@@ -137,6 +143,7 @@ async function family( admin, visitor, d ) {
 	const one = async ( file, version ) => {
 		const r = await submit( p, file );
 		const e = r.edit && r.ok ? await reviewAndPublish( p, r.edit ) : null;
+		check( 'H1', `${ n } ${ version }: publishing a PDF import without confirmed headings is refused; a Word import has no such step`, e && ( /\.pdf$/i.test( file ) ? /compare the headings/.test( e.refused ) : null === e.refused ), e?.refused );
 		check( `${ version === d.oldVersion ? 'A' : 'B' }1`, `${ n } ${ version }: draft created, opens in the editor without repair, only native blocks`, r.ok && e.status === 'draft' && ! e.invalid.length && ! e.foreign.length, { r, e } );
 		return { file: path.basename( file ), version, ms: r.ms, mainThreadBlockedMs: r.blocked, stages: r.stages, blocks: e?.blocks, post: r.edit && postId( r.edit ) };
 	};

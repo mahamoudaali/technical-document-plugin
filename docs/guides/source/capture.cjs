@@ -94,6 +94,9 @@ fs.mkdirSync( out, { recursive: true } );
 	async function publish() {
 		await openBox();
 		const reload = p.waitForEvent( 'load' );
+		if ( await q( '#tdp-headings' ).count() ) {
+			await q( '#tdp-headings' ).check();
+		}
 		await q( '#tdp-publish' ).click();
 		await reload;
 		await p.waitForFunction( () => window.wp?.data?.select( 'core/block-editor' )?.getBlocks().length > 0 );
@@ -144,7 +147,7 @@ fs.mkdirSync( out, { recursive: true } );
 	await p.fill( 'input[name=tdpub_pub_date]', el ? '2025-03-03' : '2025-02-12' );
 	await p.fill( 'input[name=tdpub_comments]', el ? 'Πρώτη δημοσίευση' : 'First publication' );
 	const field = ( n ) => q( `#tdpub [name=${ n }]` );
-	await shot( '07-details', [ q( '#tdpub .postbox-header' ), q( '#tdp-publish' ), field( 'tdpub_comments' ) ], [ q( '#tdpub .tdpub-admin > p' ).first(), field( 'tdpub_version' ), field( 'tdpub_pub_date' ), field( 'tdpub_comments' ), field( 'tdpub_description' ), q( '#tdpub code' ).locator( 'xpath=..' ).locator( 'a' ), q( '#tdp-publish' ) ], { pad: 30 } );
+	await shot( '07-details', [ q( '#tdpub .postbox-header' ), q( '#tdp-publish' ), field( 'tdpub_comments' ) ], [ q( '#tdpub .tdpub-admin > p' ).first(), field( 'tdpub_version' ), field( 'tdpub_pub_date' ), field( 'tdpub_comments' ), field( 'tdpub_description' ), q( '#tdpub code' ).locator( 'xpath=..' ).locator( 'a' ), q( '#tdp-headings' ).locator( 'xpath=..' ), q( '#tdp-publish' ) ], { pad: 30 } );
 	const review = q( '#tdpub h3' );
 	await shot( '08-review', [ review.first(), q( '#tdpub .tdp-flags, #tdpub details[open]' ).last(), q( '#tdpub details[open]' ).last() ], [ review.first().locator( 'xpath=following-sibling::p[1]' ), q( '#tdpub details[open] table' ), ...( await q( '#tdpub .tdp-flags' ).count() ? [ q( '#tdpub .tdp-flags' ) ] : [] ) ], { pad: 30 } );
 	await normal();

@@ -9,7 +9,8 @@
 6. Correct text, tables and pictures. Select **Save draft**.
 7. Select **Meta Boxes**. Check version, official publication date and comments. Save again.
 8. In the list **Documents**, select **Preview** under the draft. Test the contents list.
-9. Select **Publish as current version** and confirm.
+9. PDF only: tick the confirmation of the headings.
+10. Select **Publish as current version** and confirm.
 # Publish a new edition
 1. Select **Documents**. Move the mouse over the published document.
 2. Select **Upload new version** and import the new file.

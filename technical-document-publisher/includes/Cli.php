@@ -44,12 +44,19 @@ final class Cli {
 	 *
 	 * ## OPTIONS
 	 * <post_id>
+	 *
+	 * [--headings-checked]
+	 * : Confirm that a person compared the headings of a PDF import with the original.
 	 */
-	public function publish( $args ) {
+	public function publish( $args, $assoc = array() ) {
 		if ( ! Caps::can_publish() ) {
 			\WP_CLI::error( 'Run with --user=<administrator>.' );
 		}
-		$r = Lifecycle::publish_version( (int) $args[0] );
+		$id = (int) $args[0];
+		if ( ! empty( $assoc['headings-checked'] ) ) {
+			Lifecycle::set_heading_review( $id, true );
+		}
+		$r = Lifecycle::needs_heading_review( $id ) ? Lifecycle::heading_review_error() : Lifecycle::publish_version( $id );
 		is_wp_error( $r ) ? \WP_CLI::error( $r->get_error_message() ) : \WP_CLI::success( wp_json_encode( $r ) );
 	}
 

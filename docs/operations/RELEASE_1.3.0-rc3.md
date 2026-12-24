@@ -4,8 +4,8 @@
 
 | Item | Value |
 | --- | --- |
-| Package | `technical-document-publisher.zip`, 2825091 bytes, built with `bash tools/build.sh` |
-| SHA-256 | `d62f55b3c4a6d84ba009e34ed781665a7c6fcf851a279c619efb23166f59fb59` |
+| Package | `technical-document-publisher.zip`, 2828632 bytes, built with `bash tools/build.sh` |
+| SHA-256 | `67aaf1dd714242206b26ff81273377d19126c983a4984f9c59628c0708fe8439` |
 | Requires | WordPress 6.2, PHP 8.0. Tested on WordPress 7.2 with PHP 8.3 |
 | Software list | [sbom/](../../sbom/) (CycloneDX), [notices](../../THIRD_PARTY_NOTICES.md) |
 | Changes | [CHANGELOG](../../CHANGELOG.md) |
@@ -29,9 +29,9 @@ Loading takes 10 to 30 seconds. Closing the tab deletes everything. The links us
 
 | Check | Result | Status |
 | --- | --- | --- |
-| WordPress suites `run`, `run_rc2`, `run_docx`, `run_browser`, `security` | 84, 85, 63, 77 and 45 pass, 0 fail | PASS |
+| WordPress suites `run`, `run_rc2`, `run_docx`, `run_browser`, `security` | 84, 85, 63, 88 and 45 pass, 0 fail | PASS |
 | Word reader; browser converter; Python converter; import screen | 115, 20, 36 (3 skipped) and 5 pass, 0 fail | PASS |
-| Twelve originals through import, editor, publication and download, Chromium 159 | 51 of 51 checks | PASS |
+| Twelve originals through import, editor, publication and download, with the confirmation of PDF headings, Chromium 159 | 63 of 63 checks | PASS |
 | Refusals, cancel, retry, lost connection, Chromium 159 | 19 of 19 checks | PASS |
 | Headings and text on the twelve originals | Precision, recall and levels 1.00; words 99.19 % or more | PASS |
 | Headings on new **Word** files, last independent round | Precision 1.00, recall 0.80, levels 0.74 | FAIL |
@@ -39,11 +39,18 @@ Loading takes 10 to 30 seconds. Closing the tab deletes everything. The links us
 | Firefox 162 with the originals | 51 of 51, earlier today; not repeated after the last Word fix. CI repeats it with invented files | PASS |
 | Safari 27.2 on macOS, invented files ([CI run](https://github.com/mahamoudaali/technical-document-plugin/actions/jobs/159502847284)) | 51 of 51 checks. The earlier failures came from the test, which did not wait for the page to load | PASS |
 | Safari with the file dialog, by a person | | NOT TESTED |
-| Older browser suites, Chromium 159: responsive and accessibility, public pages, admin accessibility, admin journey | 166, 32, 16 and 15 pass, 0 fail | PASS |
+| Older browser suites, Chromium 159: responsive and accessibility, public pages, admin accessibility, admin journey | 166, 32, 16 and 16 pass, 0 fail | PASS |
 | PHP security rules, ESLint, npm audit | No findings | PASS |
 | pip-audit | Pillow 13.0.0, CVE-2026-137940 | FAIL |
 
 The browser tests put the file into the form by program. Nobody has clicked through the file dialog of each browser by hand.
+
+## Important: PDF and Word files
+
+- **Use the Word file if you have it**, with heading styles. It is the preferred source for automated publishing.
+- **PDF: an editor must check every heading.** Many can be wrong or missing. The plugin refuses to publish or schedule a PDF import until an editor ticks "I compared all headings and their levels with the original and corrected them." The name and time are recorded.
+- The rule applies to the first publication of each PDF import, also through quick edit, the interface for programs and WP-CLI (`--headings-checked`). PDF drafts from earlier versions need the confirmation too. Published pages do not change.
+- Limits of the control: it records a statement, it does not measure the headings. Program code on the server that calls the publishing function directly is not stopped.
 
 ## Known issues and risks
 
@@ -51,7 +58,7 @@ Order: most important first. Owner is a role; the organisation names the person.
 
 | ID | Issue | Severity | Impact | Action | Owner | Done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| R-1 | **PDF: headings of new files are mostly wrong or missing.** Release-blocking for automatic contents lists | Critical for that function | Wrong contents list, poor navigation with a screen reader | An editor sets every heading. Choose an [option](../assurance/PDF_HEADINGS_LIMITATION.md#options) | Product owner | [Closing conditions](../assurance/PDF_HEADINGS_LIMITATION.md#when-the-blocker-can-be-closed) are met |
+| R-1 | **PDF: headings of new files are mostly wrong or missing.** Release-blocking for automatic contents lists | Critical for that function | Wrong contents list, poor navigation with a screen reader | **Controlled in this release:** publication is refused until an editor confirms the headings. Automatic recognition is a [future enhancement](../engineering/FUTURE_ENHANCEMENTS.md) | Product owner | [Closing conditions](../assurance/PDF_HEADINGS_LIMITATION.md#when-the-blocker-can-be-closed) are met |
 | R-1b | Word: about one heading in five is missed in new files, and levels can be wrong | High | Incomplete contents list | Editors check headings (guide, section 7). Authors use heading styles | Content owner | Editors process ten real documents and accept the effort |
 | R-2 | Closed: imports now belong to their owner (PR 13) | – | – | None | Plugin maintainer | Done: 45 of 45 security checks pass on the merged code |
 | R-3 | Not tested on the real theme, hosting and WPML | High | Layout, rights or storage may differ | [Staging plan](STAGING_DEPLOYMENT.md) | Infrastructure, web team | All staging tests have evidence |
@@ -69,7 +76,7 @@ Order: most important first. Owner is a role; the organisation names the person.
 
 [PR 13](https://github.com/mahamoudaali/technical-document-plugin/pull/13) was merged into `main` on 24 December 2026, and `main` was merged into this branch. Both had the same repair for restoring a withdrawn version, so one copy was kept. For the comment in the publication table the solution of PR 13 was kept.
 
-1. **[PR 17](https://github.com/mahamoudaali/technical-document-plugin/pull/17)** (this release): open, waits for review.
+1. **[PR 17](https://github.com/mahamoudaali/technical-document-plugin/pull/17)** (this release): open, waits for an independent review. Do not merge before that.
 2. **[PR 16](https://github.com/mahamoudaali/technical-document-plugin/pull/16)** (documentation): after PR 17. Correct the sentence that says PDF needs a Python service.
 3. **[PR 14](https://github.com/mahamoudaali/technical-document-plugin/pull/14)**: do not merge as it is. Its readiness check is replaced by the engine status here. Take over the matching of translations and the preview button in a new small change.
 4. **[PR 15](https://github.com/mahamoudaali/technical-document-plugin/pull/15)** (approval before publication): last. It changes who may publish, contradicts a tested withdrawal rule and has an open CodeQL finding. It needs a decision by the business owner and its own staging test.

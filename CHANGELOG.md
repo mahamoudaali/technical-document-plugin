@@ -7,6 +7,8 @@ Release notes, known issues and risks: [docs/operations/RELEASE_1.3.0-rc3.md](do
 ### Added
 
 - PDF import in the browser with a bundled copy of PDF.js. It needs no Python, server process or outside service, and works in WordPress Playground.
+- A PDF import can be published only after an editor confirms its headings. The import screen recommends the Word file.
+- Unsaved corrections in the editor stop the publication, so they cannot be lost.
 - Setting for the PDF engine (automatic, browser, server, HTTP service) with a status table.
 - Progress stages, cancel and "Try again" on the import screen, and a Greek translation of all admin texts.
 - Matching of editions by title, identifier, authority and text. Uncertain cases stay separate and are explained.
@@ -16,7 +18,7 @@ Release notes, known issues and risks: [docs/operations/RELEASE_1.3.0-rc3.md](do
 
 ### Known limitation
 
-- The automatic contents list from new PDF files is not reliable and is [release-blocking](docs/assurance/PDF_HEADINGS_LIMITATION.md). An editor must set the headings.
+- The automatic contents list from new PDF files is not reliable and is [release-blocking](docs/assurance/PDF_HEADINGS_LIMITATION.md). An editor must check them and confirm this. Improvement is a [future enhancement](docs/engineering/FUTURE_ENHANCEMENTS.md).
 
 ### Fixed
 

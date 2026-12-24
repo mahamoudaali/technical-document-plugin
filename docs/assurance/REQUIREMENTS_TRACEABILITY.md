@@ -13,6 +13,7 @@ Test names: **B** `tests/wp/run_browser.php`, **R** `tests/wp/run.php`, **R2** `
 | F-05a | Find headings, new Word files | Precision, recall and levels 0.95 | Same | Holdout | Check every import | 1.00 / 0.80 / 0.74 | FAIL | Editor completes the headings |
 | F-05b | Find headings, new PDF files | Precision, recall and levels 0.95 | Same | Holdout | Set headings by hand | 0.09 / 0.17 / 0.64 | FAIL | [Release-blocking](PDF_HEADINGS_LIMITATION.md) for automatic contents lists |
 | F-06 | Tables with header cells | Regular tables rebuilt, others kept as text with a warning | `tables.js`, `BlockCompiler::table` | C, W, B | UAT review | Report | PASS | Tables without lines stay text |
+| F-05c | PDF headings are confirmed by a person | No first publication without the confirmation; person and time recorded | `Lifecycle::needs_heading_review`, `gate_rest`, `gate_publish` | B, E | UAT headings | B: HEAD-1 to 9 | PASS | Records a statement, does not measure |
 | F-07 | Contents list | Every heading of levels 2 to 4 is linked | `Toc::render` | R, E | Preview | 0 broken links | PASS | |
 | F-08 | Title, version, date, identifier | Proposed, editor can change | `Importer`, `Matcher::remember` | B, E | UAT details | 12/12 titles and versions; 3/6 and 2/5 titles on unseen files | PARTIAL | Titles in cover blocks are missed |
 | F-09 | Match editions | Right family, never a guess | `Matcher::match` | B, E | UAT versions | 6/6 pairs | PASS | |
@@ -28,7 +29,7 @@ Test names: **B** `tests/wp/run_browser.php`, **R** `tests/wp/run.php`, **R2** `
 | F-19 | Demonstration in Playground | Empty and populated site work from a fresh browser | `blueprint.json`, `demo/` | CI populate | Open the links | [Release notes](../operations/RELEASE_1.3.0-rc3.md) | PASS | |
 | S-01 | Rights on every route | Refused without right and nonce | `Rest`, `Caps` | S | | S: 45 pass | PASS | |
 | S-02 | Import belongs to its owner | Others cannot see or change it | `Rest::owns`, `Jobs::recent` | S | | S: 45 pass | PASS | People who may edit others' content keep access |
-| S-03 | Browser result is untrusted | Hostile results refused or cleaned | `IrSanitizer::clean`, `Jobs::open_waiting` | B | | B: 77 pass | PASS | |
+| S-03 | Browser result is untrusted | Hostile results refused or cleaned | `IrSanitizer::clean`, `Jobs::open_waiting` | B | | B: 88 pass | PASS | |
 | S-04 | Hostile files | Bombs, traversal, scripts, macros refused | `Docx/Package.php`, `PdfPreflight` | W, D, S | | Suites | PASS | |
 | S-05 | No outside service by default | No request to another host | `PdfEngine::automatic` | E | | 0 requests | PASS | |
 | S-06 | No known vulnerable dependency | Audits clean | `constraints-*.txt` | npm audit, pip-audit | | pip-audit fails: Pillow 13.0.0, CVE-2026-137940 | BLOCKED | No fixed release exists yet |

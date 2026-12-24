@@ -258,7 +258,7 @@ There is no PHP library. Integration points: the Documents post type and its tax
 
 | Item | Effect | Direction |
 | --- | --- | --- |
-| PDF headings on new files: precision 0.09, recall 0.17 | **Release-blocking** for automatic contents lists; an editor sets the headings | [Root causes and options](../assurance/PDF_HEADINGS_LIMITATION.md) |
+| PDF headings on new files: precision 0.09, recall 0.17 | **Release-blocking** for automatic contents lists; publication is refused until an editor confirms the headings | [Root causes and options](../assurance/PDF_HEADINGS_LIMITATION.md) |
 | Word headings on new files: precision 1.00, recall 0.80 | Editors add missed headings | Heading styles in the source |
 | `Docx/Reader.php` has 1,544 lines | Slow to learn | Split by element (tables, notes, pictures) when next changed; 115 tests protect it |
 | Rules exist twice, in JavaScript for PDF and PHP for Word | A change may need both | Shared test cases before any merge of the two |

@@ -31,7 +31,7 @@ Run on the plugin code commit above, with AI assistance and no human witness.
 | Headings and levels of the twelve documents against the supplied list (Chromium) | 112/112. The rules were tuned on these files |
 | Import screen; Word reader | 5 and 115 pass |
 
-Run on the preceding code commit; only language headers, guides and notes changed since.
+Run on `79a4e0d` or just after it. Since then only the help block of `wp tdpub publish` (which made the command work), language files, guides and notes changed.
 
 | Check | Result |
 | --- | --- |

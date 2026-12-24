@@ -28,7 +28,7 @@
    "pluginData": {
     "resource": "git:directory",
     "url": "https://github.com/mahamoudaali/technical-document-plugin",
-    "ref": "fe6ce7e116ce42b66fff93c3cbb2d9729a35b3c3",
+    "ref": "e5b38836e9d41fd436e4b9223387498ad7a15024",
     "refType": "commit",
     "path": "technical-document-publisher"
    },

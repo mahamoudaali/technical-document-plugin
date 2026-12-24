@@ -4,9 +4,10 @@
   if (!C) return;
   const T = (key, fallback) => C.i18n[key] || fallback;
   async function api(path, opt = {}, retry = true) {
-    const response = await fetch(C.rest + path, {
+    // WordPress answers in the site language unless a request asks for the user's own.
+    const response = await fetch(C.rest + path + ((C.rest + path).includes('?') ? '&' : '?') + '_locale=user', {
       ...opt, credentials: 'same-origin', cache: 'no-store',
-      headers: { ...opt.headers, 'X-WP-Nonce': C.nonce }
+      headers: { Accept: 'application/json', ...opt.headers, 'X-WP-Nonce': C.nonce }
     });
     const data = await response.json().catch(() => null);
     if (response.status === 403 && data?.code === 'rest_cookie_invalid_nonce') {

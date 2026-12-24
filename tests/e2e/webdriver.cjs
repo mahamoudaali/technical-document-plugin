@@ -4,8 +4,12 @@
  *
  * One session with several windows, because Safari allows one session only. A visitor page is therefore opened in the signed-in
  * browser, and its status is asked for again without cookies. Requests cannot be intercepted, so only the families run.
+ *
+ * Safari 27.2 cannot read a file that safaridriver chose: even on an empty page it reports NotReadableError and sends an empty
+ * request. For Safari the page therefore builds the same file from its bytes. The file dialog of macOS stays untested.
  */
 const { spawn } = require( 'child_process' );
+const fs = require( 'fs' ), path = require( 'path' );
 const pause = ( ms ) => new Promise( ( ok ) => setTimeout( ok, ms ) );
 const ELEMENT = 'element-6066-11e4-a52e-4f735466cecf';
 
@@ -14,8 +18,8 @@ exports.launch = async ( name ) => {
 	const driver = spawn( process.env.WEBDRIVER || ( safari ? 'safaridriver' : 'geckodriver' ), safari ? [ '-p', String( port ) ] : [ '--port', String( port ) ], { stdio: 'ignore' } );
 	let failed;
 	driver.on( 'error', ( e ) => ( failed = e ) );
-	const call = async ( method, path, body ) => {
-		const r = await fetch( `http://127.0.0.1:${ port }${ path }`, { method, headers: { 'Content-Type': 'application/json' }, body: 'POST' === method ? JSON.stringify( body || {} ) : undefined } );
+	const call = async ( method, route, body ) => {
+		const r = await fetch( `http://127.0.0.1:${ port }${ route }`, { method, headers: { 'Content-Type': 'application/json' }, body: 'POST' === method ? JSON.stringify( body || {} ) : undefined } );
 		const { value } = await r.json();
 		if ( ! r.ok ) {
 			throw new Error( `${ value.error }: ${ value.message }`.slice( 0, 400 ) );
@@ -104,7 +108,12 @@ exports.launch = async ( name ) => {
 				await call( 'POST', `${ at }/element/${ e }/clear` );
 				await call( 'POST', `${ at }/element/${ e }/value`, { text } );
 			} ),
-			setInputFiles: ( s, file ) => step( handle, async () => call( 'POST', `${ at }/element/${ await page.element( s ) }/value`, { text: file } ) ),
+			setInputFiles: ( s, file ) => step( handle, async () => safari ? script( `( q, name, type, data ) => {
+				const input = document.querySelector( q ), list = new DataTransfer();
+				list.items.add( new File( [ Uint8Array.from( atob( data ), ( c ) => c.charCodeAt( 0 ) ) ], name, { type } ) );
+				input.files = list.files;
+				input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			}`, [ s, path.basename( file ), file.endsWith( '.pdf' ) ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', fs.readFileSync( file, 'base64' ) ] ) : call( 'POST', `${ at }/element/${ await page.element( s ) }/value`, { text: file } ) ),
 			close: () => step( handle, collect ), // the window stays; closing the session closes all
 		};
 		const open = page.goto;

@@ -8,12 +8,15 @@ Keep sensitive details out of public issues, pull requests and workflow logs. Us
 
 ## Version scope
 
-The stable release line is 1.2.x. Report regressions against 1.3.0-rc1 with the exact commit and any relevant converter version. The candidate still requires validation in its target environment.
+The stable release line is 1.2.x. Report regressions against 1.3.0-rc4 with the exact commit and any relevant converter version. The candidate still requires validation in its target environment.
 
 ## Deployment boundaries
 
 - Store unpublished intermediate text and diagnostics outside the web root.
-- A direct URL to a media attachment may remain accessible even when its parent is a draft. Verify storage policy before importing restricted content.
+- Uploaded Word and PDF files stay in private storage until a document that uses them is published, and return there when it is withdrawn, trashed or deleted. Their media records are private in the meantime.
+- Pictures taken from a document are kept in private storage and delivered after an access check, so only published documents show them to anonymous visitors. Deactivating the plugin puts pictures of published documents back into uploads. Files chosen from the Media Library are left where they were.
+- Publishing and scheduling need the plugin's publish right. A scheduled publication goes ahead only if the text is unchanged since an authorised person scheduled it.
+- Include private storage in backups. Set `TDPUB_PRIVATE_DIR` so that the path does not change when the site address does.
 - Superseded documents retain downloadable originals. Include them in retention and publication reviews.
 - Keep converter credentials outside the repository. Restrict access to the internal service and monitor dependency updates.
 

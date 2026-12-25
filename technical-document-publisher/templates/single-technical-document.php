@@ -52,6 +52,7 @@ while ( have_posts() ) :
 			<hr>
 			<p class="govcy-hint govcy-text-center"><?php echo esc_html( implode( ' | ', $details ) ); ?></p>
 			<hr>
+			<p class="tdpub-superseded" role="note"><strong><?php echo esc_html( Labels::get( 'superseded', $v['lang'] ) ); ?></strong><?php if ( $v['current_url'] ) : ?> <a href="<?php echo esc_url( $v['current_url'] ); ?>"><?php echo esc_html( Labels::get( 'view_current', $v['lang'] ) ); ?></a><?php endif; ?></p>
 			<?php if ( $summary ) : ?><p class="tdpub-summary"><?php echo esc_html( $summary ); ?></p><?php endif; ?>
 			<div class="tdpub-attachment govcy-bg-main-shade-3 govcy-p-2 govcy-rounded-3 govcy-mb-6">
 				<span class="tdpub-format" aria-hidden="true"><?php echo esc_html( $format ); ?></span>
@@ -60,7 +61,6 @@ while ( have_posts() ) :
 					<span class="govcy-attachment-type-text"><?php echo esc_html( $format . ( $v['pdf_size'] ? ', ' . $v['pdf_size'] : '' ) ); ?></span>
 				</div>
 			</div>
-			<?php if ( $v['current_url'] ) : ?><p><a href="<?php echo esc_url( $v['current_url'] ); ?>"><?php echo esc_html( Labels::get( 'view_current', $v['lang'] ) ); ?></a></p><?php endif; ?>
 		</div>
 	</article>
 <?php else : ?>

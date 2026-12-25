@@ -111,3 +111,6 @@
 .tdpub-format { border: 1px solid currentColor; padding: 1rem .35rem; font-size: .85rem; font-weight: 700; }
 .tdpub-attachment p { margin: 0; }
 .tdpub-attachment span { font-size: .95rem; }
+.tdpub__wide:focus-visible{outline:3px solid #1d70b8;outline-offset:2px}
+.tdpub__wide table{table-layout:auto;min-width:60rem}
+.tdpub .tdpub__body .tdpub__wide :is(th,td){overflow-wrap:normal;word-break:normal;hyphens:manual;font-size:1rem;line-height:1.45;vertical-align:top;text-align:left;padding:8px 10px}

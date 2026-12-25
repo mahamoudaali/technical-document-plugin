@@ -148,7 +148,48 @@ t('d09 properties title used (flagged), no-heading warning', j['stage'] == 'ok' 
 clean(out)
 j, out = run(F('d10_styles.docx')); ir = j.get('ir')
 t('d10 character style Strong is bold; Quote style is italic-free paragraph kept', j['stage'] == 'ok' and any(x['bold'] and x['text'] == 'character style bold' for b in blocks(ir, 'paragraph') for x in b['runs']) and any('A quote' in txt(b['runs']) for b in ir['blocks'] if 'runs' in b), j.get('message'))
+
+# ----------------------------------------------------------------------------- d11..d13 headings made by formatting only
+def outline(ir): return [(b['level'], txt(b['runs'])) for b in blocks(ir, 'heading')]
+def meta(ir, k): return (ir['metadata'].get(k) or {}).get('text')
+
+j, out = run(F('d11_visual_lettered.docx')); ir = j['ir']
+t('d11 two bold lines at the top become one title', meta(ir, 'title') == 'ΟΔΗΓΟΣ ΣΥΜΠΛΗΡΩΣΗΣ ΑΙΤΗΣΗΣ ΕΠΙΣΚΕΥΗΣ' and 'title_inferred' in flags(ir), ir['metadata'])
+t('d11 Greek lettered sections below numbered chapters; gaps in the letters are kept, Ι after Θ is a letter', outline(ir) == [(1, '1. Εισαγωγή'), (1, '2. Πεδία')] + [(2, x) for x in ('Α: Στοιχεία αιτούντος', 'Β: Στοιχεία κτιρίου', 'Ζ. Χρονοδιάγραμμα', 'Η. Κόστος', 'Θ: Δόσεις', 'Ι: Συνημμένα', 'Κ: Υπογραφή')], outline(ir))
+t('d11 other bold lines stay paragraphs and are pointed out', 'heading_possible' in flags(ir) and sum(txt(b['runs']) == 'Σύντομη έντονη γραμμή' for b in blocks(ir, 'paragraph')) == 7)
+t('d11 version and form number from the page footer', meta(ir, 'version') == '2.1' and meta(ir, 'identifier') == 'Χ9_Οδ.1', ir['metadata'])
+t('d11 nothing lost', ir['verification']['coverage'] == 1 and ir['verification']['extra_count'] == 0, ir['verification']); clean(out)
+
+j, out = run(F('d14_visual_under_plain_style.docx')); ir = j['ir']; h = outline(ir)
+t('d14 lettered sections go one level below a styled heading without a number', [x[1] for x in h] == ['Πεδία', 'Α. Πρώτο', 'Β. Δεύτερο'] and h[1][0] == h[2][0] == h[0][0] + 1, h); clean(out)
+
+j, out = run(F('d12_visual_form.docx')); ir = j['ir']
+t('d12 title on the page beats an old template name in the properties', meta(ir, 'title') == 'ΛΙΣΤΑ ΕΛΕΓΧΟΥ ΕΡΓΑΣΙΩΝ', ir['metadata'])
+t('d12 section rows of a form become headings, numbered form fields do not', outline(ir) == [(1, 'Α. ΣΤΟΙΧΕΙΑ ΕΡΓΟΥ'), (1, 'Β. ΕΛΕΓΧΟΣ ΤΩΝ ΕΡΓΑΣΙΩΝ'), (2, 'I. ΠΡΙΝ ΤΗΝ ΕΝΑΡΞΗ'), (2, 'ΙΙ. ΚΑΤΑ ΤΗ ΔΙΑΡΚΕΙΑ'), (2, 'IΙΙ. ΜΕΤΑ ΤΟ ΤΕΛΟΣ'), (2, 'ΙV. ΠΑΡΑΛΑΒΗ')], outline(ir))
+parts = [b for b in blocks(ir, 'table') if txt(b['rows'][0][0]['runs']) == 'Α/Α' and len(b['rows']) > 1]
+t('d12 the divided table repeats its column headings', len(parts) == 4 and all(b['header_rows'] == 1 for b in parts) and 'table_split' in flags(ir), len(parts))
+t('d12 every question still present once', all(sum(f'Ερώτηση ελέγχου {k};' == txt(c['runs']) for b in blocks(ir, 'table') for r_ in b['rows'] for c in r_) == 1 for k in range(1, 5)))
+t('d12 nothing lost, repeated headings not counted as source text', ir['verification']['coverage'] == 1 and ir['verification']['extra_count'] == 0, ir['verification']); clean(out)
+
+j, out = run(F('d13_visual_decision.docx')); ir = j['ir']
+t('d13 title in a layout table', meta(ir, 'title') == 'ΣΧΕΔΙΟ ΑΠΟΦΑΣΗΣ ΕΠΙΣΚΕΥΗΣ', ir['metadata'])
+t('d13 lead-in line, table caption and signature are not headings; the annex returns to the top level', outline(ir) == [(1, 'Α. ΑΝΤΙΚΕΙΜΕΝΟ'), (2, 'Αναλυτική περιγραφή εργασιών'), (1, 'Β. ΚΟΣΤΟΣ'), (1, 'ΠΑΡΑΡΤΗΜΑ Α: ΠΙΝΑΚΕΣ')], outline(ir))
+t('d13 different version numbers in the footers are flagged', 'version_conflict' in flags(ir) and ir['metadata']['version']['confidence'] <= 0.5, flags(ir))
+t('d13 the caption is attached to its table', any(b.get('caption') and txt(b['caption']).startswith('Πίνακας Α.1') for b in blocks(ir, 'table'))); clean(out)
 clean(out)
+
+j, out = run(F('d15_act_name.docx')); ir = j['ir']
+t('d15 the name of the act above the numbered sections is not a section', [x[1] for x in outline(ir)] == ['Α. ΑΝΤΙΚΕΙΜΕΝΟ', 'Β. ΚΟΣΤΟΣ'], outline(ir))
+t('d15 it stays in the text and is pointed out to the editor', any(txt(b['runs']) == 'ΕΓΚΡΙΣΗ' for b in blocks(ir, 'paragraph')) and 'heading_possible' in flags(ir) and ir['verification']['coverage'] == 1, flags(ir)); clean(out)
+j, out = run(F('d16_real_intro.docx')); ir = j['ir']
+t('d16 an introduction before the numbered sections stays a heading, and so does a title word after them', [x[1] for x in outline(ir)] == ['Περίληψη', 'Α. ΑΝΤΙΚΕΙΜΕΝΟ', 'Β. ΚΟΣΤΟΣ', 'Οδηγός'], outline(ir)); clean(out)
+j, out = run(F('d17_no_numbers.docx')); ir = j['ir']
+t('d17 without numbered sections the same line stays a heading', [x[1] for x in outline(ir)] == ['ΕΓΚΡΙΣΗ', 'Κόστος'], outline(ir)); clean(out)
+j, out = run(F('d18_contract.docx')); ir = j['ir']
+t('d18 running text with an outline level is not a heading; annex, part, A.1 and articles are nested; a letterhead is no section', [tuple(x) for x in outline(ir)] == [(1, '1. Αντικείμενο'), (3, '1.1.1: Φυσικό αντικείμενο'), (1, 'ΠΑΡΑΡΤΗΜΑ Ι: Περιγραφή'), (2, 'ΜΕΡΟΣ Α - ΦΥΣΙΚΟ ΑΝΤΙΚΕΙΜΕΝΟ'), (3, 'Α.1 Σκοπός'), (4, 'Α.1.1 Ανάγκες'), (1, 'ΠΑΡΑΡΤΗΜΑ ΙΙ: Σχέδιο'), (2, 'Άρθρο 1 Διάρκεια'), (2, 'Άρθρο 2 Τιμή')], outline(ir))
+t('d18 no text is lost', ir['verification']['coverage'] == 1, ir['verification']); clean(out)
+j, out = run(F('d19_boxes.docx')); ir = j['ir']
+t('d19 coloured lines are headings, and boxes that restart the numbering are the outer level', [tuple(x) for x in outline(ir)] == [y for b in 'ΑΒ' for y in [(1, b + '’ τάξη')] + [z for k in (1, 2) for z in [(2, 'Ενότητα %d. Θέμα' % k), (3, 'Οδηγίες')]]], outline(ir)); clean(out)
 
 # ----------------------------------------------------------------------------- malicious / broken files
 def refused(name, codes, extra=None):
@@ -223,6 +264,13 @@ if have('soffice'):
         clean(out)
     else:
         t('LibreOffice produced a docx', False, p.stderr[-300:])
+# One style for every heading, and the outline only in the numbering.
+sys.path.insert(0, HERE); import generate_docx as g
+one = os.path.join(tmp, 'one-style.docx')
+g.build(one, ''.join([g.para('Policy', 'Title')] + [x for n, h in ((0, 'Purpose'), (1, 'Scope'), (2, 'Offices'), (0, 'Rules'), (1, 'Access')) for x in (g.para(h, 'HeadingNoNum', num=(1, n)), g.para(f'Text about {h}.'))]))
+j, out = run(one); ir = j.get('ir')
+t('one heading style, outline in the numbering: levels follow the numbers', ir and [(b['level'], txt(b['runs'])) for b in blocks(ir, 'heading')] == [(1, '1. Purpose'), (2, '1.1 Scope'), (3, '1.1.1 Offices'), (1, '2. Rules'), (2, '2.1 Access')], ir and [(b['level'], txt(b['runs'])) for b in blocks(ir, 'heading')])
+clean(out)
 shutil.rmtree(tmp, ignore_errors=True)
 
 print(f"\nRESULT pass={res['pass']} fail={res['fail']}")

@@ -39,7 +39,7 @@ Format: context → decision → consequence. Each decision includes the concept
 ## RC2 decisions
 **D18. Private data goes outside the web root; `.htaccess` is never relied on.** nginx ignores `.htaccess`; reproduced by a real HTTP request (RC1 leak). The `uploads` fallback is accepted only after a loopback probe observes a refusal; otherwise import/publish stop (fail closed) while the public site keeps serving.
 
-**D19. Unpublished source PDFs/images are *unlisted*, not *protected*.** They have to live in the Media Library (served as static files). RC2 gives them unguessable folders and an authenticated download; true access control is a web-server concern and is documented as a residual risk.
+**D19. Unpublished source files are *private*; extracted pictures are *unlisted*.** A source file stays in private storage until publication. Pictures must be served as static files for the editor, so they get unguessable folders and private media records; direct-address protection for them is a web-server concern.
 
 **D20. Health blocks four things only.** `db_tables`, `db_lock`, `cpt`, `private_storage`. A check that blocks too much turns a diagnostic into an outage; one that blocks too little lets unsafe imports run.
 

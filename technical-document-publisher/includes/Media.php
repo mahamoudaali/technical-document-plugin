@@ -4,8 +4,8 @@ namespace TechDocPublisher;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Store imported attachments under randomised paths. Draft download links check capabilities,
- * but anyone who knows a direct media URL may still retrieve the underlying file.
+ * Store imported pictures and published files under randomised paths. Anyone who knows a direct media URL may retrieve
+ * the file it names; unpublished SOURCE files are therefore not kept in uploads at all (see SourceVault).
  */
 final class Media {
 	const DIR = 'tdpub-media';
@@ -36,17 +36,22 @@ final class Media {
 		$u    = wp_upload_dir( null, false );
 		$root = $u['basedir'] . '/' . self::DIR;
 		foreach ( array( $root, $root . '/' . self::$token ) as $d ) {
-			if ( is_dir( $d ) ) {
-				if ( ! file_exists( $d . '/index.html' ) ) {
-					@file_put_contents( $d . '/index.html', '' ); // phpcs:ignore
-				}
-				if ( ! file_exists( $d . '/.htaccess' ) ) {
-					@file_put_contents( $d . '/.htaccess', "Options -Indexes\n" ); // phpcs:ignore
-				}
-			}
+			self::guard( $d );
 		}
 		self::$token = '';
 		return $r;
+	}
+
+	/** No directory listing for a folder of this plugin. */
+	public static function guard( $d ) {
+		if ( is_dir( $d ) ) {
+			if ( ! file_exists( $d . '/index.html' ) ) {
+				@file_put_contents( $d . '/index.html', '' ); // phpcs:ignore
+			}
+			if ( ! file_exists( $d . '/.htaccess' ) ) {
+				@file_put_contents( $d . '/.htaccess', "Options -Indexes\n" ); // phpcs:ignore
+			}
+		}
 	}
 
 	/** Capability-checked download of a document's original source file (Word or PDF) (works for drafts; the file URL is never exposed). */

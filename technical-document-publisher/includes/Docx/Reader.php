@@ -11,6 +11,8 @@ defined( 'ABSPATH' ) || exit;
  * Record unsupported content for editorial review and check extraction coverage.
  */
 final class Reader {
+	/** "Table 1:", "Πίνακας Α.2 –" */
+	const CAPTION = '/^\s*(figure|fig\.?|table|chart|diagram|εικόνα|σχήμα|πίνακας|διάγραμμα|γράφημα)\s*(?:\d+[A-Za-z]?|\p{Lu})(?:\.\d+)*\s*[.:)\-–—]/iu';
 	const W   = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 	const R   = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 	const WP  = 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing';
@@ -411,8 +413,10 @@ final class Reader {
 					continue;
 				}
 				$u = array( 'k' => $kind, 'runs' => $runs, 'text' => $this->text_of( $runs ), 'italic' => $this->italic_ratio( $runs ) );
+				$u['colour'] = $this->colour( $p );
 				if ( 'heading' === $kind ) {
-					$u['level'] = $level;
+					$u['level']  = $level;
+					$u['styled'] = preg_grep( '/^heading [1-9]$/', $this->styles->names( $ps ) ) || null !== $this->styles->style_outline( $ps ); // declared by a style, not set on this one paragraph
 					if ( null !== $label ) {
 						$u['number'] = $label;
 						array_unshift( $u['runs'], $this->run_obj( $label . ' ', false, false, false, null ) );
@@ -430,6 +434,21 @@ final class Reader {
 				$this->units[] = $u;
 			}
 		}
+	}
+
+	/** The one text colour that the author gave to a whole paragraph, or '' for black, automatic or mixed colours. */
+	private function colour( \DOMElement $p ) {
+		$seen = array();
+		foreach ( $p->getElementsByTagNameNS( self::W, 'r' ) as $r ) {
+			if ( '' === trim( $r->textContent ) ) {
+				continue;
+			}
+			$rpr = self::child( $r, self::W, 'rPr' );
+			$c   = $rpr ? self::child( $rpr, self::W, 'color' ) : null;
+			$seen[ $c ? strtoupper( (string) self::val( $c ) ) : '' ] = true;
+		}
+		$one = 1 === count( $seen ) ? (string) key( $seen ) : '';
+		return in_array( $one, array( 'AUTO', '000000' ), true ) ? '' : $one;
 	}
 
 	/* ------------------------------------------------------------------ inline content ------------------------------------------------------------------ */
@@ -1103,19 +1122,87 @@ final class Reader {
 		return '';
 	}
 
+	/**
+	 * Some authors give every heading the same style and express the outline only through Word's own numbering
+	 * ("2", "2.1", "2.1.3"). Where numbers of different depth share one heading level, the number decides the level.
+	 */
+	private static function numbered_depth( array $units ) {
+		$parts = array();
+		foreach ( $units as $i => $u ) {
+			if ( 'heading' === $u['k'] && isset( $u['number'] ) && preg_match( '/^\d+(?:\.\d+)*\.?$/', $u['number'] ) ) {
+				$parts[ $u['level'] ][ $i ] = substr_count( rtrim( $u['number'], '.' ), '.' );
+			}
+		}
+		foreach ( $parts as $level => $depths ) {
+			$top = min( $depths );
+			foreach ( $depths as $i => $depth ) {
+				$units[ $i ]['level'] = $level + $depth - $top;
+			}
+		}
+		return $units;
+	}
+
+	/**
+	 * What readers see at the top of page 1 is a better title than file properties, which often survive from a template.
+	 * A real Heading 1 style is different: its author declared a section, so the properties keep priority there.
+	 */
+	private function only_heading_is_title( array $units, $property ) {
+		$h1 = array_keys( array_filter( $units, fn( $u ) => 'heading' === $u['k'] && 1 === $u['level'] && empty( $u['visual'] ) ) );
+		return array( 0 ) === $h1 && empty( $units[0]['styled'] ) && ! isset( $units[0]['number'] ) && $property !== mb_strtolower( $units[0]['text'], 'UTF-8' );
+	}
+
+	/** Form templates print "Form D1" and "Version 1.2" in the page footer only. */
+	private function from_margins( array &$md ) {
+		$found = array( 'version' => array(), 'identifier' => array() );
+		foreach ( $this->removed as $r ) {
+			if ( ! in_array( $r['kind'], array( 'running_header', 'running_footer' ), true ) ) {
+				continue;
+			}
+			if ( preg_match( '/(?:^|\s)(?:version|έκδοση|εκδοση|αναθεώρηση|revision)\s*[:.\-]?\s*(\d+(?:\.\d+){0,3})(?=\s|$|[,;)])/iu', $r['text'], $m ) ) {
+				$found['version'][ $m[1] ] = ( $found['version'][ $m[1] ] ?? 0 ) + 1;
+			}
+			if ( preg_match( '/(?:^|\s)(?:έντυπο|εντυπο|κωδικός(?:\s+εντύπου)?|form|document\s+(?:no|code))\s*[:.]?\s*(?=\S*\d)(\p{L}[\p{L}\d_.\/\-]{1,30})/iu', $r['text'], $m ) ) {
+				$found['identifier'][ rtrim( $m[1], '.' ) ] = 1;
+			}
+		}
+		foreach ( $found as $k => $values ) {
+			if ( ! empty( $md[ $k ] ) || ! $values ) {
+				continue;
+			}
+			arsort( $values );
+			$md[ $k ] = array( 'text' => (string) array_key_first( $values ), 'page' => 1, 'confidence' => 1 === count( $values ) ? 0.9 : 0.5, 'source' => 'header_footer' );
+			if ( count( $values ) > 1 && 'version' === $k ) {
+				$this->flag( 'version_conflict', 'warning', __( 'The page headers or footers show different version numbers. Check the version before publishing.', 'technical-document-publisher' ) );
+			}
+		}
+	}
+
 	private function assemble( $file, $lang, array $core, \DOMXPath $xp, \DOMDocument $doc ) {
 		if ( $this->fatal ) {
 			return $this->fatal;
 		}
 		$units = array_values( array_filter( $this->units, fn( $u ) => 'toc' !== $u['k'] ) );
 		$toc   = array_filter( $this->units, fn( $u ) => 'toc' === $u['k'] );
+		$units = self::numbered_depth( $units );
+		$seen  = VisualHeadings::apply( $units );
+		$units = $seen['units'];
+		$this->synthetic += $seen['copied'];
+		$notes = array(
+			'title_inferred'   => array( 'warning', __( 'The document has no Title style. The bold text at the top was used as the title. Verify it.', 'technical-document-publisher' ) ),
+			'heading_visual'   => array( 'info', __( 'Some headings were recognised by their numbering and formatting, because the document does not use Heading styles for them. Check the table of contents.', 'technical-document-publisher' ) ),
+			'heading_possible' => array( 'info', __( 'Some short bold lines may be headings. They were kept as paragraphs. Change them to headings in the editor if needed.', 'technical-document-publisher' ) ),
+			'table_split'      => array( 'info', __( 'A long table was divided at its section titles, so that they appear in the table of contents. Its column headings were repeated.', 'technical-document-publisher' ) ),
+		);
+		foreach ( $seen['notes'] as $code => $times ) {
+			$this->flags[] = array( 'code' => $code, 'severity' => $notes[ $code ][0], 'message' => $notes[ $code ][1], 'count' => $times );
+		}
 		if ( $toc ) {
 			$this->removed[] = array( 'kind' => 'source_toc', 'text' => implode( "\n", array_map( fn( $u ) => $u['text'], $toc ) ), 'pages' => array(), 'reason' => "The document's table of contents was not copied; the generated table of contents replaces it." );
 			$this->flag( 'source_toc_replaced', 'info', __( "The Word table of contents was not copied; the generated table of contents replaces it.", 'technical-document-publisher' ) );
 		}
 
 		/* ---- front matter: title, description, version, date ---- */
-		$md = array( 'title' => null, 'description' => null, 'version' => null, 'date' => null );
+		$md = array( 'title' => null, 'description' => null, 'version' => null, 'date' => null, 'identifier' => null, 'authority' => null );
 		$norm = fn( $s ) => mb_strtolower( preg_replace( '/\s+/u', ' ', trim( (string) $s ) ), 'UTF-8' );
 		$first_head = null;
 		foreach ( $units as $i => $u ) {
@@ -1134,9 +1221,9 @@ final class Reader {
 			}
 		}
 		if ( null !== $title_i ) {
-			$md['title'] = array( 'text' => $units[ $title_i ]['text'], 'page' => 1, 'confidence' => 1.0, 'source' => 'title_style' );
+			$md['title'] = array( 'text' => $units[ $title_i ]['text'], 'page' => 1, 'confidence' => empty( $units[ $title_i ]['inferred'] ) ? 1.0 : 0.8, 'source' => empty( $units[ $title_i ]['inferred'] ) ? 'title_style' : 'visual_title' );
 			$drop[ $title_i ] = true;
-		} elseif ( '' !== $core['title'] ) {
+		} elseif ( '' !== $core['title'] && ! $this->only_heading_is_title( $units, $norm( $core['title'] ) ) ) {
 			$md['title'] = array( 'text' => $core['title'], 'page' => 1, 'confidence' => 0.6, 'source' => 'document_properties' );
 			$this->flag( 'title_from_metadata', 'warning', __( 'No title paragraph was found; the document-property title was used. Verify it.', 'technical-document-publisher' ) );
 			if ( $units && in_array( $units[0]['k'], array( 'para', 'heading' ), true ) && $norm( $units[0]['text'] ) === $norm( $core['title'] ) ) {
@@ -1144,7 +1231,7 @@ final class Reader {
 				$drop[0] = true;
 			}
 		} else {
-			$h1 = array_keys( array_filter( $units, fn( $u ) => 'heading' === $u['k'] && 1 === $u['level'] ) );
+			$h1 = array_keys( array_filter( $units, fn( $u ) => 'heading' === $u['k'] && 1 === $u['level'] && empty( $u['visual'] ) ) );
 			if ( 1 === count( $h1 ) && $h1[0] === 0 ) {
 				$t = $units[0]['text'];
 				if ( isset( $units[0]['number'] ) ) {
@@ -1199,6 +1286,7 @@ final class Reader {
 			}
 			break;
 		}
+		$this->from_margins( $md );
 		$moved = 0;
 		foreach ( $drop as $i => $_ ) {
 			// Full visible length INCLUDING any auto-number label: the label was added to $this->synthetic when it was generated, so it is
@@ -1213,7 +1301,7 @@ final class Reader {
 		$id     = function () use ( &$n ) {
 			return sprintf( 'b%04d', ++$n );
 		};
-		$cap_re = '/^\s*(figure|fig\.?|table|chart|diagram|εικόνα|σχήμα|πίνακας|διάγραμμα|γράφημα)\s*\d+[A-Za-z]?\s*[.:)\-–—]/iu';
+		$cap_re = self::CAPTION;
 		$pending_cap = null;
 		$count = count( $units );
 		for ( $i = 0; $i < $count; $i++ ) {

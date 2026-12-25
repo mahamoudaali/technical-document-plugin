@@ -51,7 +51,7 @@ try:
     # ---- baseline: published, byte-stable document that every scenario must leave untouched
     set_opts(transport="cli", engine="native", max_attempts=3, timeout=120)
     b = imp_run("guidelines_en.pdf", "en"); base_post = b["final"]["post_id"]
-    pj("echo json_encode( Lifecycle::publish_version( %s ) );" % base_post)
+    pj("echo json_encode( publish_reviewed( %s ) );" % base_post)
     fam = pj("echo json_encode( Lifecycle::meta( %s, 'family_id' ) );" % base_post)
     perma = pj("echo json_encode( get_permalink( %s ) );" % base_post).replace("http://127.0.0.1:8101", Hs)
     c0, body0 = http(perma); import hashlib; h0 = hashlib.sha1(body0).hexdigest()
@@ -103,7 +103,7 @@ try:
     # each queued job is a DIFFERENT upload (unique bytes), so each may create one draft; none may be created twice
     t("FI-13", "after the service returns, queued jobs complete: one draft per job, none duplicated, none left queued", not fails and len(drafts) == len([j for j in out["jobs"] if j["status"] == "succeeded"]) - 1 and len({d["sha"] for d in drafts}) >= 1, json.dumps(out)[:400])
     published_ok = published_intact("x"); t("FI-13b", "published document still identical after recovery", published_ok)
-    clean(); b = imp_run("guidelines_en.pdf", "en"); pj("echo json_encode( Lifecycle::publish_version( %s ) );" % b["final"]["post_id"])
+    clean(); b = imp_run("guidelines_en.pdf", "en"); pj("echo json_encode( publish_reviewed( %s ) );" % b["final"]["post_id"])
     base_post = b["final"]["post_id"]; perma = pj("echo json_encode( get_permalink( %s ) );" % base_post).replace("http://127.0.0.1:8101", Hs); c0, body0 = http(perma); h0 = hashlib.sha1(body0).hexdigest(); n0 = 1; fam = pj("echo json_encode( Lifecycle::meta( %s, 'family_id' ) );" % base_post)
 
     # ---- bounded retries: a permanently failing converter stops after max_attempts
@@ -138,7 +138,7 @@ try:
     php("global $wpdb; $wpdb->query( \"RENAME TABLE {$wpdb->prefix}tdpub_audit TO {$wpdb->prefix}tdpub_audit_x\" ); echo 1;")
     r = imp_run("guidelines_en.pdf", "en"); gate = php("$g = Health::gate(); echo is_wp_error( $g ) ? $g->get_error_code() : 'open';")[0]
     t("FI-18", "DB table missing: System Health blocks import/publish (unsafe) and the public page still renders", ("enqueue_error" in r or (r.get('final') or {}).get('status') != 'succeeded') and gate == "tdpub_unsafe_environment" and published_intact("x"), (gate, r))
-    pr = pj("$d = get_posts( array( 'post_type' => Settings::cpt(), 'post_status' => 'draft', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => '_tdpub_lifecycle' ) ); echo json_encode( Lifecycle::publish_version( $d[0] ) );")
+    pr = pj("$d = get_posts( array( 'post_type' => Settings::cpt(), 'post_status' => 'draft', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => '_tdpub_lifecycle' ) ); echo json_encode( publish_reviewed( $d[0] ) );")
     t("FI-18b", "publish refused while tables are missing (no partial publication)", isinstance(pr, dict) and "tdpub_unsafe_environment" in json.dumps(pr), pr)
     php("global $wpdb; $wpdb->query( \"RENAME TABLE {$wpdb->prefix}tdpub_audit_x TO {$wpdb->prefix}tdpub_audit\" ); echo 1;")
     t("FI-18c", "service restored after the table returns (gate open)", php("Health::forget(); echo is_wp_error( Health::gate() ) ? 'closed' : 'open';")[0] == "open")
@@ -149,13 +149,13 @@ try:
 
     # ---- concurrency: simultaneous publication of two versions of one family
     clean(); st = imp_run("guidelines_en.pdf", "en"); p1 = st["final"]["post_id"]; fam = pj("echo json_encode( Lifecycle::meta( %s, 'family_id' ) );" % p1)
-    pj("echo json_encode( Lifecycle::publish_version( %s ) );" % p1)
+    pj("echo json_encode( publish_reviewed( %s ) );" % p1)
     v = [imp_run("guidelines_en_v2.pdf", "en", fam)["final"]["post_id"], imp_run("guidelines_en_v2.pdf", "en", fam)["final"]["post_id"]] if False else None
     ids = []
     for k in range(4):
         r = imp_run("guidelines_en_v2.pdf", "en", fam); ids.append(r["final"]["post_id"])
     ths = []; outs = []
-    def pub(i): o = pj("echo json_encode( Lifecycle::publish_version( %s ) );" % i); outs.append(o)
+    def pub(i): o = pj("echo json_encode( publish_reviewed( %s ) );" % i); outs.append(o)
     for i in ids: th = threading.Thread(target=pub, args=(i,)); th.start(); ths.append(th)
     for th in ths: th.join()
     s = state(); cur = [d for d in s["docs"] if d["lc"] == "current" and d["fam"] == fam]
@@ -164,14 +164,14 @@ try:
     # publication killed halfway: SIGKILL a publishing process repeatedly, then verify invariants + self-heal
     dead = 0
     for k in range(6):
-        pr = subprocess.Popen(["wp", "--path=" + WP, "--allow-root", "eval", "use TechDocPublisher\\{Lifecycle}; require_once '%s'; Lifecycle::publish_version( %s );" % (LIB, ids[k % len(ids)]), "--user=admin"], env=ENV, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        pr = subprocess.Popen(["wp", "--path=" + WP, "--allow-root", "eval", "use TechDocPublisher\\{Lifecycle}; require_once '%s'; publish_reviewed( %s );" % (LIB, ids[k % len(ids)]), "--user=admin"], env=ENV, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(0.35 + 0.1 * k); pr.kill(); pr.wait(); dead += 1
     php("global $wpdb; $wpdb->query( 'DELETE FROM ' . $wpdb->prefix . 'tdpub_locks' ); echo 1;")   # a killed process's lock expires by TTL; clear it to avoid waiting 60s
     s = state(); pj("echo json_encode( Lifecycle::reconcile( '%s', 'en' ) );" % fam) if False else None
     php("if ( method_exists( 'client\\\\TDP\\\\Lifecycle', 'reconcile' ) ) { client\\\\TDP\\\\Lifecycle::reconcile( '%s', 'en' ); } echo 1;" % fam)
     s = state()
     t("FI-21", "publication process SIGKILLed %d times mid-flight: at most one current, no unpublished 'current' orphan" % dead, all(v <= 1 for v in s["current_per_family"].values()) and not [d for d in s["docs"] if d["lc"] == "current" and d["status"] != "publish"], json.dumps(s["docs"])[:300])
-    r = pj("echo json_encode( Lifecycle::publish_version( %s ) );" % ids[0]); s = state()
+    r = pj("echo json_encode( publish_reviewed( %s ) );" % ids[0]); s = state()
     t("FI-21b", "re-running the publication afterwards succeeds and converges (idempotent recovery)", all(v == 1 for v in s["current_per_family"].values()) and len(s["current_per_family"]) == 1, json.dumps(s["current_per_family"]) + json.dumps(r)[:150])
     # ---- concurrent duplicate import
     clean(); mode("ok"); set_opts(transport="cli")

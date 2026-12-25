@@ -1,0 +1,51 @@
+{
+ "note": "Invented content for demonstrations. No organisation, address or rule in it is real.",
+ "documents": [
+  {"id": "waste", "format": "pdf", "lang": "el", "code": "ΔΕΙΓΜΑ-01", "title": "Οδηγός διαλογής αποβλήτων σε δημόσια κτίρια", "old": ["1.0", "15/01/2025"], "new": ["1.1", "10/09/2025"],
+   "sections": [
+    ["1. Σκοπός", ["Ο οδηγός περιγράφει πώς ένα κτίριο οργανώνει τη χωριστή συλλογή χαρτιού, γυαλιού, μετάλλων και οργανικών. Απευθύνεται σε όσους διαχειρίζονται κοινόχρηστους χώρους."]],
+    ["2. Κάδοι και σήμανση", ["Κάθε όροφος διαθέτει τουλάχιστον ένα σημείο συλλογής κοντά στον ανελκυστήρα."]],
+    ["2.1 Χρώματα", ["Τα χρώματα είναι ίδια σε όλα τα κτίρια.", {"table": [["Χρώμα", "Υλικό", "Συλλογή"], ["Κίτρινο", "Χαρτί και χαρτόνι", "Κάθε Τρίτη"], ["Πράσινο", "Γυαλί", "Κάθε δεύτερη Πέμπτη"], ["Καφέ", "Οργανικά υπολείμματα", "Καθημερινά"]]}]],
+    ["2.2 Ετικέτες", ["Η ετικέτα γράφει με μεγάλα γράμματα τι δέχεται ο κάδος.", {"list": ["ύψος γραμμάτων τουλάχιστον 20 χιλιοστά", "έντονη αντίθεση κειμένου και φόντου", "ίδιο κείμενο σε γραφή Braille"]}]],
+    ["3. Ευθύνες", ["Ο υπεύθυνος κτιρίου ελέγχει τους κάδους κάθε εβδομάδα και σημειώνει τα ευρήματα σε ημερολόγιο."]]],
+   "changed": ["4. Μέτρηση αποτελεσμάτων", ["Από τη νέα έκδοση, κάθε κτίριο ζυγίζει τα υλικά μία φορά τον μήνα και συγκρίνει την ποσότητα με τον προηγούμενο μήνα."]]},
+  {"id": "bicycle", "format": "pdf", "lang": "el", "code": "ΔΕΙΓΜΑ-02", "title": "Προδιαγραφές χώρων στάθμευσης ποδηλάτων", "old": ["2.0", "03/03/2025"], "new": ["2.1", "20/10/2025"],
+   "sections": [
+    ["1. Πεδίο εφαρμογής", ["Οι προδιαγραφές ισχύουν για νέους χώρους στάθμευσης δίπλα σε σχολεία, βιβλιοθήκες και σταθμούς."]],
+    ["2. Θέση και πρόσβαση", ["Ο χώρος βρίσκεται σε απόσταση έως πενήντα μέτρων από την είσοδο και φωτίζεται όλη τη νύχτα."]],
+    ["2.1 Διαστάσεις", ["Κάθε ποδήλατο χρειάζεται μήκος δύο μέτρων και πλάτος εξήντα πέντε εκατοστών.", {"list": ["διάδρομος κίνησης τουλάχιστον 1,8 μέτρων", "χώρος για ποδήλατα με καρότσι", "δάπεδο που δεν γλιστρά στη βροχή"]}]],
+    ["2.2 Στηρίγματα", ["Το στήριγμα κρατά τον σκελετό και όχι μόνο τον τροχό."]],
+    ["3. Συντήρηση", ["Χαλασμένα στηρίγματα επισκευάζονται μέσα σε δέκα εργάσιμες ημέρες.", {"table": [["Εργασία", "Συχνότητα"], ["Καθαρισμός", "Κάθε εβδομάδα"], ["Έλεγχος κοχλιών", "Κάθε τρίμηνο"]]}]]],
+   "changed": ["4. Φόρτιση ηλεκτρικών ποδηλάτων", ["Σε χώρους με περισσότερες από σαράντα θέσεις, το ένα δέκατο των θέσεων έχει πρίζα με προστασία από την υγρασία."]]},
+  {"id": "rooms", "format": "pdf", "lang": "en", "code": "SAMPLE-03", "title": "Guide to accessible meeting rooms", "old": ["1.0", "12/02/2025"], "new": ["1.1", "05/11/2025"],
+   "sections": [
+    ["1. Purpose", ["This guide helps organisers prepare a room that every participant can enter, see and hear in. It covers the room itself and the equipment inside it."]],
+    ["2. Before the meeting", ["Ask participants about their needs when you send the invitation, and leave enough time to act on the answers."]],
+    ["2.1 Choosing a room", ["Prefer a room on the ground floor or next to a working lift.", {"list": ["door opening of at least 90 centimetres", "space for a wheelchair at every table", "an accessible toilet on the same floor"]}]],
+    ["2.2 Checking equipment", ["Test the hearing loop and the captions one day ahead.", {"table": [["Equipment", "Check", "Who"], ["Hearing loop", "Sound at three seats", "Technician"], ["Captions", "Two minutes of speech", "Organiser"], ["Lighting", "No glare on the screen", "Organiser"]]}]],
+    ["3. During the meeting", ["One person speaks at a time and says their name first. Describe pictures aloud."]]],
+   "changed": ["4. After the meeting", ["Send the notes within three working days in a format that works with a screen reader, and ask what could be improved."]]},
+  {"id": "archive", "format": "docx", "lang": "el", "code": "ΔΕΙΓΜΑ-04", "title": "Κανόνες ονομασίας ψηφιακών αρχείων", "old": ["1.0", "08/04/2025"], "new": ["1.1", "01/12/2025"],
+   "sections": [
+    ["1. Εισαγωγή", ["Ένα σαφές όνομα επιτρέπει να βρεθεί το αρχείο χωρίς να ανοιχτεί. Οι κανόνες ισχύουν για κείμενα, εικόνες και υπολογιστικά φύλλα."]],
+    ["2. Δομή ονόματος", ["Το όνομα αποτελείται από ημερομηνία, θέμα και αριθμό.", {"table": [["Μέρος", "Παράδειγμα"], ["Ημερομηνία", "2025-04-08"], ["Θέμα", "prosklisi"], ["Αριθμός", "03"]]}]],
+    ["2.1 Χαρακτήρες", ["Χρησιμοποιούνται μόνο πεζά λατινικά γράμματα, ψηφία και παύλες.", {"list": ["χωρίς κενά", "χωρίς τόνους", "έως εξήντα χαρακτήρες"]}]],
+    ["3. Παλιά αρχεία", ["Τα παλιά αρχεία μετονομάζονται μόνο όταν τροποποιούνται."]]],
+   "changed": ["4. Φωτογραφίες", ["Οι φωτογραφίες παίρνουν στο τέλος του ονόματος τα αρχικά της τοποθεσίας."]]},
+  {"id": "garden", "format": "docx", "lang": "el", "code": "ΔΕΙΓΜΑ-05", "title": "Εγχειρίδιο φροντίδας σχολικού κήπου", "old": ["1.0", "21/03/2025"], "new": ["1.1", "18/09/2025"],
+   "sections": [
+    ["1. Σχεδιασμός", ["Ο κήπος χρειάζεται έξι ώρες ήλιο και μια παροχή νερού σε κοντινή απόσταση."]],
+    ["2. Φύτευση", ["Οι μαθητές φυτεύουν σε ομάδες των τεσσάρων, με γάντια και μικρά εργαλεία."]],
+    ["2.1 Εποχές", ["Το ημερολόγιο ακολουθεί το σχολικό έτος.", {"table": [["Εποχή", "Φυτά"], ["Φθινόπωρο", "Σπανάκι, μαρούλι"], ["Άνοιξη", "Ντομάτα, βασιλικός"]]}]],
+    ["2.2 Πότισμα", ["Το πότισμα γίνεται νωρίς το πρωί.", {"list": ["λίγο νερό κάθε μέρα την άνοιξη", "περισσότερο νερό όταν φυσά", "κανένα πότισμα μετά από βροχή"]}]],
+    ["3. Ασφάλεια", ["Τα εργαλεία φυλάσσονται κλειδωμένα και ένας ενήλικας είναι πάντα παρών."]]],
+   "changed": ["4. Κομποστοποίηση", ["Τα φύλλα και οι φλούδες φρούτων μπαίνουν σε κάδο με αέρα και αναδεύονται κάθε εβδομάδα."]]},
+  {"id": "lending", "format": "docx", "lang": "en", "code": "SAMPLE-06", "title": "Equipment lending procedure", "old": ["1.0", "02/05/2025"], "new": ["1.1", "14/11/2025"],
+   "sections": [
+    ["1. Scope", ["The procedure covers cameras, projectors and measuring instruments that staff borrow for up to fourteen days."]],
+    ["2. Borrowing", ["Reserve the item at least two days ahead and collect it from the storeroom.", {"list": ["show your staff card", "check the item together with the storekeeper", "sign the loan sheet"]}]],
+    ["2.1 Loan periods", ["Periods depend on demand.", {"table": [["Item", "Longest loan"], ["Camera", "7 days"], ["Projector", "3 days"], ["Sound meter", "14 days"]]}]],
+    ["3. Returning", ["Clean the item, charge its battery and report every fault, however small."]]],
+   "changed": ["4. Late returns", ["After two reminders, the borrower cannot reserve another item until the first one is back."]]}
+ ]
+}

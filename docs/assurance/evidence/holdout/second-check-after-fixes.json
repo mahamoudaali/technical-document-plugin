@@ -1,0 +1,84 @@
+{
+ "files": {
+  "S1": {
+   "file": "S1.pdf",
+   "expected": 21,
+   "output": 26,
+   "matched": 21,
+   "optional": 5,
+   "wrong": 0,
+   "level_ok": 21,
+   "missed": [],
+   "extra": [],
+   "levels": [],
+   "words": 0.99906191369606,
+   "chars": 1.0,
+   "words_missing": [
+    "2 x4",
+    "3 x4",
+    "4 x4",
+    "5 x4",
+    "6 x3",
+    "ης x1",
+    "7 x1",
+    "8 x1"
+   ],
+   "chars_missing": "",
+   "title": "ΠΟΛΙΤΙΚΗ ΠΡΟΣΤΑΣΙΑΣ ΔΕΔΟΜΕΝΩΝ ΠΡΟΣΩΠΙΚΟΥ ΧΑΡΑΚΤΗΡΑ ΥΠΑΝ",
+   "title_ok": true,
+   "language": null,
+   "version": "",
+   "blocks": {
+    "paragraph": 183,
+    "heading": 26,
+    "list": 10,
+    "table": 40
+   }
+  },
+  "S2": {
+   "file": "S2.pdf",
+   "expected": 6,
+   "output": 10,
+   "matched": 6,
+   "optional": 0,
+   "wrong": 4,
+   "level_ok": 6,
+   "missed": [],
+   "extra": [
+    "Α) Αναγκαία",
+    "Β) Προτίμησης",
+    "Γ) Στατιστικά",
+    "Δ) Εμπορικής Προώθησης"
+   ],
+   "levels": [],
+   "words": 1.0,
+   "chars": 1.0,
+   "words_missing": [],
+   "chars_missing": "",
+   "title": "ΠΟΛΙΤΙΚΗ «COOKIES»",
+   "title_ok": true,
+   "language": null,
+   "version": "",
+   "blocks": {
+    "heading": 10,
+    "paragraph": 15,
+    "table": 3
+   }
+  }
+ },
+ "aggregate": {
+  "files": 2,
+  "expected": 27,
+  "output": 36,
+  "matched": 27,
+  "optional": 5,
+  "wrong": 4,
+  "level_ok": 27,
+  "title_ok": 2,
+  "precision": 0.8709677419354839,
+  "recall": 1.0,
+  "level_accuracy": 1.0,
+  "lowest_words": 0.99906191369606,
+  "lowest_chars": 1.0
+ }
+}

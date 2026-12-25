@@ -11,6 +11,7 @@ final class Settings {
 			'cpt'             => '',
 			'tax_category'    => '',
 			'tax_class'       => '',
+			'pdf_engine'      => 'auto',
 			'transport'       => 'cli',
 			'python_bin'      => 'python3',
 			'service_url'     => '',
@@ -50,6 +51,11 @@ final class Settings {
 		$out['tax_category'] = sanitize_key( $in['tax_category'] ?? '' );
 		$out['tax_class']    = sanitize_key( $in['tax_class'] ?? '' );
 		$out['transport']    = in_array( $in['transport'] ?? '', array( 'cli', 'http' ), true ) ? $in['transport'] : 'cli';
+		$out['pdf_engine']   = in_array( $in['pdf_engine'] ?? '', array( 'browser', 'cli', 'http' ), true ) ? $in['pdf_engine'] : 'auto';
+		if ( in_array( $out['pdf_engine'], array( 'cli', 'http' ), true ) ) {
+			$out['transport'] = $out['pdf_engine'];
+		}
+		PdfEngine::forget();
 		$out['python_bin']   = preg_match( '#^[A-Za-z0-9_./\-]{1,200}$#', $in['python_bin'] ?? '' ) ? $in['python_bin'] : 'python3';
 		$url                 = esc_url_raw( $in['service_url'] ?? '', array( 'http', 'https' ) );
 		$out['service_url']  = $url;

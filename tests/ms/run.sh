@@ -10,7 +10,7 @@ A=$(W --url=$URL tdpub import "$PDF" --user=admin 2>&1 | grep -o 'Draft #[0-9]*'
 B=$(W --url=$URL/siteb tdpub import "$PDF" --user=admin 2>&1 | grep -o 'Draft #[0-9]*' | tr -dc 0-9)
 ok "MS-1 identical PDF can be imported independently on two sites" $([ -n "$A" ] && [ -n "$B" ] && echo 1 || echo 0)
 W --url=$URL/siteb tdpub import "$PDF" --user=admin 2>&1 | grep -q tdpub_duplicate; ok "MS-2 duplicate guard still works within a site" $([ $? = 0 ] && echo 1 || echo 0)
-W --url=$URL/siteb tdpub publish "$B" --user=admin >/dev/null 2>&1
+W --url=$URL/siteb tdpub publish "$B" --headings-checked --user=admin >/dev/null 2>&1
 cnt(){ W --url=$URL$1 post list --post_status=any --post_type=post --meta_key=_tdpub_lifecycle --meta_value=$2 --format=count; }
 ok "MS-3 publishing on site B makes B current" $([ "$(cnt /siteb current)" = 1 ] && echo 1 || echo 0)
 ok "MS-4 site A unaffected (still draft, none current)" $([ "$(cnt '' current)" = 0 ] && [ "$(cnt '' draft)" = 1 ] && echo 1 || echo 0)

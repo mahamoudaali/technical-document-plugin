@@ -7,3 +7,7 @@
 #tdp-drop input,#tdp-drop button{margin:6px 6px 6px 0;max-width:100%}
 #tdp-picked{display:block;font-weight:600}
 #tdp-status a{margin-inline-start:1em}
+.tdpub-admin [hidden]{display:none!important}
+.tdpub-admin progress{display:block;width:100%;max-width:660px;height:12px;margin:12px 0}
+#tdp-pdf-status{max-width:48em}
+#tdp-status:empty{margin:0;padding:0;border:0;background:none;box-shadow:none}

@@ -1,0 +1,72 @@
+{
+ "engine": "Chromium 159.0.8154.112",
+ "documents": [
+  {
+   "file": "W1.docx",
+   "seconds": 0.831,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 78,
+   "invalid": 0,
+   "names": "core/paragraph core/heading core/table core/image core/separator",
+   "status": 200,
+   "title": "ΕΝΤΥΠΟ ΑΙΤΗΜΑΤΟΣ ΠΡΟΗΓΟΥΜΕΝΗΣ ΔΙΑΒΟΥΛΕΥΣΗΣ",
+   "toc": 13,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "W2.docx",
+   "seconds": 0.885,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 7,
+   "invalid": 0,
+   "names": "core/paragraph",
+   "status": 200,
+   "title": "Τύποι κριτηρίων Δομής Διαγωνισμού",
+   "toc": 0,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "W3.docx",
+   "seconds": 0.822,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 15,
+   "invalid": 0,
+   "names": "core/paragraph core/heading",
+   "status": 200,
+   "title": "Ρόλοι που μπορούν να έχουν χρήστες μιας Αναθέτουσας Αρχής Ρόλοι στο Σύστημα ΣΣ: Συντονιστή",
+   "toc": 2,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "W4.docx",
+   "seconds": 0.83,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 25,
+   "invalid": 0,
+   "names": "core/paragraph core/heading",
+   "status": 200,
+   "title": "ΑΡΧΗ ΨΗΦΙΑΚΗΣ ΑΣΦΑΛΕΙΑΣ/ ΓΕΡΗΕΤ ΜΟΝΑΔΑ ΕΛΕΓΧΟΥ ΕΝΤΥΠΟ ΥΠΟΒΟΛΗΣ ΕΣΩΤΕΡΙΚΗΣ ΑΝΑΦΟΡΑΣ",
+   "toc": 5,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "W5.docx",
+   "seconds": 0.823,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 84,
+   "invalid": 0,
+   "names": "core/paragraph core/table core/heading core/list core/list-item",
+   "status": 200,
+   "title": "W5",
+   "toc": 15,
+   "broken": 0,
+   "original": true
+  }
+ ],
+ "scriptErrors": [],
+ "externalRequests": []
+}

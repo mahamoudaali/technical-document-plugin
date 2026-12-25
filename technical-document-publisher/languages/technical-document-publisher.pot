@@ -1,0 +1,1413 @@
+# Copyright (C) 2026 Technical Document Publisher contributors
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-24T17:27:38+00:00\n"
+"Project-Id-Version: Technical Document Publisher 1.3.0-rc4\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/technical-document-publisher\n"
+"X-Domain: technical-document-publisher\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: technical-document-publisher.php:3
+#: includes/Admin.php:34
+#: includes/Admin.php:124
+msgid "Technical Document Publisher"
+msgstr ""
+
+#. Description of the plugin
+#: technical-document-publisher.php:4
+msgid "Converts an uploaded Word (.docx) document (or PDF with the optional converter) into an editable Gutenberg draft using the fixed reference-site Technical Document template, with versioned document lifecycle."
+msgstr ""
+
+#. Author of the plugin
+#: technical-document-publisher.php:8
+msgid "Technical Document Publisher contributors"
+msgstr ""
+
+#: includes/Admin.php:31
+msgid "Import document"
+msgstr ""
+
+#: includes/Admin.php:33
+#: includes/Admin.php:56
+msgid "Technical Documents — System Health"
+msgstr ""
+
+#: includes/Admin.php:33
+msgid "Tech Docs Health"
+msgstr ""
+
+#: includes/Admin.php:34
+msgid "Technical Documents"
+msgstr ""
+
+#: includes/Admin.php:39
+#: includes/Admin.php:51
+#: includes/Admin.php:117
+#: includes/Admin.php:195
+msgid "Not allowed."
+msgstr ""
+
+#: includes/Admin.php:58
+msgid "FAIL on a checkpoint marked \"blocks\" disables importing/publishing only; the public site is never affected. UNVERIFIED means the check could not be performed here — it is not a pass. OPTIONAL means a feature you may not need (PDF import) is not set up; Word import still works."
+msgstr ""
+
+#: includes/Admin.php:59
+msgid "System Health checks"
+msgstr ""
+
+#: includes/Admin.php:59
+msgid "Area"
+msgstr ""
+
+#: includes/Admin.php:59
+#: includes/Admin.php:269
+msgid "Check"
+msgstr ""
+
+#: includes/Admin.php:59
+#: includes/Admin.php:128
+#: includes/Admin.php:232
+msgid "Status"
+msgstr ""
+
+#: includes/Admin.php:59
+msgid "Detail"
+msgstr ""
+
+#: includes/Admin.php:61
+msgid "blocks import/publish when FAIL"
+msgstr ""
+
+#: includes/Admin.php:64
+msgid "Download sanitised report (JSON)"
+msgstr ""
+
+#: includes/Admin.php:65
+msgid "The report contains no credentials, URLs, file paths, e-mail or IP addresses, titles or document content."
+msgstr ""
+
+#: includes/Admin.php:71
+msgid "Technical Document Publisher: no Documents post type was detected. Choose it under Settings → Technical Documents."
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "You have changes that are not saved. Save the draft first, then publish."
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "First compare the headings with the original and tick the confirmation above."
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Your session has ended. Sign in again and reload this page."
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "The server gave an unexpected answer. Check the list of recent imports before trying again."
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Choose one file at a time."
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Choose a Word (.docx) or PDF (.pdf) file."
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "The file is empty or larger than the upload limit."
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Choose a Word or PDF file first."
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Preview"
+msgstr ""
+
+#: includes/Admin.php:90
+#: includes/PdfEngine.php:149
+msgid "The import was cancelled. Nothing was saved."
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "This is taking longer than expected. Check the list of recent imports later."
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Validating document…"
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Reading document…"
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Extracting text…"
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Identifying sections…"
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Preparing publication…"
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Checking previous versions and creating draft…"
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Queued…"
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Converting…"
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Ready for review. A draft was created."
+msgstr ""
+
+#: includes/Admin.php:90
+#: includes/Admin.php:246
+msgid "Failed"
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Open draft for review"
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Choose a Word or PDF file from the Media Library"
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Save your draft and reload this page to confirm the new version number."
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Publishing…"
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Published."
+msgstr ""
+
+#: includes/Admin.php:90
+msgid "Publish the saved version? Lower version numbers go into history. A newer version replaces the current page."
+msgstr ""
+
+#: includes/Admin.php:125
+msgid "Word (.docx) import"
+msgstr ""
+
+#: includes/Admin.php:125
+msgid "Ready. Word files are read directly by WordPress and need no extra software."
+msgstr ""
+
+#: includes/Admin.php:126
+#: includes/Admin.php:211
+msgid "PDF conversion"
+msgstr ""
+
+#: includes/Admin.php:128
+#: includes/Admin.php:211
+msgid "Available"
+msgstr ""
+
+#: includes/Admin.php:128
+#: includes/Admin.php:211
+msgid "Not available"
+msgstr ""
+
+#: includes/Admin.php:129
+#: includes/Admin.php:154
+msgid "Engine"
+msgstr ""
+
+#: includes/Admin.php:130
+msgid "External service required"
+msgstr ""
+
+#: includes/Admin.php:130
+msgid "Yes"
+msgstr ""
+
+#: includes/Admin.php:130
+msgid "No"
+msgstr ""
+
+#: includes/Admin.php:131
+msgid "Details"
+msgstr ""
+
+#: includes/Admin.php:138
+msgid "Documents post type slug"
+msgstr ""
+
+#. translators: %s: slug
+#: includes/Admin.php:138
+#, php-format
+msgid "Detected: %s. Leave blank to auto-detect."
+msgstr ""
+
+#. translators: %s: slug
+#: includes/Admin.php:139
+msgid "Category taxonomy"
+msgstr ""
+
+#: includes/Admin.php:139
+msgid "Shown after the date. Blank = first taxonomy of the post type."
+msgstr ""
+
+#: includes/Admin.php:140
+msgid "Classification taxonomy"
+msgstr ""
+
+#: includes/Admin.php:140
+msgid "Blank = second taxonomy of the post type."
+msgstr ""
+
+#: includes/Admin.php:141
+msgid "PDF conversion engine"
+msgstr ""
+
+#: includes/Admin.php:143
+msgid "Automatic"
+msgstr ""
+
+#. translators: 1: converter name 2: percentage
+#: includes/Admin.php:144
+#: includes/Admin.php:377
+#: includes/PdfEngine.php:117
+msgid "Browser (PDF.js)"
+msgstr ""
+
+#: includes/Admin.php:145
+#: includes/PdfEngine.php:126
+msgid "Server (Python)"
+msgstr ""
+
+#: includes/Admin.php:146
+#: includes/PdfEngine.php:126
+msgid "HTTP conversion service"
+msgstr ""
+
+#: includes/Admin.php:150
+msgid "Automatic keeps a server converter that is already set up and uses the browser where none is, for example in WordPress Playground. Documents leave this site only with the HTTP conversion service."
+msgstr ""
+
+#: includes/Admin.php:151
+msgid "Python binary (CLI)"
+msgstr ""
+
+#: includes/Admin.php:151
+msgid "Absolute path to the interpreter that has the converter requirements installed."
+msgstr ""
+
+#: includes/Admin.php:152
+msgid "Service URL (HTTP)"
+msgstr ""
+
+#: includes/Admin.php:153
+msgid "Service shared secret (HTTP)"
+msgstr ""
+
+#: includes/Admin.php:153
+msgid "A secret is stored. Leave blank to keep it. Prefer defining TDPUB_SERVICE_SECRET in wp-config.php."
+msgstr ""
+
+#: includes/Admin.php:153
+msgid "Not set. Prefer defining TDPUB_SERVICE_SECRET in wp-config.php."
+msgstr ""
+
+#: includes/Admin.php:159
+msgid "Max file size (MB)"
+msgstr ""
+
+#: includes/Admin.php:160
+msgid "Max pages"
+msgstr ""
+
+#: includes/Admin.php:161
+msgid "Conversion timeout (seconds)"
+msgstr ""
+
+#: includes/Admin.php:162
+msgid "Max attempts for transient failures"
+msgstr ""
+
+#: includes/Admin.php:163
+msgid "TOC first heading level"
+msgstr ""
+
+#: includes/Admin.php:164
+msgid "TOC last heading level"
+msgstr ""
+
+#: includes/Admin.php:165
+msgid "Stable document URL base"
+msgstr ""
+
+#: includes/Admin.php:165
+msgid "Changing this changes every authoritative document URL. Do not change after publication."
+msgstr ""
+
+#: includes/Admin.php:166
+msgid "Breadcrumb label (when no category)"
+msgstr ""
+
+#: includes/Admin.php:188
+msgid "Upload new version"
+msgstr ""
+
+#: includes/Admin.php:200
+msgid "Open the current document and choose Upload new version again."
+msgstr ""
+
+#: includes/Admin.php:205
+msgid "Updating"
+msgstr ""
+
+#: includes/Admin.php:207
+msgid "Import technical document from Word or PDF"
+msgstr ""
+
+#: includes/Admin.php:208
+msgid "A Word (.docx) file is converted into an editable draft with no extra software. A PDF file is converted too. Nothing is published until you review the draft and publish it."
+msgstr ""
+
+#: includes/Admin.php:209
+msgid "Use the Word file if you have it."
+msgstr ""
+
+#: includes/Admin.php:209
+msgid "Word files with heading styles give the best contents list. Headings from a PDF are only a proposal: you must check and confirm them before you can publish."
+msgstr ""
+
+#: includes/Admin.php:213
+msgid "Word or PDF file"
+msgstr ""
+
+#: includes/Admin.php:213
+msgid "Drop one DOCX or PDF here to create a draft immediately"
+msgstr ""
+
+#: includes/Admin.php:213
+msgid "Set options below before dropping, or browse and select Start import."
+msgstr ""
+
+#: includes/Admin.php:213
+msgid "Choose from Media Library"
+msgstr ""
+
+#: includes/Admin.php:214
+msgid "Document language"
+msgstr ""
+
+#: includes/Admin.php:214
+msgid "Detect automatically"
+msgstr ""
+
+#: includes/Admin.php:219
+msgid "Which document?"
+msgstr ""
+
+#: includes/Admin.php:219
+msgid "Match by title and language"
+msgstr ""
+
+#: includes/Admin.php:219
+msgid "New document"
+msgstr ""
+
+#: includes/Admin.php:223
+msgid "One exact match creates a version of that document. Otherwise you get a separate draft. Choose New document to keep similar titles separate."
+msgstr ""
+
+#: includes/Admin.php:224
+msgid "Category"
+msgstr ""
+
+#: includes/Admin.php:224
+msgid "Classification"
+msgstr ""
+
+#: includes/Admin.php:229
+msgid "Start import"
+msgstr ""
+
+#: includes/Admin.php:231
+msgid "Import progress"
+msgstr ""
+
+#: includes/Admin.php:231
+msgid "Cancel import"
+msgstr ""
+
+#: includes/Admin.php:231
+msgid "Try again"
+msgstr ""
+
+#: includes/Admin.php:232
+msgid "Recent imports"
+msgstr ""
+
+#: includes/Admin.php:232
+msgid "Language"
+msgstr ""
+
+#: includes/Admin.php:232
+msgid "Message"
+msgstr ""
+
+#: includes/Admin.php:232
+#: includes/Lifecycle.php:451
+msgid "Draft"
+msgstr ""
+
+#: includes/Admin.php:234
+msgid "Review"
+msgstr ""
+
+#: includes/Admin.php:242
+msgid "Queued"
+msgstr ""
+
+#: includes/Admin.php:243
+msgid "Being read in the browser"
+msgstr ""
+
+#: includes/Admin.php:244
+msgid "Running"
+msgstr ""
+
+#: includes/Admin.php:245
+#: includes/Admin.php:278
+msgid "Draft created"
+msgstr ""
+
+#: includes/Admin.php:247
+msgid "Cancelled"
+msgstr ""
+
+#: includes/Admin.php:254
+msgid "Headings"
+msgstr ""
+
+#: includes/Admin.php:255
+msgid "Paragraphs"
+msgstr ""
+
+#: includes/Admin.php:256
+msgid "Lists"
+msgstr ""
+
+#: includes/Admin.php:257
+msgid "Tables"
+msgstr ""
+
+#: includes/Admin.php:258
+msgid "Pictures"
+msgstr ""
+
+#: includes/Admin.php:259
+msgid "Footnotes"
+msgstr ""
+
+#: includes/Admin.php:260
+msgid "Table cells"
+msgstr ""
+
+#: includes/Admin.php:261
+msgid "Links"
+msgstr ""
+
+#: includes/Admin.php:268
+msgid "Problem"
+msgstr ""
+
+#: includes/Admin.php:270
+msgid "Note"
+msgstr ""
+
+#: includes/Admin.php:277
+msgid "Import started"
+msgstr ""
+
+#: includes/Admin.php:279
+msgid "Import failed"
+msgstr ""
+
+#: includes/Admin.php:280
+msgid "Joined to a published document"
+msgstr ""
+
+#: includes/Admin.php:281
+msgid "Published"
+msgstr ""
+
+#: includes/Admin.php:282
+msgid "Moved to version history"
+msgstr ""
+
+#: includes/Admin.php:283
+msgid "Added to version history"
+msgstr ""
+
+#: includes/Admin.php:284
+msgid "Withdrawn"
+msgstr ""
+
+#: includes/Admin.php:285
+msgid "Headings confirmed"
+msgstr ""
+
+#: includes/Admin.php:286
+msgid "Publication refused"
+msgstr ""
+
+#: includes/Admin.php:287
+msgid "Headings must be confirmed again"
+msgstr ""
+
+#: includes/Admin.php:288
+msgid "Earlier files made private"
+msgstr ""
+
+#: includes/Admin.php:289
+msgid "A source file could not be moved"
+msgstr ""
+
+#: includes/Admin.php:290
+msgid "File moved"
+msgstr ""
+
+#: includes/Admin.php:291
+msgid "Private files moved"
+msgstr ""
+
+#. translators: %s: page number or numbers
+#: includes/Admin.php:297
+#, php-format
+msgid "page %s"
+msgstr ""
+
+#: includes/Admin.php:304
+msgid "Document details and conversion review"
+msgstr ""
+
+#: includes/Admin.php:310
+msgid "This document was not created by the document importer and uses the standard theme template."
+msgstr ""
+
+#: includes/Admin.php:324
+msgid "This older edition will appear in version history. The current page will stay live."
+msgstr ""
+
+#: includes/Admin.php:324
+msgid "Publishing replaces this page and moves its previous version into history."
+msgstr ""
+
+#: includes/Admin.php:325
+msgid "Save any changes to the version number before publishing."
+msgstr ""
+
+#: includes/Admin.php:327
+msgid "This is a separate document. Publishing it will leave existing pages unchanged."
+msgstr ""
+
+#: includes/Admin.php:332
+msgid "Is this an edition of a published document?"
+msgstr ""
+
+#: includes/Admin.php:332
+msgid "No, keep it separate"
+msgstr ""
+
+#: includes/Admin.php:336
+msgid "Save the draft to apply this."
+msgstr ""
+
+#: includes/Admin.php:340
+msgid "Preview summary for version history"
+msgstr ""
+
+#: includes/Admin.php:341
+msgid "Version"
+msgstr ""
+
+#: includes/Admin.php:342
+msgid "Official publication date"
+msgstr ""
+
+#: includes/Admin.php:346
+msgid "Identifier in the document"
+msgstr ""
+
+#: includes/Admin.php:349
+msgid "Issuing authority in the document"
+msgstr ""
+
+#: includes/Admin.php:352
+msgid "PDF file created (not the official date)"
+msgstr ""
+
+#: includes/Admin.php:355
+msgid "PDF file changed (not the official date)"
+msgstr ""
+
+#: includes/Admin.php:357
+msgid "Uploaded to this site"
+msgstr ""
+
+#: includes/Admin.php:359
+msgid "Comments (publication table)"
+msgstr ""
+
+#: includes/Admin.php:360
+msgid "Description (italic block under the title)"
+msgstr ""
+
+#: includes/Admin.php:363
+msgid "Original document:"
+msgstr ""
+
+#: includes/Admin.php:367
+msgid "Check the headings of this PDF"
+msgstr ""
+
+#: includes/Admin.php:368
+msgid "A PDF usually does not say which lines are headings, so the headings in this draft are a proposal. Many headings can be wrong or missing. Compare every heading and its level with the original before you publish."
+msgstr ""
+
+#: includes/Admin.php:369
+msgid "I compared all headings and their levels with the original and corrected them."
+msgstr ""
+
+#: includes/Admin.php:372
+msgid "Add to version history"
+msgstr ""
+
+#: includes/Admin.php:372
+msgid "Publish as current version"
+msgstr ""
+
+#: includes/Admin.php:377
+msgid "Conversion review"
+msgstr ""
+
+#. translators: 1: converter name 2: percentage
+#: includes/Admin.php:377
+#, php-format
+msgid "Read with: %1$s · text carried over: %2$s"
+msgstr ""
+
+#: includes/Admin.php:380
+msgid "Structure at import"
+msgstr ""
+
+#: includes/Admin.php:381
+msgid "Element"
+msgstr ""
+
+#: includes/Admin.php:381
+msgid "Extracted"
+msgstr ""
+
+#: includes/Admin.php:381
+msgid "Saved"
+msgstr ""
+
+#: includes/Admin.php:385
+msgid "Compiled text matches the initial saved draft."
+msgstr ""
+
+#: includes/Admin.php:385
+msgid "Text changed when the draft was saved."
+msgstr ""
+
+#: includes/Admin.php:395
+msgid "Content not copied into the body (recorded, not lost)"
+msgstr ""
+
+#: includes/Admin.php:402
+msgid "Audit trail"
+msgstr ""
+
+#: includes/ConverterClient.php:24
+msgid "proc_open is disabled on this server; use the HTTP conversion service instead."
+msgstr ""
+
+#: includes/ConverterClient.php:39
+msgid "The conversion process could not be started."
+msgstr ""
+
+#: includes/ConverterClient.php:61
+msgid "The conversion timed out."
+msgstr ""
+
+#: includes/ConverterClient.php:111
+msgid "The PDF checker is not available. Check the conversion service settings."
+msgstr ""
+
+#: includes/ConverterClient.php:114
+msgid "The PDF was rejected."
+msgstr ""
+
+#. translators: %s: error excerpt
+#: includes/ConverterClient.php:148
+#, php-format
+msgid "The converter produced no result (exit %1$s). %2$s"
+msgstr ""
+
+#: includes/ConverterClient.php:159
+msgid "The conversion service URL or secret is not configured."
+msgstr ""
+
+#: includes/ConverterClient.php:202
+msgid "The conversion service returned an invalid archive."
+msgstr ""
+
+#: includes/ConverterClient.php:214
+msgid "The conversion service returned unexpected files."
+msgstr ""
+
+#: includes/ConverterClient.php:233
+msgid "The conversion service returned an unreadable archive."
+msgstr ""
+
+#: includes/ConverterClient.php:238
+msgid "The conversion result could not be written to disk."
+msgstr ""
+
+#: includes/ConverterClient.php:250
+msgid "The conversion service returned more data than allowed."
+msgstr ""
+
+#: includes/ConverterClient.php:308
+msgid "Converter did not respond. Check the Python path and installed requirements."
+msgstr ""
+
+#: includes/ConverterClient.php:320
+msgid "Service URL or secret not configured."
+msgstr ""
+
+#: includes/ConverterClient.php:333
+msgid "The service rejected the signature (HTTP 401)."
+msgstr ""
+
+#. translators: %d: HTTP status
+#: includes/ConverterClient.php:335
+#, php-format
+msgid "Unexpected HTTP %d from the service."
+msgstr ""
+
+#: includes/Docx/Package.php:30
+msgid "This server has no PHP \"zip\" extension, which is needed to read Word documents. Ask your host to enable it."
+msgstr ""
+
+#: includes/Docx/Package.php:35
+msgid "The file is not a valid Word (.docx) document. It may be damaged, password-protected, or an old .doc file; save it as .docx in Word and try again."
+msgstr ""
+
+#: includes/Docx/Package.php:39
+msgid "The document contains an unreasonable number of internal files and was rejected."
+msgstr ""
+
+#: includes/Docx/Package.php:49
+#: includes/Docx/Package.php:100
+msgid "The Word document is damaged."
+msgstr ""
+
+#: includes/Docx/Package.php:54
+msgid "The document contains an unsafe internal file name and was rejected."
+msgstr ""
+
+#: includes/Docx/Package.php:58
+msgid "The document is password-protected. Remove the password in Word and try again."
+msgstr ""
+
+#: includes/Docx/Package.php:64
+msgid "The document is compressed suspiciously well (possible \"zip bomb\") and was rejected."
+msgstr ""
+
+#: includes/Docx/Package.php:69
+#: includes/Docx/Package.php:117
+msgid "The document expands to an unreasonable size and was rejected."
+msgstr ""
+
+#: includes/Docx/Package.php:96
+#: includes/Docx/Package.php:125
+msgid "The Word document is missing a required part."
+msgstr ""
+
+#: includes/Docx/Package.php:111
+msgid "A part of the document is larger than allowed and was rejected."
+msgstr ""
+
+#: includes/Docx/Package.php:141
+msgid "The document contains XML declarations that Word never writes (possible attack) and was rejected."
+msgstr ""
+
+#: includes/Docx/Package.php:160
+#: includes/Docx/Reader.php:101
+msgid "The Word document contains damaged XML."
+msgstr ""
+
+#: includes/Docx/Reader.php:62
+msgid "The file is not a Word (.docx) document."
+msgstr ""
+
+#: includes/Docx/Reader.php:66
+msgid "The document contains macros or embedded programs. Save a clean copy as a macro-free .docx and try again."
+msgstr ""
+
+#: includes/Docx/Reader.php:80
+msgid "This is a macro-enabled document (.docm). Save it as a normal .docx and try again."
+msgstr ""
+
+#: includes/Docx/Reader.php:83
+msgid "The file is not a Word (.docx) text document."
+msgstr ""
+
+#: includes/Docx/Reader.php:104
+#: includes/Docx/Reader.php:182
+msgid "This Word file uses the \"Strict Open XML\" format, which is not supported. In Word choose Save As ▸ Word Document (.docx)."
+msgstr ""
+
+#: includes/Docx/Reader.php:137
+msgid "No private working directory is available."
+msgstr ""
+
+#: includes/Docx/Reader.php:230
+msgid "The Word document has no body."
+msgstr ""
+
+#: includes/Docx/Reader.php:239
+msgid "The document contains tracked changes. Inserted text was imported and deleted text was left out. Accept or reject the changes in Word and re-import if you are unsure."
+msgstr ""
+
+#: includes/Docx/Reader.php:242
+msgid "The document contains hidden text. It was imported like normal text; check whether it should be visible."
+msgstr ""
+
+#: includes/Docx/Reader.php:248
+msgid "The document contains comments. Comments are not part of the published text and were not imported."
+msgstr ""
+
+#: includes/Docx/Reader.php:258
+msgid "The conversion result could not be written."
+msgstr ""
+
+#: includes/Docx/Reader.php:552
+msgid "The document contains equations. Only their plain text was imported; check them against the original."
+msgstr ""
+
+#: includes/Docx/Reader.php:618
+msgid "The document uses special symbol characters that could not be converted to text and were left out."
+msgstr ""
+
+#: includes/Docx/Reader.php:728
+msgid "The document contains text boxes. Their text was imported as ordinary paragraphs at the position of the box; check the reading order."
+msgstr ""
+
+#. translators: %s object kind
+#: includes/Docx/Reader.php:738
+#, php-format
+msgid "The document contains an object that cannot be converted (%s: chart, diagram, embedded object). It is NOT in the draft; insert it manually from the original."
+msgstr ""
+
+#: includes/Docx/Reader.php:741
+msgid "Shapes or lines without text or picture were skipped."
+msgstr ""
+
+#: includes/Docx/Reader.php:752
+msgid "A picture is referenced but missing from the document and was not imported."
+msgstr ""
+
+#: includes/Docx/Reader.php:756
+msgid "A picture is linked from the web rather than embedded and was not imported."
+msgstr ""
+
+#: includes/Docx/Reader.php:760
+msgid "The document contains too many pictures to import safely."
+msgstr ""
+
+#: includes/Docx/Reader.php:764
+msgid "A picture could not be read (missing or too large) and was not imported."
+msgstr ""
+
+#: includes/Docx/Reader.php:770
+msgid "A picture is in a format that cannot be shown on the web (for example EMF, WMF, TIFF or SVG) and was not imported. Export it as PNG or JPEG in Word and add it manually."
+msgstr ""
+
+#: includes/Docx/Reader.php:777
+msgid "A picture could not be saved."
+msgstr ""
+
+#: includes/Docx/Reader.php:858
+msgid "A merged table cell contained extra text; it was kept as a separate cell."
+msgstr ""
+
+#: includes/Docx/Reader.php:899
+msgid "A table has no marked header row; its first row was treated as the header. Check it."
+msgstr ""
+
+#: includes/Docx/Reader.php:904
+msgid "A table has merged cells; the merge was kept. Check the table on the page."
+msgstr ""
+
+#: includes/Docx/Reader.php:939
+msgid "A picture inside a table cell was moved below the table (cells can only hold text). Check its position."
+msgstr ""
+
+#: includes/Docx/Reader.php:960
+msgid "A table inside a table cell was flattened to text lines. Check it."
+msgstr ""
+
+#: includes/Docx/Reader.php:1097
+msgid "The Word page headers and footers were not copied into the body; they are listed under \"removed\" for review."
+msgstr ""
+
+#: includes/Docx/Reader.php:1175
+msgid "The page headers or footers show different version numbers. Check the version before publishing."
+msgstr ""
+
+#: includes/Docx/Reader.php:1191
+msgid "The document has no Title style. The bold text at the top was used as the title. Verify it."
+msgstr ""
+
+#: includes/Docx/Reader.php:1192
+msgid "Some headings were recognised by their numbering and formatting, because the document does not use Heading styles for them. Check the table of contents."
+msgstr ""
+
+#: includes/Docx/Reader.php:1193
+msgid "Some short bold lines may be headings. They were kept as paragraphs. Change them to headings in the editor if needed."
+msgstr ""
+
+#: includes/Docx/Reader.php:1194
+msgid "A long table was divided at its section titles, so that they appear in the table of contents. Its column headings were repeated."
+msgstr ""
+
+#: includes/Docx/Reader.php:1201
+msgid "The Word table of contents was not copied; the generated table of contents replaces it."
+msgstr ""
+
+#: includes/Docx/Reader.php:1228
+msgid "No title paragraph was found; the document-property title was used. Verify it."
+msgstr ""
+
+#: includes/Docx/Reader.php:1241
+msgid "The title was inferred from the only top-level heading; verify it."
+msgstr ""
+
+#: includes/Docx/Reader.php:1281
+msgid "The description was inferred from the text under the title; verify it."
+msgstr ""
+
+#: includes/Docx/Reader.php:1316
+msgid "Headings deeper than level 6 were shown as level 6."
+msgstr ""
+
+#: includes/Docx/Reader.php:1341
+msgid "Image has no alternative text; add a description before publishing (accessibility)."
+msgstr ""
+
+#: includes/Docx/Reader.php:1401
+msgid "A footnote that is not referenced in the text was added at the end."
+msgstr ""
+
+#: includes/Docx/Reader.php:1409
+msgid "The Word document has no text to import."
+msgstr ""
+
+#: includes/Docx/Reader.php:1412
+msgid "No headings were found. Use the Heading styles in Word so the table of contents can be built; otherwise add headings in the editor."
+msgstr ""
+
+#. translators: %s percent
+#: includes/Docx/Reader.php:1477
+#, php-format
+msgid "The Word reader could not account for all of the text (%s%% found), so no draft was created rather than a draft with missing content. Please report this document."
+msgstr ""
+
+#: includes/Docx/Reader.php:1492
+msgid "The document mixes Greek and Latin text. Check the language setting."
+msgstr ""
+
+#: includes/Docx/Reader.php:1540
+msgid "A list mixes bullets and numbers at different levels; the nested levels use the type of the top level."
+msgstr ""
+
+#. translators: %s: list of failed checks
+#: includes/Health.php:345
+#, php-format
+msgid "This action is disabled because System Health reports an unsafe condition: %s"
+msgstr ""
+
+#: includes/Importer.php:50
+msgid "No Documents post type is configured."
+msgstr ""
+
+#: includes/Importer.php:93
+msgid "Untitled technical document"
+msgstr ""
+
+#: includes/Importer.php:94
+msgid "No title was found; the file name was used. Set the title before publishing."
+msgstr ""
+
+#: includes/Importer.php:122
+msgid "Check the suggested version number before publishing. The file did not specify one."
+msgstr ""
+
+#: includes/Importer.php:127
+msgid "No official publication date was found in the document. Enter it in the document details, or leave it empty."
+msgstr ""
+
+#. translators: %s version
+#: includes/Importer.php:132
+#, php-format
+msgid "Version %s already exists in this document family. Change the version number."
+msgstr ""
+
+#: includes/Importer.php:159
+msgid "Check the saved draft against the original before publishing. The structure or text changed during import."
+msgstr ""
+
+#: includes/Installer.php:10
+msgid "Technical Document Publisher requires PHP 8.0 or newer."
+msgstr ""
+
+#: includes/IrSanitizer.php:275
+msgid "This page is a picture without selectable text. Its content is NOT in the draft. Add it by hand, or run OCR on the PDF first."
+msgstr ""
+
+#: includes/IrSanitizer.php:276
+msgid "Some of the text could not be placed in the draft. Compare it with the original before publishing."
+msgstr ""
+
+#: includes/IrSanitizer.php:277
+msgid "The table of contents printed in the PDF was not copied. The page builds its own."
+msgstr ""
+
+#: includes/IrSanitizer.php:278
+msgid "No title was found on the first page. The title in the file properties was used. Check it."
+msgstr ""
+
+#: includes/IrSanitizer.php:279
+msgid "The place in the text that refers to a footnote was not found."
+msgstr ""
+
+#: includes/IrSanitizer.php:280
+msgid "A hyphen at the end of a line was kept. Check for a word that was split by the layout."
+msgstr ""
+
+#: includes/IrSanitizer.php:281
+msgid "Some pictures could not be copied. Add them from the original PDF if they matter."
+msgstr ""
+
+#: includes/IrSanitizer.php:282
+msgid "No header row was recognised in a table on this page. Set one in the editor if the first row contains column titles."
+msgstr ""
+
+#: includes/IrSanitizer.php:283
+msgid "A table on this page could not be rebuilt reliably. Its text was kept as paragraphs. Compare it with the original PDF."
+msgstr ""
+
+#: includes/IrSanitizer.php:284
+msgid "A picture has no text alternative. Describe it before publishing."
+msgstr ""
+
+#: includes/IrSanitizer.php:285
+msgid "No headings were found, so the table of contents will be empty."
+msgstr ""
+
+#: includes/IrSanitizer.php:286
+msgid "The level of a heading was inferred from its appearance. Check the hierarchy."
+msgstr ""
+
+#: includes/IrSanitizer.php:287
+msgid "A heading skips a level."
+msgstr ""
+
+#: includes/IrSanitizer.php:288
+msgid "This text was treated as a heading. Confirm it."
+msgstr ""
+
+#: includes/IrSanitizer.php:289
+msgid "The numbering of the headings jumps. It was kept as in the original."
+msgstr ""
+
+#: includes/IrSanitizer.php:290
+msgid "Some text on this page is rotated. It was kept, but its position may be wrong."
+msgstr ""
+
+#: includes/IrSanitizer.php:291
+msgid "This page has more than one column. Check the reading order."
+msgstr ""
+
+#: includes/IrValidator.php:13
+msgid "The conversion result is missing or too large."
+msgstr ""
+
+#: includes/IrValidator.php:17
+msgid "The conversion result is not valid JSON."
+msgstr ""
+
+#. translators: %d: MB
+#: includes/Jobs.php:48
+#: includes/Source.php:58
+#, php-format
+msgid "The file is empty or larger than the %d MB limit."
+msgstr ""
+
+#: includes/Jobs.php:57
+msgid "The file is not a PDF."
+msgstr ""
+
+#: includes/Jobs.php:71
+msgid "This file is already being imported."
+msgstr ""
+
+#: includes/Jobs.php:99
+msgid "The upload failed."
+msgstr ""
+
+#: includes/Jobs.php:150
+msgid "PDF import needs the optional PDF converter, which is not available right now. Word (.docx) files work without it."
+msgstr ""
+
+#: includes/Jobs.php:182
+msgid "That Media Library item is not a Word (.docx) or PDF file."
+msgstr ""
+
+#: includes/Jobs.php:185
+msgid "You may not use that file."
+msgstr ""
+
+#: includes/Jobs.php:189
+#: includes/Rest.php:136
+msgid "The file is missing from the uploads folder."
+msgstr ""
+
+#. translators: %d job id
+#: includes/Jobs.php:221
+#, php-format
+msgid "This file is already being imported (job #%d)."
+msgstr ""
+
+#. translators: %d post id
+#: includes/Jobs.php:225
+#, php-format
+msgid "This exact file was already imported (document #%d)."
+msgstr ""
+
+#: includes/Jobs.php:238
+msgid "The selected document family does not exist."
+msgstr ""
+
+#: includes/Jobs.php:298
+#: includes/Jobs.php:412
+msgid "The source file is missing or changed since it was queued."
+msgstr ""
+
+#: includes/Jobs.php:372
+msgid "This import does not belong to you, or it has ended. Start again."
+msgstr ""
+
+#: includes/Jobs.php:375
+#: includes/Jobs.php:407
+msgid "This import has already ended."
+msgstr ""
+
+#: includes/Jobs.php:386
+msgid "A picture in the PDF could not be stored."
+msgstr ""
+
+#: includes/Jobs.php:416
+msgid "The server could not store the result."
+msgstr ""
+
+#: includes/Jobs.php:420
+msgid "The result from the browser was refused because it is incomplete or not in the expected form. Try again."
+msgstr ""
+
+#: includes/Lifecycle.php:192
+msgid "This document comes from a PDF file. Check its headings, tick the confirmation under Document details and conversion review, and save the draft. Then publish it. If you changed the document after you confirmed it, reload the page first."
+msgstr ""
+
+#: includes/Lifecycle.php:310
+msgid "This post is not a managed technical document."
+msgstr ""
+
+#: includes/Lifecycle.php:316
+msgid "You are not allowed to publish this document."
+msgstr ""
+
+#: includes/Lifecycle.php:329
+msgid "Another publication for this document is in progress. Try again shortly."
+msgstr ""
+
+#: includes/Lifecycle.php:357
+msgid "Check the version number and the current document. This number is already in use or the page has changed since import."
+msgstr ""
+
+#: includes/Lifecycle.php:387
+msgid "WordPress did not publish this document. Check its publication date and try again."
+msgstr ""
+
+#: includes/Lifecycle.php:446
+msgid "Current"
+msgstr ""
+
+#: includes/Lifecycle.php:449
+msgid "Superseded"
+msgstr ""
+
+#: includes/Matcher.php:108
+msgid "More than one published document has this title. Choose the right one in the document details, or leave this as a separate document."
+msgstr ""
+
+#: includes/Matcher.php:109
+msgid "A published document has the same title but another identifier. Choose it in the document details if this is an edition of it."
+msgstr ""
+
+#: includes/Matcher.php:110
+msgid "A published document has the same title but another issuing authority. Choose it in the document details if this is an edition of it."
+msgstr ""
+
+#: includes/Matcher.php:111
+msgid "A published document has the same title but very different text. Choose it in the document details if this is an edition of it."
+msgstr ""
+
+#: includes/Matcher.php:112
+msgid "A published document has the same identifier but another title. Choose it in the document details if this document was renamed."
+msgstr ""
+
+#: includes/Matcher.php:113
+msgid "This looks like another language edition of a published document. It stays a separate page."
+msgstr ""
+
+#: includes/Matcher.php:131
+msgid "This draft cannot be joined to that document."
+msgstr ""
+
+#: includes/Media.php:61
+msgid "The link has expired."
+msgstr ""
+
+#: includes/Media.php:64
+#: includes/SourceVault.php:103
+msgid "You are not allowed to download this file."
+msgstr ""
+
+#: includes/Media.php:69
+#: includes/SourceVault.php:107
+msgid "The original document is not available."
+msgstr ""
+
+#. translators: %s: version number
+#: includes/PdfEngine.php:120
+#, php-format
+msgid "PDF.js %s, included in this plugin. The file is read on your own computer."
+msgstr ""
+
+#. translators: %s: version number
+#: includes/PdfEngine.php:120
+msgid "Files of the browser converter are missing. Install the plugin again."
+msgstr ""
+
+#: includes/PdfEngine.php:129
+msgid "The configured converter does not answer. PDF import stays off until it does, or until an administrator chooses another engine."
+msgstr ""
+
+#: includes/PdfEngine.php:136
+msgid "The file is empty."
+msgstr ""
+
+#: includes/PdfEngine.php:137
+msgid "The file is larger than the limit for this site."
+msgstr ""
+
+#: includes/PdfEngine.php:138
+msgid "This file is not a PDF, although its name says so."
+msgstr ""
+
+#: includes/PdfEngine.php:139
+msgid "This PDF is protected by a password. Save a copy without the password and import that."
+msgstr ""
+
+#: includes/PdfEngine.php:140
+msgid "This PDF is damaged and cannot be opened. Export it again from the original program."
+msgstr ""
+
+#: includes/PdfEngine.php:141
+msgid "The PDF could not be read. Try again, or export the PDF again from the original program."
+msgstr ""
+
+#: includes/PdfEngine.php:142
+msgid "The PDF has more pages than this site allows."
+msgstr ""
+
+#: includes/PdfEngine.php:143
+msgid "The PDF contains more text than this site allows."
+msgstr ""
+
+#: includes/PdfEngine.php:144
+msgid "Reading the PDF took too long. Close other tabs and try again, or split the PDF."
+msgstr ""
+
+#: includes/PdfEngine.php:145
+msgid "This PDF contains pictures of pages, not text. It is probably a scan. Use a PDF with selectable text, or run text recognition (OCR) on it first."
+msgstr ""
+
+#: includes/PdfEngine.php:146
+msgid "The text in this PDF is stored in a way that cannot be turned into letters. Export the PDF again with standard fonts."
+msgstr ""
+
+#: includes/PdfEngine.php:147
+msgid "The PDF converter did not start. Reload the page and try again. If it happens again, ask your administrator to check the plugin files."
+msgstr ""
+
+#: includes/PdfEngine.php:148
+msgid "This browser is too old to read PDF files. Use a current version of Firefox, Chrome, Edge or Safari."
+msgstr ""
+
+#: includes/PdfPreflight.php:17
+msgid "This PDF contains scripts, forms or attached files and was refused. Print it to a new PDF and import that."
+msgstr ""
+
+#. translators: %s: reason
+#: includes/PrivateStorage.php:173
+#, php-format
+msgid "Imports are disabled because a safe private storage location is not available: %s"
+msgstr ""
+
+#: includes/Rest.php:86
+msgid "Provide a Word (.docx) or PDF file, or a Media Library attachment."
+msgstr ""
+
+#: includes/Rest.php:174
+msgid "Only the person who started this import can cancel it."
+msgstr ""
+
+#: includes/Source.php:63
+msgid "This is an old Word (.doc) file. In Word choose File ▸ Save As ▸ Word Document (.docx) and upload that."
+msgstr ""
+
+#: includes/Source.php:68
+msgid "Only Word (.docx) and PDF (.pdf) files are accepted, and the file content must match its extension."
+msgstr ""

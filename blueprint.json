@@ -1,6 +1,14 @@
 {
  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
- "landingPage": "/wp-admin/options-general.php?page=tdpub-settings",
+ "meta": {
+  "title": "Technical Document Publisher: empty site",
+  "description": "Clean interactive site. Opens the import screen. Word and PDF files are converted here, in the browser; nothing is sent to a conversion service.",
+  "author": "Technical Document Publisher contributors",
+  "categories": [
+   "Documents"
+  ]
+ },
+ "landingPage": "/wp-admin/edit.php?post_type=document&page=tdpub-import",
  "preferredVersions": {
   "php": "8.3",
   "wp": "latest"
@@ -20,7 +28,8 @@
    "pluginData": {
     "resource": "git:directory",
     "url": "https://github.com/mahamoudaali/technical-document-plugin",
-    "ref": "main",
+    "ref": "e5b38836e9d41fd436e4b9223387498ad7a15024",
+    "refType": "commit",
     "path": "technical-document-publisher"
    },
    "options": {

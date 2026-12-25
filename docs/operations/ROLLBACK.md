@@ -22,3 +22,8 @@ Jobs are retried with backoff and a reaper recovers stale jobs. A failed job nev
 
 ## 5. Revert to a previous plugin version (RC2 → RC1)
 Follow **`UPGRADE_AND_ROLLBACK.md`**. In short: restore the verified backup of code **and** database together, then **restart PHP** (OPcache would otherwise serve stale RC2 classes). Replacing only the plugin folder after the RC2 migration has run leaves RC1 unable to find its (moved) private files. The rollback to the exact RC1 state was executed and verified (19-check upgrade/rollback test).
+
+## 6. Turn off the browser PDF engine
+- **Without a release:** choose another engine under Settings → Technical Documents. With **Server (Python)** and no converter installed, PDF import is off and Word import continues.
+- **By code:** `add_filter( 'tdpub_pdf_engine', fn() => 'cli' );`
+- **Back to the previous build:** install the ZIP you ran before. The change adds no table or column. Documents imported through the browser are ordinary drafts and pages and stay as they are. Imports that wait for a browser at that moment end as unfinished; cancel them first.

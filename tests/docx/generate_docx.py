@@ -336,6 +336,43 @@ def main(out):
     # ---- d10: Strong character style, heading with bold direct formatting, list inside heading style fallback -------------------
     build(P('d10_styles.docx'), para('Styled', 'HeadingNoNum') + para(r('character style bold', rstyle='Strong') + r(' and normal.')) + para('A quote', 'Quote'))
 
+    # d11..d13: headings made by formatting only. Invented text; the constructs are the ones official Greek templates use.
+    B = lambda t: para(r(t, b=True))
+    body = [B('ΟΔΗΓΟΣ ΣΥΜΠΛΗΡΩΣΗΣ'), B('ΑΙΤΗΣΗΣ ΕΠΙΣΚΕΥΗΣ'), para('Εισαγωγή', 'Heading1'), para('Ο οδηγός εξηγεί τα πεδία.'), para('Πεδία', 'Heading1')]
+    for name in ('Α: Στοιχεία αιτούντος', 'Β: Στοιχεία κτιρίου', 'Ζ. Χρονοδιάγραμμα', 'Η. Κόστος', 'Θ: Δόσεις', 'Ι: Συνημμένα', 'Κ: Υπογραφή'):
+        body += [B(name), para(r(name[0] + '.1 Πεδίο:', b=True) + r(' συμπληρώνεται από τον αιτούντα με τα στοιχεία του.')), B('Σύντομη έντονη γραμμή'), para('Κείμενο που ακολουθεί.')]
+    build(P('d11_visual_lettered.docx'), ''.join(body), footers=['Έντυπο Χ9_Οδ.1', 'Έκδοση 2.1', '- 3 -'])
+    build(P('d14_visual_under_plain_style.docx'), para('Τίτλος εγγράφου', 'Title') + para('Πεδία', 'HeadingNoNum') + B('Α. Πρώτο') + para('Κείμενο.') + B('Β. Δεύτερο') + para('Κείμενο.'))
+    rows = [row([cell(B(t)) for t in ('Α/Α', 'Β. ΕΛΕΓΧΟΣ ΤΩΝ ΕΡΓΑΣΙΩΝ', 'ΝΑΙ', 'ΟΧΙ')], header=True)]
+    for k, name in enumerate(('I. ΠΡΙΝ ΤΗΝ ΕΝΑΡΞΗ', 'ΙΙ. ΚΑΤΑ ΤΗ ΔΙΑΡΚΕΙΑ', 'IΙΙ. ΜΕΤΑ ΤΟ ΤΕΛΟΣ', 'ΙV. ΠΑΡΑΛΑΒΗ')):  # Greek and Latin I mixed on purpose
+        rows += [row([cell(B(name), span=3), cell('')]), row([cell(f'{k + 1}.'), cell(f'Ερώτηση ελέγχου {k + 1};'), cell(''), cell('')])]
+    form = table([row([cell(B('Α. ΣΤΟΙΧΕΙΑ ΕΡΓΟΥ'), span=2)]), row([cell(B('1. ΤΙΤΛΟΣ')), cell('')]), row([cell(B('2. ΤΟΠΟΘΕΣΙΑ')), cell('')])]) + para('') \
+        + table([row([cell(B('3. ΚΑΤΗΓΟΡΙΑ ΕΡΓΟΥ'), span=2)]), row([cell('1. Μικρό'), cell('')]), row([cell('2. Μεγάλο'), cell('')])]) + para('') \
+        + table([row([cell(B('4. ΤΡΟΠΟΣ ΑΝΑΘΕΣΗΣ'), span=2)]), row([cell('4.1 Ανοιχτός'), cell('')])]) + para('')
+    build(P('d12_visual_form.docx'), para(r('ΛΙΣΤΑ ΕΛΕΓΧΟΥ ΕΡΓΑΣΙΩΝ', b=True), extra='<w:outlineLvl w:val="0"/>') + form + table(rows), core_title='Παλιό πρότυπο', footers=['Έκδοση: 1.4 - 2 -'])
+    build(P('d13_visual_decision.docx'), table([row([cell(B('ΣΧΕΔΙΟ ΑΠΟΦΑΣΗΣ ΕΠΙΣΚΕΥΗΣ'), span=3)]), row([cell(''), cell(''), cell('')])])
+          + para(r('Αποφασίζουμε', b=True), extra='<w:outlineLvl w:val="0"/>') + para('την επισκευή του κτιρίου ως εξής.')
+          + B('Α. ΑΝΤΙΚΕΙΜΕΝΟ') + para('Περιγραφή των εργασιών.') + B('Αναλυτική περιγραφή εργασιών') + para('Βάψιμο και στέγη.')
+          + B('Β. ΚΟΣΤΟΣ') + para('Το κόστος καλύπτεται από τον προϋπολογισμό.') + B('ΠΑΡΑΡΤΗΜΑ Α: ΠΙΝΑΚΕΣ') + B('Πίνακας Α.1 - Υλικά')
+          + table([row([cell(B('Υλικό')), cell(B('Ποσότητα'))]), row([cell('Χρώμα'), cell('10')])]) + para('Ο/Η <ΝΟΜΙΜΟΣ ΕΚΠΡΟΣΩΠΟΣ>'), footers=['Έκδοση 1.1', 'Έκδοση 1.2'])
+
+    outlined = lambda t: para(r(t, b=True), extra='<w:outlineLvl w:val="0"/>')
+    sections = B('Α. ΑΝΤΙΚΕΙΜΕΝΟ') + para('Περιγραφή.') + B('Β. ΚΟΣΤΟΣ') + para('Ποσό.')
+    # d15: the name of the act, repeated from the title above the numbered sections. d16, d17: lines that look alike and are real headings.
+    build(P('d15_act_name.docx'), para('Σχέδιο εγκρίσεως δαπάνης συντήρησης', 'Title') + outlined('ΕΓΚΡΙΣΗ') + para('Έχοντας υπόψη τον κανονισμό:') + sections)
+    build(P('d16_real_intro.docx'), para('Οδηγός για την εισαγωγή στοιχείων', 'Title') + outlined('Περίληψη') + para('Σύνοψη του οδηγού.') + sections + outlined('Οδηγός') + para('Το ίδιο όνομα μετά τις ενότητες.'))
+    build(P('d17_no_numbers.docx'), para('Σχέδιο εγκρίσεως δαπάνης', 'Title') + outlined('ΕΓΚΡΙΣΗ') + para('Κείμενο.') + outlined('Κόστος') + para('Ποσό.'))
+    # d18: outline levels set by hand on running text, numbers with a colon, parts and articles inside an annex, a letterhead inside the document.
+    bold = lambda s: para(r(s, b=True))
+    build(P('d18_contract.docx'), para('Διακήρυξη διαγωνισμού', 'Title') + outlined('1. Αντικείμενο') + bold('1.1.1: Φυσικό αντικείμενο') + para('Τα πιστοποιητικά εκδίδονται από αρμόδιο φορέα.', extra='<w:outlineLvl w:val="1"/>') + para('α) που είναι εγκατεστημένος στην Κύπρο', extra='<w:outlineLvl w:val="1"/>')
+          + outlined('ΠΑΡΑΡΤΗΜΑ Ι: Περιγραφή') + bold('ΜΕΡΟΣ Α - ΦΥΣΙΚΟ ΑΝΤΙΚΕΙΜΕΝΟ') + bold('Α.1 Σκοπός') + bold('Α.1.1 Ανάγκες') + para('Κείμενο.')
+          + outlined('ΠΑΡΑΡΤΗΜΑ ΙΙ: Σχέδιο') + bold('ΕΛΛΗΝΙΚΗ ΔΗΜΟΚΡΑΤΙΑ') + bold('ΤΜΗΜΑ Α΄ ΠΡΟΜΗΘΕΙΩΝ') + para('Μεταξύ των μερών.') + bold('Άρθρο 1') + bold('Διάρκεια') + para('Ένα έτος.') + bold('Άρθρο 2') + bold('Τιμή') + para('Ποσό.'))
+    # d19: coloured headings, and boxes after which the numbering starts again
+    blue = lambda s: para('<w:r><w:rPr><w:b/><w:color w:val="0070C0"/></w:rPr><w:t>%s</w:t></w:r>' % s)
+    box = lambda s: table([row([cell(para(r(s, b=True)))])])
+    unit = lambda k: blue('Ενότητα %d. Θέμα' % k) + blue('Οδηγίες') + para('Κείμενο ενότητας.')
+    build(P('d19_boxes.docx'), para('Οδηγίες διδασκαλίας', 'Title') + box('Α’ τάξη') + unit(1) + unit(2) + box('Β’ τάξη') + unit(1) + unit(2))
+
     # ============================ malicious / broken files ============================================================================
     # m01: XXE / entity expansion
     xxe = f'<?xml version="1.0"?><!DOCTYPE d [<!ENTITY x SYSTEM "file:///etc/passwd">]><w:document xmlns:w="{W}"><w:body><w:p><w:r><w:t>&x;</w:t></w:r></w:p></w:body></w:document>'

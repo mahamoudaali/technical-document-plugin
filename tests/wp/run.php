@@ -7,10 +7,16 @@
 use TechDocPublisher\{Lifecycle, Settings, Jobs, Audit, Lock, Toc, Caps};
 
 define( 'TDPUB_TESTING', true );
-define( 'FIXD', getenv( 'TDP_FIX' ) ?: '/home/user/technical-document-publisher/tests/fixtures/pdf' );
+define( 'FIXD', getenv( 'TDP_FIX' ) ?: dirname( __DIR__ ) . '/fixtures/pdf' );
 $GLOBALS['R'] = array( 'pass' => 0, 'fail' => 0, 'rows' => array() );
 $FIX = FIXD;
 $R = &$GLOBALS['R'];
+/** A person confirms the headings of a PDF draft, then publishes it. Publication refuses an unconfirmed PDF. */
+function publish_reviewed( $id ) {
+	Lifecycle::set_heading_review( $id, true );
+	return Lifecycle::publish_version( $id );
+}
+
 function t( $id, $name, $ok, $detail = '' ) {
 	global $R;
 	$R[ $ok ? 'pass' : 'fail' ]++;
@@ -106,7 +112,7 @@ t( 'PUB-1', 'draft is not publicly reachable (anonymous)', in_array( $code, arra
 t( 'PUB-2', 'drafts absent from version history', array() === Lifecycle::history( $en1 ) );
 
 // ---- lifecycle: publish v1, import v2, publish v2
-$r1 = Lifecycle::publish_version( $en1 );
+$r1 = publish_reviewed( $en1 );
 t( 'LIF-1', 'publish v1 -> current & published', ! is_wp_error( $r1 ) && 'current' === Lifecycle::meta( $en1, 'lifecycle' ) && 'publish' === get_post_status( $en1 ) );
 $fam = Lifecycle::meta( $en1, 'family_id' );
 $j2  = import( 'guidelines_en_v2.pdf', 'en', $fam );
@@ -118,13 +124,15 @@ list( $c, $b ) = http( $famurl );
 t( 'LIF-4', 'stable family URL serves current v1', 200 === $c && false !== strpos( $b, 'data-lifecycle="current"' ) && false !== strpos( $b, '<td>1.0</td>' ), "HTTP $c" );
 $oldperm = get_permalink( $en1 );
 $pdf1    = wp_get_attachment_url( Lifecycle::meta( $en1, 'pdf_id' ) );
-$r2      = Lifecycle::publish_version( $en2 );
+$r2      = publish_reviewed( $en2 );
 t( 'LIF-5', 'publish v2 supersedes v1', ! is_wp_error( $r2 ) && $r2['superseded'] === array( $en1 ) && 'current' === Lifecycle::meta( $en2, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $en1, 'lifecycle' ) );
 list( $c, $b ) = http( $famurl );
 t( 'LIF-6', 'SAME family URL now serves v2 (URL stable)', 200 === $c && false !== strpos( $b, '<td>1.1</td>' ) && false !== strpos( $b, 'Updated in this revision' ), "HTTP $c" );
 list( $c, $b ) = http( $oldperm );
 t( 'LIF-7', 'v1 keeps its permanent URL, shows superseded notice + link to current', 200 === $c && false !== strpos( $b, 'has been superseded' ) && false !== strpos( $b, esc_url( $famurl ) ) && false !== strpos( $b, 'data-lifecycle="superseded"' ), "HTTP $c" );
-t( 'LIF-8', 'historical HTML content intact (v1 text, not v2)', false !== strpos( $b, 'External packages must be pinned' ) && false === strpos( $b, 'Updated in this revision' ) );
+// Since #12 the address of an earlier edition shows a summary of that edition with its original file. The full text stays stored.
+$v1_text = get_post( $en1 )->post_content;
+t( 'LIF-8', 'the earlier edition is intact: page shows v1 with its own file and nothing of v2, stored text is still v1', false !== strpos( $b, esc_url( $pdf1 ) ) && false !== strpos( $b, 'Version 1.0' ) && false === strpos( $b, 'Updated in this revision' ) && false !== strpos( $v1_text, 'External packages must be pinned' ) && false === strpos( $v1_text, 'Updated in this revision' ) );
 list( $c ) = http( $pdf1 );
 t( 'LIF-9', 'original v1 PDF still downloadable', 200 === $c, "HTTP $c" );
 list( $c, $b ) = http( get_permalink( $en2 ) );
@@ -135,14 +143,14 @@ $aud = Audit::recent( 50, 0 );
 $ev  = array_column( $aud, 'event' );
 t( 'LIF-12', 'lifecycle transition recorded in audit log (publish + supersede, completed)', in_array( 'lifecycle_publish', $ev, true ) && in_array( 'version_superseded', $ev, true ) && ! Audit::pending( $fam, 'en' ) );
 $n_before = count( Audit::recent( 500 ) );
-$r3 = Lifecycle::publish_version( $en2 );
+$r3 = publish_reviewed( $en2 );
 t( 'LIF-13', 'publish is idempotent (no change, no new supersede)', ! is_wp_error( $r3 ) && $r3['idempotent'] && count( Audit::recent( 500 ) ) === $n_before );
 // ---- ROLL: rollback by re-publishing the previous version; withdrawing the current version
-$rb = Lifecycle::publish_version( $en1 );
+$rb = publish_reviewed( $en1 );
 t( 'ROLL-1', 're-publishing the superseded v1 makes it current again and supersedes v2', ! is_wp_error( $rb ) && 'current' === Lifecycle::meta( $en1, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $en2, 'lifecycle' ) );
 $html_fam = wp_remote_retrieve_body( wp_remote_get( Lifecycle::family_url( $en1 ), array( 'timeout' => 30 ) ) );
 t( 'ROLL-2', 'family URL serves the rolled-back v1 text, not v2', false !== strpos( $html_fam, 'Teams should read the guide from the start' ) && false === strpos( $html_fam, 'Updated in this revision' ) );
-Lifecycle::publish_version( $en2 ); // restore v2 as current for the remaining tests
+publish_reviewed( $en2 ); // restore v2 as current for the remaining tests
 t( 'ROLL-3', 'v2 restored as current', 'current' === Lifecycle::meta( $en2, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $en1, 'lifecycle' ) );
 wp_update_post( array( 'ID' => $en2, 'post_status' => 'draft' ) ); clean_post_cache( $en2 ); wp_cache_flush();
 t( 'ROLL-4', 'unpublishing the current version marks it withdrawn (no stale "current" flag) and audits it', 'current' !== Lifecycle::meta( $en2, 'lifecycle' ) && null === Lifecycle::current_for( Lifecycle::meta( $en2, 'family_id' ), 'en' ) );
@@ -153,17 +161,36 @@ $r_fam6 = wp_remote_get( Lifecycle::family_url( $en1 ), array( 'timeout' => 30 )
 t( 'ROLL-6', 'with no live current version the family URL falls back to the newest PUBLISHED version (200) and never leaks the withdrawn one', 200 === wp_remote_retrieve_response_code( $r_fam6 ) && false === strpos( wp_remote_retrieve_body( $r_fam6 ), 'Updated in this revision' ) );
 wp_update_post( array( 'ID' => $en2, 'post_status' => 'publish' ) ); clean_post_cache( $en2 ); wp_cache_flush();
 t( 'ROLL-7', 're-publishing the withdrawn version restores it as current', 'current' === Lifecycle::meta( $en2, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $en1, 'lifecycle' ) );
+t( 'ROLL-8', '... published, and served at the stable address again', 'publish' === get_post_status( $en2 ) && false !== strpos( http( $famurl )[1], 'Updated in this revision' ) );
+// An older edition that was made current by a rollback, then withdrawn, comes back as current and not as history.
+publish_reviewed( $en1 );
+$had_base = Lifecycle::meta( $en1, 'base_id' );
+update_post_meta( $en1, Lifecycle::M . 'base_id', $en2 );
+wp_update_post( array( 'ID' => $en1, 'post_status' => 'draft' ) ); clean_post_cache( $en1 ); wp_cache_flush();
+$back = publish_reviewed( $en1 );
+t( 'ROLL-9', 'an older edition restored after withdrawal becomes current', ! is_wp_error( $back ) && 'current' === Lifecycle::meta( $en1, 'lifecycle' ) && 'publish' === get_post_status( $en1 ), is_wp_error( $back ) ? $back->get_error_message() : wp_json_encode( $back ) );
+$had_base ? update_post_meta( $en1, Lifecycle::M . 'base_id', $had_base ) : delete_post_meta( $en1, Lifecycle::M . 'base_id' );
+publish_reviewed( $en2 );
+// A draft that was never published must not slip in while there is no current version.
+wp_update_post( array( 'ID' => $en2, 'post_status' => 'draft' ) ); clean_post_cache( $en2 ); wp_cache_flush();
+$stamp = Lifecycle::meta( $en2, 'published_gmt' );
+delete_post_meta( $en2, Lifecycle::M . 'published_gmt' );
+$never = publish_reviewed( $en2 );
+t( 'ROLL-10', 'a draft that was never published still needs the version it was made from', is_wp_error( $never ) && 'tdpub_conflict' === $never->get_error_code() );
+update_post_meta( $en2, Lifecycle::M . 'published_gmt', $stamp );
+publish_reviewed( $en2 );
+t( 'ROLL-11', 'state for the remaining tests: v2 current, v1 in history', 'current' === Lifecycle::meta( $en2, 'lifecycle' ) && 'superseded' === Lifecycle::meta( $en1, 'lifecycle' ) );
 // language isolation
-$r_el = Lifecycle::publish_version( $el1 );
+$r_el = publish_reviewed( $el1 );
 t( 'ISO-1', 'publishing Greek does not touch English lifecycle', 'current' === Lifecycle::meta( $en2, 'lifecycle' ) && 'current' === Lifecycle::meta( $el1, 'lifecycle' ) );
 $el2 = import( 'guidelines_el_v2.pdf', 'el', Lifecycle::meta( $el1, 'family_id' ) );
-Lifecycle::publish_version( (int) $el2['post_id'] );
+publish_reviewed( (int) $el2['post_id'] );
 $hist_el = Lifecycle::history( (int) $el2['post_id'] );
 t( 'ISO-2', 'Greek history contains only Greek versions of its family', 1 === count( $hist_el ) && 'el' === Lifecycle::meta( $hist_el[0]->ID, 'lang' ) );
 t( 'ISO-3', 'English history unaffected by Greek publish', 1 === count( Lifecycle::history( $en2 ) ) && 'en' === Lifecycle::meta( Lifecycle::history( $en2 )[0]->ID, 'lang' ) );
 // same family id used for an EN translation member of the Greek family: isolated by language
 $tr = import( 'guidelines_en_notoc_nohf.pdf', 'en', Lifecycle::meta( $el1, 'family_id' ) );
-Lifecycle::publish_version( (int) $tr['post_id'] );
+publish_reviewed( (int) $tr['post_id'] );
 t( 'ISO-4', 'EN member of a family does not supersede the EL member', 'current' === Lifecycle::meta( (int) $el2['post_id'], 'lifecycle' ) && 'current' === Lifecycle::meta( (int) $tr['post_id'], 'lifecycle' ) );
 
 // ---- crash recovery / concurrency
@@ -295,19 +322,22 @@ wp_update_post( array( 'ID' => $cur_id, 'post_content' => wp_slash( $post->post_
 t( 'REV-1', 'native revisions are recorded on content edit', count( wp_get_post_revisions( $cur_id ) ) >= 1 );
 
 // ---- LAB: front-end chrome follows the DOCUMENT language (not the site locale) and declares it for assistive tech
-$elp = (int) $el1;
+$elp = (int) Lifecycle::current_for( Lifecycle::meta( $el1, 'family_id' ), 'el' )->ID; // the current edition has the full page
+$old_el = wp_remote_retrieve_body( wp_remote_get( get_permalink( $el1 ), array( 'timeout' => 30 ) ) );
+t( 'LAB-0', 'earlier Greek edition: says in Greek that it was superseded and links to the current one', false !== strpos( $old_el, 'έχει αντικατασταθεί' ) && false !== strpos( $old_el, 'Προβολή της τρέχουσας έκδοσης' ) && false === strpos( $old_el, 'has been superseded' ) );
 $html_el = wp_remote_retrieve_body( wp_remote_get( get_permalink( $elp ), array( 'timeout' => 30 ) ) );
 t( 'LAB-1', 'Greek document: Greek chrome (TOC title, version history, download link)', false !== strpos( $html_el, 'Πίνακας περιεχομένων' ) && false !== strpos( $html_el, 'Ιστορικό εκδόσεων' ) && false !== strpos( $html_el, 'Λήψη του πρωτότυπου PDF' ) );
 t( 'LAB-2', 'Greek document: no English chrome leaks through', false === strpos( $html_el, 'Table of contents' ) && false === strpos( $html_el, '>Version history<' ) );
 t( 'LAB-3', 'content wrapper declares lang="el" (WCAG 3.1.2)', 1 === preg_match( '/<main[^>]*class="tdpub"[^>]*lang="el"/', $html_el ) );
-$html_en = wp_remote_retrieve_body( wp_remote_get( get_permalink( $en1 ), array( 'timeout' => 30 ) ) );
+$html_en = wp_remote_retrieve_body( wp_remote_get( get_permalink( $cur_id ), array( 'timeout' => 30 ) ) );
 t( 'LAB-4', 'English document on the same site keeps English chrome and lang="en"', false !== strpos( $html_en, 'Table of contents' ) && 1 === preg_match( '/<main[^>]*lang="en"/', $html_en ) );
 
 // ---- deactivation safety
 $body_before = get_post( $cur_id )->post_content;
 deactivate_plugins( 'technical-document-publisher/technical-document-publisher.php' );
 clean_post_cache( $cur_id );
-t( 'DEA-1', 'content + meta + PDF intact after deactivation', get_post( $cur_id )->post_content === $body_before && Lifecycle::meta( $cur_id, 'family_id' ) && file_exists( get_attached_file( Lifecycle::meta( $cur_id, 'pdf_id' ) ) ) );
+$neutral = static fn( $c ) => preg_replace( '#(<img src=")[^"]*"#', '$1"', $c ); // published pictures go back to uploads addresses
+t( 'DEA-1', 'content + meta + PDF intact after deactivation (only picture addresses change)', $neutral( get_post( $cur_id )->post_content ) === $neutral( $body_before ) && false === strpos( get_post( $cur_id )->post_content, 'tdpub_picture=' ) && Lifecycle::meta( $cur_id, 'family_id' ) && file_exists( get_attached_file( Lifecycle::meta( $cur_id, 'pdf_id' ) ) ) );
 $wpdb->suppress_errors( true );
 t( 'DEA-2', 'audit/job tables and rows kept after deactivation', false !== $wpdb->query( "SELECT 1 FROM {$wpdb->prefix}tdpub_audit LIMIT 1" ) && (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}tdpub_audit" ) > 0 );
 echo "::DEACTIVATED_HTTP_CHECK::" . get_permalink( $cur_id ) . "\n";

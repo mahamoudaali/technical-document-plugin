@@ -95,7 +95,7 @@ Every acceptance criterion that is not PASS in `ACCEPTANCE_CRITERIA.md` (17 deta
 - **Covers:** C-08
 - **Prerequisites:** UAT-04/05 documents with numbered headings to 4 levels and some unnumbered headings.
 - **Actions:** Compare the heading outline of each draft with the PDF's own table of contents/bookmarks. Edit one heading in the editor and reload the public page.
-- **Expected results:** Levels and numbering identical to the source; no artificial pre-introduction section; inline TOC lists levels 2–4 in the same order; the edited heading appears in the TOC without any other action.
+- **Expected results:** Levels and numbering identical to the source; no artificial pre-introduction section; inline TOC lists levels 2–4 in the same order; the edited heading appears in the TOC without any other action. **Known result for 1.3.0-rc3:** new PDF files are expected to fail this case before manual correction ([release blocker](PDF_HEADINGS_LIMITATION.md)). Record Word and PDF separately, with the minutes needed for correction.
 - **Evidence required:** Outline comparison table; before/after TOC screenshots.
 - **Pass/fail criteria:** PASS: zero level/number/order mismatches in all documents. FAIL: any mismatch not flagged by the plugin.
 
@@ -280,3 +280,14 @@ Every acceptance criterion that is not PASS in `ACCEPTANCE_CRITERIA.md` (17 deta
 2. Zero open High findings; Medium findings have an owner and date.
 3. `ACCEPTANCE_CRITERIA.md` regenerated with the new evidence (.
 4. Sign-off: Tester ____  Infrastructure administrator ____  Product Owner ____
+
+## Added for 1.3.0-rc3
+
+### UAT-23 — Publication rights and heading confirmation
+With an account that may edit but not publish managed documents: try Publish, Schedule and Quick Edit. **Expected:** the document stays unpublished. As a publisher, confirm the headings of a PDF draft, change one heading, save. **Expected:** publishing is refused until the page is reloaded and the confirmation ticked again. Schedule a document a few minutes ahead. **Expected:** it publishes on time.
+
+### UAT-24 — Uploaded files of unpublished documents
+Import a file and keep the draft. In a private browser window open `/wp-json/wp/v2/media`. **Expected:** the file is not listed. Publish, download the original, withdraw, and try the old download address. **Expected:** it no longer answers with the file.
+
+### UAT-25 — Pictures of unpublished documents (1.3.0-rc4)
+Import a file with a picture. Copy the picture's address from the draft and open it in a private browser window. **Expected:** not found. Publish: the address shows the picture. Withdraw: not found again.

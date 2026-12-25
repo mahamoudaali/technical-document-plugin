@@ -9,12 +9,18 @@ use TechDocPublisher\{Lifecycle, Settings, Jobs, Health, Source};
 
 define( 'TDPUB_TESTING', true );
 // wp eval-file runs this script INSIDE a function, so top-level variables are not real globals: use constants and $GLOBALS.
-define( 'FIXD', getenv( 'TDP_DOCX_FIX' ) ?: '/home/user/technical-document-publisher/tests/fixtures/docx' );
-define( 'PDFD', getenv( 'TDP_FIX' ) ?: '/home/user/technical-document-publisher/tests/fixtures/pdf' );
+define( 'FIXD', getenv( 'TDP_DOCX_FIX' ) ?: dirname( __DIR__ ) . '/fixtures/docx' );
+define( 'PDFD', getenv( 'TDP_FIX' ) ?: dirname( __DIR__ ) . '/fixtures/pdf' );
 $GLOBALS['R'] = array( 'pass' => 0, 'fail' => 0 );
 $FIX          = FIXD;
 $PDFX         = PDFD;
 $R            = &$GLOBALS['R'];
+/** A person confirms the headings of a PDF draft, then publishes it. Publication refuses an unconfirmed PDF. */
+function publish_reviewed( $id ) {
+	Lifecycle::set_heading_review( $id, true );
+	return Lifecycle::publish_version( $id );
+}
+
 function t( $id, $name, $ok, $detail = '' ) {
 	global $R;
 	$R[ $ok ? 'pass' : 'fail' ]++;
@@ -172,8 +178,8 @@ $zip->close();
 $id2 = up( $v2, 'network-guidelines-v2.docx', 'en', $fam );
 $j2  = is_wp_error( $id2 ) ? $id2 : Jobs::run( $id2 );
 t( 'DX-51', 'a second version joins the family as a new draft (version 2.2)', ! is_wp_error( $j2 ) && 'succeeded' === $j2['status'] && '2.2' === Lifecycle::meta( (int) $j2['post_id'], 'version' ) && $fam === Lifecycle::meta( (int) $j2['post_id'], 'family_id' ), is_wp_error( $j2 ) ? $j2->get_error_message() : '' );
-$pub1 = Lifecycle::publish_version( (int) $j1['post_id'] );
-$pub2 = Lifecycle::publish_version( (int) $j2['post_id'] );
+$pub1 = publish_reviewed( (int) $j1['post_id'] );
+$pub2 = publish_reviewed( (int) $j2['post_id'] );
 t( 'DX-52', 'publishing v2.2 supersedes v2.1 (lifecycle works unchanged for Word sources)', ! is_wp_error( $pub1 ) && ! is_wp_error( $pub2 ) && 'superseded' === Lifecycle::meta( (int) $j1['post_id'], 'lifecycle' ) && 'current' === Lifecycle::meta( (int) $j2['post_id'], 'lifecycle' ), array( is_wp_error( $pub1 ) ? $pub1->get_error_message() : '', is_wp_error( $pub2 ) ? $pub2->get_error_message() : '' ) );
 // front end
 $url = Lifecycle::family_url( (int) $j2['post_id'] );
@@ -232,7 +238,7 @@ if ( ! is_wp_error( $jp ) && $jp['post_id'] ) {
 	$pp = get_post( (int) $jp['post_id'] );
 	$pr = json_decode( Lifecycle::meta( $pp->ID, 'review' ), true );
 	t( 'DX-73', 'PDF drafts keep page numbers in their review flags (Word ones omit them)', (bool) array_filter( $pr['flags'], fn( $f ) => isset( $f['page'] ) ) );
-	Lifecycle::publish_version( $pp->ID );
+	publish_reviewed( $pp->ID );
 	list( $c, $b ) = http( Lifecycle::family_url( $pp->ID ) );
 	t( 'DX-74', 'PDF document page still says "Download the original PDF" and "(PDF"', 200 === $c && false !== strpos( $b, 'Download the original PDF' ) && false !== strpos( $b, '(PDF' ) );
 }

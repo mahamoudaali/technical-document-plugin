@@ -13,10 +13,10 @@ import sys, zipfile, os
 root = sys.argv[1]; out = f"../{root}.zip"
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for d, dirs, files in os.walk(root):
-        dirs.sort()
+        dirs.sort()  # same order, date and permissions on every machine
         for f in sorted(files):
             p = os.path.join(d, f); i = zipfile.ZipInfo.from_file(p, p); i.date_time = (2026, 1, 1, 0, 0, 0)  # reproducible
-            i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, open(p, "rb").read())
+            i.external_attr = 0o100644 << 16; i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, open(p, "rb").read())
 PY
 )
 rm -rf dist/stage

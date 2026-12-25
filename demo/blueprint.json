@@ -1,0 +1,55 @@
+{
+ "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+ "meta": {
+  "title": "Technical Document Publisher: populated demonstration",
+  "description": "Six invented documents, each with a current and an earlier edition, contents, version history and original files.",
+  "author": "Technical Document Publisher contributors",
+  "categories": [
+   "Documents"
+  ]
+ },
+ "landingPage": "/",
+ "preferredVersions": {
+  "php": "8.3",
+  "wp": "latest"
+ },
+ "features": {
+  "networking": false
+ },
+ "login": true,
+ "steps": [
+  {
+   "step": "writeFile",
+   "path": "/wordpress/wp-content/mu-plugins/tdp-test-cpt.php",
+   "data": "<?php\n/** TEST FIXTURE ONLY: stand-in for the production \"Documents\" CPT (real slug/meta unknown). Not shipped. */\nadd_action( 'init', function () {\n\tregister_post_type( 'document', array(\n\t\t'label' => 'Documents', 'labels' => array( 'name' => 'Documents', 'singular_name' => 'Document' ), 'public' => true, 'has_archive' => true,\n\t\t'show_in_rest' => true, 'supports' => array( 'title', 'editor', 'excerpt', 'revisions', 'custom-fields', 'thumbnail' ),\n\t\t'rewrite' => array( 'slug' => 'documents' ), 'taxonomies' => array( 'document_category', 'document_classification' ),\n\t) );\n\tregister_taxonomy( 'document_category', 'document', array( 'label' => 'Document category', 'public' => true, 'hierarchical' => true, 'show_in_rest' => true ) );\n\tregister_taxonomy( 'document_classification', 'document', array( 'label' => 'Classification', 'public' => true, 'hierarchical' => true, 'show_in_rest' => true ) );\n} );\n"
+  },
+  {
+   "step": "installPlugin",
+   "pluginData": {
+    "resource": "git:directory",
+    "url": "https://github.com/mahamoudaali/technical-document-plugin",
+    "ref": "e5b38836e9d41fd436e4b9223387498ad7a15024",
+    "refType": "commit",
+    "path": "technical-document-publisher"
+   },
+   "options": {
+    "activate": true
+   }
+  },
+  {
+   "step": "writeFiles",
+   "writeToPath": "/tmp/tdp-demo",
+   "filesTree": {
+    "resource": "git:directory",
+    "url": "https://github.com/mahamoudaali/technical-document-plugin",
+    "ref": "e5b38836e9d41fd436e4b9223387498ad7a15024",
+    "refType": "commit",
+    "path": "demo"
+   }
+  },
+  {
+   "step": "runPHP",
+   "code": "<?php\nrequire '/wordpress/wp-load.php';\nwp_set_current_user( 1 );\nrequire '/tmp/tdp-demo/populate.php';\n"
+  }
+ ]
+}

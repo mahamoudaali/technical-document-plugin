@@ -51,7 +51,7 @@ const ok = (n, c, d = '') => { (c ? pass++ : fail++); log.push(`${c ? 'PASS' : '
       const href = await p.$eval('.tdpub__toc a', a => a.getAttribute('href')); await p.click('.tdpub__toc a'); const hit = await p.evaluate(h => !!document.getElementById(h.slice(1)), href); ok('desktop: TOC link target exists', hit, href);
       if (SUP === '/') { await p.close(); continue; }
       const s = await p.goto(`${BASE}${SUP}`, { waitUntil: 'load' }); await p.screenshot({ path: `${OUT}/superseded-desktop.png` });
-      ok('superseded page: 200 + notice linking to current', s.status() === 200 && await p.locator('.tdpub__notice a').count() > 0);
+      ok('superseded page: 200 + notice linking to current', s.status() === 200 && await p.locator('.tdpub-superseded a, .tdpub__notice a').count() > 0);
     }
     await p.close();
   }

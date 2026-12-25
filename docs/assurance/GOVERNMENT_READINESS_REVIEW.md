@@ -1,5 +1,7 @@
 # Government-sector readiness review (1.3.0-rc2)
 
+> **Later note, 24 December 2026.** Finding A-1 is closed on the branch of PR 17: `tests/wp/run.php` passes 84 of 84 and `tests/e2e/e2e.js` 32 of 32. The text below describes the state when the review was written.
+
 Defensive security assurance, remediation and regression testing carried out offline against an isolated
 WordPress 7.2 test installation and a local converter process. No live or government infrastructure was
 touched, and no real document or credential left the test workspace.

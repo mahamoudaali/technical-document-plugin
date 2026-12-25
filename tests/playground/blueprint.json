@@ -1,91 +1,66 @@
 {
-  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
-  "landingPage": "/wp-admin/edit.php?post_type=document&page=tdpub-import",
-  "preferredVersions": {
-    "php": "8.3",
-    "wp": "latest"
-  },
-  "features": {
-    "networking": false
-  },
-  "login": true,
-  "steps": [
-    {
-      "step": "writeFile",
-      "path": "/wordpress/wp-content/mu-plugins/tdp-test-cpt.php",
-      "data": "<?php\n/** TEST FIXTURE ONLY: stand-in for the production \"Documents\" CPT (real slug/meta unknown). Not shipped. */\nadd_action( 'init', function () {\n\tregister_post_type( 'document', array(\n\t\t'label' => 'Documents', 'labels' => array( 'name' => 'Documents', 'singular_name' => 'Document' ), 'public' => true, 'has_archive' => true,\n\t\t'show_in_rest' => true, 'supports' => array( 'title', 'editor', 'excerpt', 'revisions', 'custom-fields', 'thumbnail' ),\n\t\t'rewrite' => array( 'slug' => 'documents' ), 'taxonomies' => array( 'document_category', 'document_classification' ),\n\t) );\n\tregister_taxonomy( 'document_category', 'document', array( 'label' => 'Document category', 'public' => true, 'hierarchical' => true, 'show_in_rest' => true ) );\n\tregister_taxonomy( 'document_classification', 'document', array( 'label' => 'Classification', 'public' => true, 'hierarchical' => true, 'show_in_rest' => true ) );\n} );\n"
-    },
-    {
-      "step": "installPlugin",
-      "pluginData": {
-        "resource": "git:directory",
-        "url": "https://github.com/mahamoudaali/technical-document-plugin",
-        "ref": "main",
-        "path": "technical-document-publisher"
-      },
-      "options": {
-        "activate": true
-      }
-    },
-    {
-      "step": "writeFile",
-      "path": "/tmp/d01_technical.docx",
-      "data": {
-        "resource": "url",
-        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/428ba32c38d0d150fc310ce7e50b06838f33e6cc/tests/fixtures/docx/d01_technical.docx"
-      }
-    },
-    {
-      "step": "writeFile",
-      "path": "/tmp/d02_tables.docx",
-      "data": {
-        "resource": "url",
-        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/428ba32c38d0d150fc310ce7e50b06838f33e6cc/tests/fixtures/docx/d02_tables.docx"
-      }
-    },
-    {
-      "step": "writeFile",
-      "path": "/tmp/d03_notes.docx",
-      "data": {
-        "resource": "url",
-        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/428ba32c38d0d150fc310ce7e50b06838f33e6cc/tests/fixtures/docx/d03_notes.docx"
-      }
-    },
-    {
-      "step": "writeFile",
-      "path": "/tmp/d04_images.docx",
-      "data": {
-        "resource": "url",
-        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/428ba32c38d0d150fc310ce7e50b06838f33e6cc/tests/fixtures/docx/d04_images.docx"
-      }
-    },
-    {
-      "step": "writeFile",
-      "path": "/tmp/d06_greek.docx",
-      "data": {
-        "resource": "url",
-        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/428ba32c38d0d150fc310ce7e50b06838f33e6cc/tests/fixtures/docx/d06_greek.docx"
-      }
-    },
-    {
-      "step": "writeFile",
-      "path": "/tmp/d08_empty.docx",
-      "data": {
-        "resource": "url",
-        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/428ba32c38d0d150fc310ce7e50b06838f33e6cc/tests/fixtures/docx/d08_empty.docx"
-      }
-    },
-    {
-      "step": "writeFile",
-      "path": "/tmp/guidelines_en.pdf",
-      "data": {
-        "resource": "url",
-        "url": "https://raw.githubusercontent.com/mahamoudaali/technical-document-plugin/428ba32c38d0d150fc310ce7e50b06838f33e6cc/tests/fixtures/pdf/guidelines_en.pdf"
-      }
-    },
-    {
-      "step": "runPHP",
-      "code": "<?php\nrequire '/wordpress/wp-load.php';\nwp_set_current_user(1);\nforeach (array_merge(glob('/tmp/d*.docx'), ['/tmp/guidelines_en.pdf']) as $file) {\n    $name = basename($file);\n    $upload = wp_upload_bits($name, null, file_get_contents($file));\n    if ($upload['error']) { throw new RuntimeException($upload['error']); }\n    $id = wp_insert_attachment([\n        'post_title' => $name,\n        'post_mime_type' => str_ends_with($name, '.pdf') ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',\n        'post_status' => 'inherit'\n    ], $upload['file'], 0, true);\n    if (is_wp_error($id)) { throw new RuntimeException($id->get_error_message()); }\n    if ($name === 'd06_greek.docx') { continue; }\n    $job = TechDocPublisher\\Jobs::from_attachment($id, []);\n    if ($name === 'guidelines_en.pdf') {\n        if (!is_wp_error($job)) { throw new RuntimeException('Expected an unavailable PDF converter'); }\n        continue;\n    }\n    if (is_wp_error($job)) { throw new RuntimeException($job->get_error_message()); }\n    $result = TechDocPublisher\\Jobs::run($job);\n    if ($name === 'd08_empty.docx') {\n        if ($result['error_code'] !== 'EMPTY_DOCUMENT') { throw new RuntimeException('Unexpected empty file result'); }\n        continue;\n    }\n    if ($result['status'] !== 'succeeded' || get_post_status($result['post_id']) !== 'draft') {\n        throw new RuntimeException($name . ' did not create an unpublished draft');\n    }\n    $review = json_decode(TechDocPublisher\\Lifecycle::meta($result['post_id'], 'review'), true);\n    $counts = $review['reconciliation'];\n    if (!$counts['text_ok'] || $counts['extracted'] !== $counts['saved']) {\n        throw new RuntimeException($name . ' saved structure differs: ' . json_encode($counts));\n    }\n    if ($name === 'd01_technical.docx') {\n        $post = get_post($result['post_id']);\n        $before = TechDocPublisher\\Frontend::view($post);\n        $changed = preg_replace('/(<h2[^>]*>)/', '$1Revised section ', $post->post_content, 1);\n        $saved = wp_update_post(wp_slash(['ID' => $post->ID, 'post_content' => $changed]), true);\n        if (is_wp_error($saved)) { throw new RuntimeException($saved->get_error_message()); }\n        $after = TechDocPublisher\\Frontend::view(get_post($post->ID));\n        if (str_contains($before['toc'], 'Revised section') || !str_contains($after['toc'], 'Revised section')) {\n            throw new RuntimeException('Contents failed to follow a saved heading edit');\n        }\n        preg_match_all('/href=\"#([^\"]+)\"/', $after['toc'], $matches);\n        foreach ($matches[1] as $anchor) {\n            if (substr_count($after['body'], 'id=\"' . $anchor . '\"') !== 1) {\n                throw new RuntimeException('Invalid contents target ' . $anchor);\n            }\n        }\n        wp_update_post(wp_slash(['ID' => $post->ID, 'post_content' => $post->post_content]));\n        if (TechDocPublisher\\Frontend::view(get_post($post->ID))['toc'] !== $before['toc']) {\n            throw new RuntimeException('Contents failed to restore');\n        }\n    }\n    $again = TechDocPublisher\\Jobs::from_attachment($id, []);\n    if (!is_wp_error($again) || $again->get_error_code() !== 'tdpub_duplicate') {\n        throw new RuntimeException('Duplicate accepted');\n    }\n}\n$outline = '';\nforeach ([2, 4, 3, 4, 2] as $i => $level) {\n    $outline .= sprintf('<!-- wp:heading {\"level\":%1$d} --><h%1$d>Section %2$d</h%1$d><!-- /wp:heading -->', $level, $i);\n}\n$toc = TechDocPublisher\\Toc::render($outline, 2, 4, 'en');\n$dom = new DOMDocument();\n@$dom->loadHTML($toc);\n$xpath = new DOMXPath($dom);\nif ($xpath->query('//nav/ul/li')->length !== 2 ||\n    $xpath->query('//nav/ul/li[1]/ul/li')->length !== 2 ||\n    $xpath->query('//nav/ul/li[1]/ul/li[2]/ul/li')->length !== 1) {\n    throw new RuntimeException('Unexpected contents hierarchy');\n}\nupdate_option('blogname', 'Document tests passed');\n"
-    }
+ "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+ "meta": {
+  "title": "Technical Document Publisher: automated checks",
+  "description": "Test site. Imports the project fixtures, checks the results and names the site 'Document tests passed'.",
+  "author": "Technical Document Publisher contributors",
+  "categories": [
+   "Documents"
   ]
+ },
+ "landingPage": "/wp-admin/edit.php?post_type=document&page=tdpub-import",
+ "preferredVersions": {
+  "php": "8.3",
+  "wp": "latest"
+ },
+ "features": {
+  "networking": false
+ },
+ "login": true,
+ "steps": [
+  {
+   "step": "writeFile",
+   "path": "/wordpress/wp-content/mu-plugins/tdp-test-cpt.php",
+   "data": "<?php\n/** TEST FIXTURE ONLY: stand-in for the production \"Documents\" CPT (real slug/meta unknown). Not shipped. */\nadd_action( 'init', function () {\n\tregister_post_type( 'document', array(\n\t\t'label' => 'Documents', 'labels' => array( 'name' => 'Documents', 'singular_name' => 'Document' ), 'public' => true, 'has_archive' => true,\n\t\t'show_in_rest' => true, 'supports' => array( 'title', 'editor', 'excerpt', 'revisions', 'custom-fields', 'thumbnail' ),\n\t\t'rewrite' => array( 'slug' => 'documents' ), 'taxonomies' => array( 'document_category', 'document_classification' ),\n\t) );\n\tregister_taxonomy( 'document_category', 'document', array( 'label' => 'Document category', 'public' => true, 'hierarchical' => true, 'show_in_rest' => true ) );\n\tregister_taxonomy( 'document_classification', 'document', array( 'label' => 'Classification', 'public' => true, 'hierarchical' => true, 'show_in_rest' => true ) );\n} );\n"
+  },
+  {
+   "step": "installPlugin",
+   "pluginData": {
+    "resource": "git:directory",
+    "url": "https://github.com/mahamoudaali/technical-document-plugin",
+    "ref": "e5b38836e9d41fd436e4b9223387498ad7a15024",
+    "refType": "commit",
+    "path": "technical-document-publisher"
+   },
+   "options": {
+    "activate": true
+   }
+  },
+  {
+   "step": "writeFiles",
+   "writeToPath": "/tmp/tdp-tests-fixtures-docx",
+   "filesTree": {
+    "resource": "git:directory",
+    "url": "https://github.com/mahamoudaali/technical-document-plugin",
+    "ref": "e5b38836e9d41fd436e4b9223387498ad7a15024",
+    "refType": "commit",
+    "path": "tests/fixtures/docx"
+   }
+  },
+  {
+   "step": "writeFiles",
+   "writeToPath": "/tmp/tdp-tests-fixtures-pdf",
+   "filesTree": {
+    "resource": "git:directory",
+    "url": "https://github.com/mahamoudaali/technical-document-plugin",
+    "ref": "e5b38836e9d41fd436e4b9223387498ad7a15024",
+    "refType": "commit",
+    "path": "tests/fixtures/pdf"
+   }
+  },
+  {
+   "step": "runPHP",
+   "code": "<?php\nrequire '/wordpress/wp-load.php';\nwp_set_current_user(1);\nforeach (array_merge(glob('/tmp/tdp-tests-fixtures-docx/d0[123468]*.docx'), ['/tmp/tdp-tests-fixtures-pdf/guidelines_en.pdf', '/tmp/tdp-tests-fixtures-pdf/encrypted.pdf']) as $file) {\n    $name = basename($file);\n    $upload = wp_upload_bits($name, null, file_get_contents($file));\n    if ($upload['error']) { throw new RuntimeException($upload['error']); }\n    $id = wp_insert_attachment([\n        'post_title' => $name,\n        'post_mime_type' => str_ends_with($name, '.pdf') ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',\n        'post_status' => 'inherit'\n    ], $upload['file'], 0, true);\n    if (is_wp_error($id)) { throw new RuntimeException($id->get_error_message()); }\n    if ($name === 'd06_greek.docx') { continue; }\n    $job = TechDocPublisher\\Jobs::from_attachment($id, []);\n    if ($name === 'encrypted.pdf') {\n        if (!is_wp_error($job)) { throw new RuntimeException('A protected PDF was accepted'); }\n        continue;\n    }\n    if ($name === 'guidelines_en.pdf') {\n        // Reading happens in the browser. PHP accepts the file and waits; no Python and no service is involved.\n        if (is_wp_error($job) || TechDocPublisher\\PdfEngine::active() !== TechDocPublisher\\PdfEngine::BROWSER) { throw new RuntimeException('The browser PDF engine is not active'); }\n        if (TechDocPublisher\\Jobs::get($job)['status'] !== 'waiting') { throw new RuntimeException('The PDF import does not wait for the browser'); }\n        TechDocPublisher\\Jobs::cancel($job);\n        continue;\n    }\n    if (is_wp_error($job)) { throw new RuntimeException($job->get_error_message()); }\n    $result = TechDocPublisher\\Jobs::run($job);\n    if ($name === 'd08_empty.docx') {\n        if ($result['error_code'] !== 'EMPTY_DOCUMENT') { throw new RuntimeException('Unexpected empty file result'); }\n        continue;\n    }\n    if ($result['status'] !== 'succeeded' || get_post_status($result['post_id']) !== 'draft') {\n        throw new RuntimeException($name . ' did not create an unpublished draft');\n    }\n    $review = json_decode(TechDocPublisher\\Lifecycle::meta($result['post_id'], 'review'), true);\n    $counts = $review['reconciliation'];\n    if (!$counts['text_ok'] || $counts['extracted'] !== $counts['saved']) {\n        throw new RuntimeException($name . ' saved structure differs: ' . json_encode($counts));\n    }\n    if ($name === 'd01_technical.docx') {\n        $post = get_post($result['post_id']);\n        $before = TechDocPublisher\\Frontend::view($post);\n        $changed = preg_replace('/(<h2[^>]*>)/', '$1Revised section ', $post->post_content, 1);\n        $saved = wp_update_post(wp_slash(['ID' => $post->ID, 'post_content' => $changed]), true);\n        if (is_wp_error($saved)) { throw new RuntimeException($saved->get_error_message()); }\n        $after = TechDocPublisher\\Frontend::view(get_post($post->ID));\n        if (str_contains($before['toc'], 'Revised section') || !str_contains($after['toc'], 'Revised section')) {\n            throw new RuntimeException('Contents failed to follow a saved heading edit');\n        }\n        preg_match_all('/href=\"#([^\"]+)\"/', $after['toc'], $matches);\n        foreach ($matches[1] as $anchor) {\n            if (substr_count($after['body'], 'id=\"' . $anchor . '\"') !== 1) {\n                throw new RuntimeException('Invalid contents target ' . $anchor);\n            }\n        }\n        wp_update_post(wp_slash(['ID' => $post->ID, 'post_content' => $post->post_content]));\n        if (TechDocPublisher\\Frontend::view(get_post($post->ID))['toc'] !== $before['toc']) {\n            throw new RuntimeException('Contents failed to restore');\n        }\n    }\n    $again = TechDocPublisher\\Jobs::from_attachment($id, []);\n    if (!is_wp_error($again) || $again->get_error_code() !== 'tdpub_duplicate') {\n        throw new RuntimeException('Duplicate accepted');\n    }\n}\n$outline = '';\nforeach ([2, 4, 3, 4, 2] as $i => $level) {\n    $outline .= sprintf('<!-- wp:heading {\"level\":%1$d} --><h%1$d>Section %2$d</h%1$d><!-- /wp:heading -->', $level, $i);\n}\n$toc = TechDocPublisher\\Toc::render($outline, 2, 4, 'en');\n$dom = new DOMDocument();\n@$dom->loadHTML($toc);\n$xpath = new DOMXPath($dom);\nif ($xpath->query('//nav/ul/li')->length !== 2 ||\n    $xpath->query('//nav/ul/li[1]/ul/li')->length !== 2 ||\n    $xpath->query('//nav/ul/li[1]/ul/li[2]/ul/li')->length !== 1) {\n    throw new RuntimeException('Unexpected contents hierarchy');\n}\nupdate_option('blogname', 'Document tests passed');\n"
+  }
+ ]
 }

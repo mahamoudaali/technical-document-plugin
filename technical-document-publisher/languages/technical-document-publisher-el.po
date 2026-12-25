@@ -1,0 +1,1411 @@
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: el\n"
+"Language-Team: Greek\n"
+"Last-Translator: \n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: 2026-12-24T15:08:23+00:00\n"
+"POT-Creation-Date: 2026-12-24T12:09:00+00:00\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Project-Id-Version: Technical Document Publisher 1.3.0-rc4\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/technical-document-publisher\n"
+"X-Domain: technical-document-publisher\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: technical-document-publisher.php:3
+#: includes/Admin.php:34
+#: includes/Admin.php:124
+msgid "Technical Document Publisher"
+msgstr "Technical Document Publisher"
+
+#. Description of the plugin
+#: technical-document-publisher.php:4
+msgid "Converts an uploaded Word (.docx) document (or PDF with the optional converter) into an editable Gutenberg draft using the fixed reference-site Technical Document template, with versioned document lifecycle."
+msgstr "Μετατρέπει ένα έγγραφο Word (.docx) ή PDF σε επεξεργάσιμο πρόχειρο Gutenberg με το καθορισμένο πρότυπο τεχνικού εγγράφου και διαχείριση εκδόσεων."
+
+#. Author of the plugin
+#: technical-document-publisher.php:8
+msgid "Technical Document Publisher contributors"
+msgstr "Συντελεστές του Technical Document Publisher"
+
+#: includes/Admin.php:31
+msgid "Import document"
+msgstr "Εισαγωγή εγγράφου"
+
+#: includes/Admin.php:33
+#: includes/Admin.php:56
+msgid "Technical Documents — System Health"
+msgstr "Τεχνικά έγγραφα — Έλεγχος συστήματος"
+
+#: includes/Admin.php:33
+msgid "Tech Docs Health"
+msgstr "Έλεγχος τεχνικών εγγράφων"
+
+#: includes/Admin.php:34
+msgid "Technical Documents"
+msgstr "Τεχνικά έγγραφα"
+
+#: includes/Admin.php:39
+#: includes/Admin.php:51
+#: includes/Admin.php:117
+#: includes/Admin.php:195
+msgid "Not allowed."
+msgstr "Δεν επιτρέπεται."
+
+#: includes/Admin.php:58
+msgid "FAIL on a checkpoint marked \"blocks\" disables importing/publishing only; the public site is never affected. UNVERIFIED means the check could not be performed here — it is not a pass. OPTIONAL means a feature you may not need (PDF import) is not set up; Word import still works."
+msgstr "Το FAIL σε έλεγχο με την ένδειξη «blocks» απενεργοποιεί μόνο την εισαγωγή και τη δημοσίευση· ο δημόσιος ιστότοπος δεν επηρεάζεται. Το UNVERIFIED σημαίνει ότι ο έλεγχος δεν μπόρεσε να γίνει εδώ — δεν είναι επιτυχία. Το OPTIONAL αφορά λειτουργία που ίσως δεν χρειάζεστε (εισαγωγή PDF) και δεν έχει ρυθμιστεί· η εισαγωγή από Word λειτουργεί κανονικά."
+
+#: includes/Admin.php:59
+msgid "System Health checks"
+msgstr "Έλεγχοι συστήματος"
+
+#: includes/Admin.php:59
+msgid "Area"
+msgstr "Περιοχή"
+
+#: includes/Admin.php:59
+#: includes/Admin.php:269
+msgid "Check"
+msgstr "Έλεγχος"
+
+#: includes/Admin.php:59
+#: includes/Admin.php:128
+#: includes/Admin.php:232
+msgid "Status"
+msgstr "Κατάσταση"
+
+#: includes/Admin.php:59
+msgid "Detail"
+msgstr "Λεπτομέρειες"
+
+#: includes/Admin.php:61
+msgid "blocks import/publish when FAIL"
+msgstr "εμποδίζει την εισαγωγή/δημοσίευση όταν αποτυγχάνει"
+
+#: includes/Admin.php:64
+msgid "Download sanitised report (JSON)"
+msgstr "Λήψη αναφοράς χωρίς ευαίσθητα στοιχεία (JSON)"
+
+#: includes/Admin.php:65
+msgid "The report contains no credentials, URLs, file paths, e-mail or IP addresses, titles or document content."
+msgstr "Η αναφορά δεν περιέχει κωδικούς πρόσβασης, διευθύνσεις URL, διαδρομές αρχείων, διευθύνσεις email ή IP, τίτλους ή περιεχόμενο εγγράφων."
+
+#: includes/Admin.php:71
+msgid "Technical Document Publisher: no Documents post type was detected. Choose it under Settings → Technical Documents."
+msgstr "Technical Document Publisher: δεν βρέθηκε τύπος περιεχομένου για έγγραφα. Επιλέξτε τον στις Ρυθμίσεις → Τεχνικά έγγραφα."
+
+#: includes/Admin.php:90
+msgid "You have changes that are not saved. Save the draft first, then publish."
+msgstr "Έχετε αλλαγές που δεν αποθηκεύτηκαν. Αποθηκεύστε πρώτα το πρόχειρο και μετά δημοσιεύστε."
+
+#: includes/Admin.php:90
+msgid "First compare the headings with the original and tick the confirmation above."
+msgstr "Συγκρίνετε πρώτα τις επικεφαλίδες με το πρωτότυπο και σημειώστε την επιβεβαίωση παραπάνω."
+
+#: includes/Admin.php:90
+msgid "Your session has ended. Sign in again and reload this page."
+msgstr "Η συνεδρία σας έληξε. Συνδεθείτε ξανά και ανανεώστε τη σελίδα."
+
+#: includes/Admin.php:90
+msgid "The server gave an unexpected answer. Check the list of recent imports before trying again."
+msgstr "Ο διακομιστής έδωσε μη αναμενόμενη απάντηση. Ελέγξτε τη λίστα πρόσφατων εισαγωγών πριν δοκιμάσετε ξανά."
+
+#: includes/Admin.php:90
+msgid "Choose one file at a time."
+msgstr "Επιλέξτε ένα αρχείο κάθε φορά."
+
+#: includes/Admin.php:90
+msgid "Choose a Word (.docx) or PDF (.pdf) file."
+msgstr "Επιλέξτε αρχείο Word (.docx) ή PDF (.pdf)."
+
+#: includes/Admin.php:90
+msgid "The file is empty or larger than the upload limit."
+msgstr "Το αρχείο είναι κενό ή μεγαλύτερο από το όριο μεταφόρτωσης."
+
+#: includes/Admin.php:90
+msgid "Choose a Word or PDF file first."
+msgstr "Επιλέξτε πρώτα ένα αρχείο Word ή PDF."
+
+#: includes/Admin.php:90
+msgid "Preview"
+msgstr "Προεπισκόπηση"
+
+#: includes/Admin.php:90
+#: includes/PdfEngine.php:149
+msgid "The import was cancelled. Nothing was saved."
+msgstr "Η εισαγωγή ακυρώθηκε. Δεν αποθηκεύτηκε τίποτα."
+
+#: includes/Admin.php:90
+msgid "This is taking longer than expected. Check the list of recent imports later."
+msgstr "Διαρκεί περισσότερο από το αναμενόμενο. Ελέγξτε αργότερα τη λίστα πρόσφατων εισαγωγών."
+
+#: includes/Admin.php:90
+msgid "Validating document…"
+msgstr "Έλεγχος εγγράφου…"
+
+#: includes/Admin.php:90
+msgid "Reading document…"
+msgstr "Ανάγνωση εγγράφου…"
+
+#: includes/Admin.php:90
+msgid "Extracting text…"
+msgstr "Εξαγωγή κειμένου…"
+
+#: includes/Admin.php:90
+msgid "Identifying sections…"
+msgstr "Αναγνώριση ενοτήτων…"
+
+#: includes/Admin.php:90
+msgid "Preparing publication…"
+msgstr "Προετοιμασία δημοσίευσης…"
+
+#: includes/Admin.php:90
+msgid "Checking previous versions and creating draft…"
+msgstr "Έλεγχος προηγούμενων εκδόσεων και δημιουργία προχείρου…"
+
+#: includes/Admin.php:90
+msgid "Queued…"
+msgstr "Σε αναμονή…"
+
+#: includes/Admin.php:90
+msgid "Converting…"
+msgstr "Μετατροπή…"
+
+#: includes/Admin.php:90
+msgid "Ready for review. A draft was created."
+msgstr "Έτοιμο για έλεγχο. Δημιουργήθηκε πρόχειρο."
+
+#: includes/Admin.php:90
+#: includes/Admin.php:246
+msgid "Failed"
+msgstr "Απέτυχε"
+
+#: includes/Admin.php:90
+msgid "Open draft for review"
+msgstr "Άνοιγμα προχείρου για έλεγχο"
+
+#: includes/Admin.php:90
+msgid "Choose a Word or PDF file from the Media Library"
+msgstr "Επιλέξτε αρχείο Word ή PDF από τη Βιβλιοθήκη πολυμέσων"
+
+#: includes/Admin.php:90
+msgid "Save your draft and reload this page to confirm the new version number."
+msgstr "Αποθηκεύστε το πρόχειρο και ανανεώστε τη σελίδα για να επιβεβαιώσετε τον νέο αριθμό έκδοσης."
+
+#: includes/Admin.php:90
+msgid "Publishing…"
+msgstr "Δημοσίευση…"
+
+#: includes/Admin.php:90
+msgid "Published."
+msgstr "Δημοσιεύτηκε."
+
+#: includes/Admin.php:90
+msgid "Publish the saved version? Lower version numbers go into history. A newer version replaces the current page."
+msgstr "Να δημοσιευτεί η αποθηκευμένη έκδοση; Οι μικρότεροι αριθμοί έκδοσης μπαίνουν στο ιστορικό. Μια νεότερη έκδοση αντικαθιστά την τρέχουσα σελίδα."
+
+#: includes/Admin.php:125
+msgid "Word (.docx) import"
+msgstr "Εισαγωγή από Word (.docx)"
+
+#: includes/Admin.php:125
+msgid "Ready. Word files are read directly by WordPress and need no extra software."
+msgstr "Έτοιμο. Τα αρχεία Word διαβάζονται απευθείας από το WordPress και δεν χρειάζονται άλλο λογισμικό."
+
+#: includes/Admin.php:126
+#: includes/Admin.php:211
+msgid "PDF conversion"
+msgstr "Μετατροπή PDF"
+
+#: includes/Admin.php:128
+#: includes/Admin.php:211
+msgid "Available"
+msgstr "Διαθέσιμη"
+
+#: includes/Admin.php:128
+#: includes/Admin.php:211
+msgid "Not available"
+msgstr "Μη διαθέσιμη"
+
+#: includes/Admin.php:129
+#: includes/Admin.php:154
+msgid "Engine"
+msgstr "Μηχανισμός"
+
+#: includes/Admin.php:130
+msgid "External service required"
+msgstr "Απαιτείται εξωτερική υπηρεσία"
+
+#: includes/Admin.php:130
+msgid "Yes"
+msgstr "Ναι"
+
+#: includes/Admin.php:130
+msgid "No"
+msgstr "Όχι"
+
+#: includes/Admin.php:131
+msgid "Details"
+msgstr "Λεπτομέρειες"
+
+#: includes/Admin.php:138
+msgid "Documents post type slug"
+msgstr "Αναγνωριστικό τύπου περιεχομένου εγγράφων"
+
+#. translators: %s: slug
+#: includes/Admin.php:138
+#, php-format
+msgid "Detected: %s. Leave blank to auto-detect."
+msgstr "Εντοπίστηκε: %s. Αφήστε το κενό για αυτόματο εντοπισμό."
+
+#. translators: %s: slug
+#: includes/Admin.php:139
+msgid "Category taxonomy"
+msgstr "Ταξινομία κατηγορίας"
+
+#: includes/Admin.php:139
+msgid "Shown after the date. Blank = first taxonomy of the post type."
+msgstr "Εμφανίζεται μετά την ημερομηνία. Κενό = η πρώτη ταξινομία του τύπου περιεχομένου."
+
+#: includes/Admin.php:140
+msgid "Classification taxonomy"
+msgstr "Ταξινομία διαβάθμισης"
+
+#: includes/Admin.php:140
+msgid "Blank = second taxonomy of the post type."
+msgstr "Κενό = η δεύτερη ταξινομία του τύπου περιεχομένου."
+
+#: includes/Admin.php:141
+msgid "PDF conversion engine"
+msgstr "Μηχανισμός μετατροπής PDF"
+
+#: includes/Admin.php:143
+msgid "Automatic"
+msgstr "Αυτόματα"
+
+#. translators: 1: converter name 2: percentage
+#: includes/Admin.php:144
+#: includes/Admin.php:373
+#: includes/PdfEngine.php:117
+msgid "Browser (PDF.js)"
+msgstr "Πρόγραμμα περιήγησης (PDF.js)"
+
+#: includes/Admin.php:145
+#: includes/PdfEngine.php:126
+msgid "Server (Python)"
+msgstr "Διακομιστής (Python)"
+
+#: includes/Admin.php:146
+#: includes/PdfEngine.php:126
+msgid "HTTP conversion service"
+msgstr "Υπηρεσία μετατροπής HTTP"
+
+#: includes/Admin.php:150
+msgid "Automatic keeps a server converter that is already set up and uses the browser where none is, for example in WordPress Playground. Documents leave this site only with the HTTP conversion service."
+msgstr "Η αυτόματη επιλογή διατηρεί τον μετατροπέα διακομιστή που έχει ήδη ρυθμιστεί και χρησιμοποιεί το πρόγραμμα περιήγησης όπου δεν υπάρχει, για παράδειγμα στο WordPress Playground. Έγγραφα φεύγουν από αυτόν τον ιστότοπο μόνο με την υπηρεσία μετατροπής HTTP."
+
+#: includes/Admin.php:151
+msgid "Python binary (CLI)"
+msgstr "Εκτελέσιμο Python (CLI)"
+
+#: includes/Admin.php:151
+msgid "Absolute path to the interpreter that has the converter requirements installed."
+msgstr "Πλήρης διαδρομή του διερμηνέα όπου είναι εγκατεστημένες οι απαιτήσεις του μετατροπέα."
+
+#: includes/Admin.php:152
+msgid "Service URL (HTTP)"
+msgstr "URL υπηρεσίας (HTTP)"
+
+#: includes/Admin.php:153
+msgid "Service shared secret (HTTP)"
+msgstr "Κοινό μυστικό υπηρεσίας (HTTP)"
+
+#: includes/Admin.php:153
+msgid "A secret is stored. Leave blank to keep it. Prefer defining TDPUB_SERVICE_SECRET in wp-config.php."
+msgstr "Υπάρχει αποθηκευμένο μυστικό. Αφήστε το κενό για να διατηρηθεί. Προτιμήστε τον ορισμό TDPUB_SERVICE_SECRET στο wp-config.php."
+
+#: includes/Admin.php:153
+msgid "Not set. Prefer defining TDPUB_SERVICE_SECRET in wp-config.php."
+msgstr "Δεν έχει οριστεί. Προτιμήστε τον ορισμό TDPUB_SERVICE_SECRET στο wp-config.php."
+
+#: includes/Admin.php:159
+msgid "Max file size (MB)"
+msgstr "Μέγιστο μέγεθος αρχείου (MB)"
+
+#: includes/Admin.php:160
+msgid "Max pages"
+msgstr "Μέγιστος αριθμός σελίδων"
+
+#: includes/Admin.php:161
+msgid "Conversion timeout (seconds)"
+msgstr "Χρονικό όριο μετατροπής (δευτερόλεπτα)"
+
+#: includes/Admin.php:162
+msgid "Max attempts for transient failures"
+msgstr "Μέγιστες προσπάθειες σε προσωρινά σφάλματα"
+
+#: includes/Admin.php:163
+msgid "TOC first heading level"
+msgstr "Πρώτο επίπεδο επικεφαλίδας στα περιεχόμενα"
+
+#: includes/Admin.php:164
+msgid "TOC last heading level"
+msgstr "Τελευταίο επίπεδο επικεφαλίδας στα περιεχόμενα"
+
+#: includes/Admin.php:165
+msgid "Stable document URL base"
+msgstr "Βάση της σταθερής διεύθυνσης εγγράφων"
+
+#: includes/Admin.php:165
+msgid "Changing this changes every authoritative document URL. Do not change after publication."
+msgstr "Η αλλαγή της αλλάζει τη διεύθυνση κάθε εγγράφου. Μην την αλλάξετε μετά τη δημοσίευση."
+
+#: includes/Admin.php:166
+msgid "Breadcrumb label (when no category)"
+msgstr "Ετικέτα διαδρομής πλοήγησης (όταν δεν υπάρχει κατηγορία)"
+
+#: includes/Admin.php:188
+msgid "Upload new version"
+msgstr "Μεταφόρτωση νέας έκδοσης"
+
+#: includes/Admin.php:200
+msgid "Open the current document and choose Upload new version again."
+msgstr "Ανοίξτε το τρέχον έγγραφο και επιλέξτε ξανά «Μεταφόρτωση νέας έκδοσης»."
+
+#: includes/Admin.php:205
+msgid "Updating"
+msgstr "Ενημέρωση του"
+
+#: includes/Admin.php:207
+msgid "Import technical document from Word or PDF"
+msgstr "Εισαγωγή τεχνικού εγγράφου από Word ή PDF"
+
+#: includes/Admin.php:208
+msgid "A Word (.docx) file is converted into an editable draft with no extra software. A PDF file is converted too. Nothing is published until you review the draft and publish it."
+msgstr "Ένα αρχείο Word (.docx) μετατρέπεται σε επεξεργάσιμο πρόχειρο χωρίς άλλο λογισμικό. Το ίδιο και ένα αρχείο PDF. Τίποτα δεν δημοσιεύεται πριν ελέγξετε και δημοσιεύσετε εσείς το πρόχειρο."
+
+#: includes/Admin.php:209
+msgid "Use the Word file if you have it."
+msgstr "Χρησιμοποιήστε το αρχείο Word, αν το έχετε."
+
+#: includes/Admin.php:209
+msgid "Word files with heading styles give the best contents list. Headings from a PDF are only a proposal: you must check and confirm them before you can publish."
+msgstr "Τα αρχεία Word με στυλ επικεφαλίδων δίνουν τον καλύτερο πίνακα περιεχομένων. Οι επικεφαλίδες από PDF είναι μόνο πρόταση: πρέπει να τις ελέγξετε και να τις επιβεβαιώσετε για να μπορέσετε να δημοσιεύσετε."
+
+#: includes/Admin.php:213
+msgid "Word or PDF file"
+msgstr "Αρχείο Word ή PDF"
+
+#: includes/Admin.php:213
+msgid "Drop one DOCX or PDF here to create a draft immediately"
+msgstr "Αφήστε εδώ ένα DOCX ή PDF για άμεση δημιουργία προχείρου"
+
+#: includes/Admin.php:213
+msgid "Set options below before dropping, or browse and select Start import."
+msgstr "Ορίστε τις επιλογές παρακάτω πριν αφήσετε το αρχείο, ή επιλέξτε αρχείο και πατήστε «Έναρξη εισαγωγής»."
+
+#: includes/Admin.php:213
+msgid "Choose from Media Library"
+msgstr "Επιλογή από τη Βιβλιοθήκη πολυμέσων"
+
+#: includes/Admin.php:214
+msgid "Document language"
+msgstr "Γλώσσα εγγράφου"
+
+#: includes/Admin.php:214
+msgid "Detect automatically"
+msgstr "Αυτόματος εντοπισμός"
+
+#: includes/Admin.php:219
+msgid "Which document?"
+msgstr "Ποιο έγγραφο;"
+
+#: includes/Admin.php:219
+msgid "Match by title and language"
+msgstr "Αντιστοίχιση με τίτλο και γλώσσα"
+
+#: includes/Admin.php:219
+msgid "New document"
+msgstr "Νέο έγγραφο"
+
+#: includes/Admin.php:223
+msgid "One exact match creates a version of that document. Otherwise you get a separate draft. Choose New document to keep similar titles separate."
+msgstr "Μία ακριβής αντιστοιχία δημιουργεί έκδοση αυτού του εγγράφου. Διαφορετικά δημιουργείται ξεχωριστό πρόχειρο. Επιλέξτε «Νέο έγγραφο» για να μείνουν χωριστά έγγραφα με παρόμοιο τίτλο."
+
+#: includes/Admin.php:224
+msgid "Category"
+msgstr "Κατηγορία"
+
+#: includes/Admin.php:224
+msgid "Classification"
+msgstr "Διαβάθμιση"
+
+#: includes/Admin.php:229
+msgid "Start import"
+msgstr "Έναρξη εισαγωγής"
+
+#: includes/Admin.php:231
+msgid "Import progress"
+msgstr "Πρόοδος εισαγωγής"
+
+#: includes/Admin.php:231
+msgid "Cancel import"
+msgstr "Ακύρωση εισαγωγής"
+
+#: includes/Admin.php:231
+msgid "Try again"
+msgstr "Νέα προσπάθεια"
+
+#: includes/Admin.php:232
+msgid "Recent imports"
+msgstr "Πρόσφατες εισαγωγές"
+
+#: includes/Admin.php:232
+msgid "Language"
+msgstr "Γλώσσα"
+
+#: includes/Admin.php:232
+msgid "Message"
+msgstr "Μήνυμα"
+
+#: includes/Admin.php:232
+#: includes/Lifecycle.php:333
+msgid "Draft"
+msgstr "Πρόχειρο"
+
+#: includes/Admin.php:234
+msgid "Review"
+msgstr "Έλεγχος"
+
+#: includes/Admin.php:242
+msgid "Queued"
+msgstr "Σε αναμονή"
+
+#: includes/Admin.php:243
+msgid "Being read in the browser"
+msgstr "Διαβάζεται στο πρόγραμμα περιήγησης"
+
+#: includes/Admin.php:244
+msgid "Running"
+msgstr "Εκτελείται"
+
+#: includes/Admin.php:245
+#: includes/Admin.php:278
+msgid "Draft created"
+msgstr "Δημιουργήθηκε πρόχειρο"
+
+#: includes/Admin.php:247
+msgid "Cancelled"
+msgstr "Ακυρώθηκε"
+
+#: includes/Admin.php:254
+msgid "Headings"
+msgstr "Επικεφαλίδες"
+
+#: includes/Admin.php:255
+msgid "Paragraphs"
+msgstr "Παράγραφοι"
+
+#: includes/Admin.php:256
+msgid "Lists"
+msgstr "Λίστες"
+
+#: includes/Admin.php:257
+msgid "Tables"
+msgstr "Πίνακες"
+
+#: includes/Admin.php:258
+msgid "Pictures"
+msgstr "Εικόνες"
+
+#: includes/Admin.php:259
+msgid "Footnotes"
+msgstr "Υποσημειώσεις"
+
+#: includes/Admin.php:260
+msgid "Table cells"
+msgstr "Κελιά πινάκων"
+
+#: includes/Admin.php:261
+msgid "Links"
+msgstr "Σύνδεσμοι"
+
+#: includes/Admin.php:268
+msgid "Problem"
+msgstr "Πρόβλημα"
+
+#: includes/Admin.php:270
+msgid "Note"
+msgstr "Σημείωση"
+
+#: includes/Admin.php:277
+msgid "Import started"
+msgstr "Έναρξη εισαγωγής"
+
+#: includes/Admin.php:279
+msgid "Import failed"
+msgstr "Η εισαγωγή απέτυχε"
+
+#: includes/Admin.php:280
+msgid "Joined to a published document"
+msgstr "Σύνδεση με δημοσιευμένο έγγραφο"
+
+#: includes/Admin.php:281
+msgid "Published"
+msgstr "Δημοσιεύτηκε"
+
+#: includes/Admin.php:282
+msgid "Moved to version history"
+msgstr "Μεταφορά στο ιστορικό εκδόσεων"
+
+#: includes/Admin.php:283
+msgid "Added to version history"
+msgstr "Προσθήκη στο ιστορικό εκδόσεων"
+
+#: includes/Admin.php:284
+msgid "Withdrawn"
+msgstr "Αποσύρθηκε"
+
+#: includes/Admin.php:285
+msgid "Headings confirmed"
+msgstr "Επιβεβαιώθηκαν οι επικεφαλίδες"
+
+#: includes/Admin.php:286
+msgid "Publication refused"
+msgstr "Η δημοσίευση απορρίφθηκε"
+
+#: includes/Admin.php:287
+msgid "File moved"
+msgstr "Μεταφορά αρχείου"
+
+#: includes/Admin.php:288
+msgid "Private files moved"
+msgstr "Μεταφορά ιδιωτικών αρχείων"
+
+#. translators: %s: page number or numbers
+#: includes/Admin.php:294
+#, php-format
+msgid "page %s"
+msgstr "σελίδα %s"
+
+#: includes/Admin.php:301
+msgid "Document details and conversion review"
+msgstr "Στοιχεία εγγράφου και έλεγχος μετατροπής"
+
+#: includes/Admin.php:307
+msgid "This document was not created by the document importer and uses the standard theme template."
+msgstr "Αυτό το έγγραφο δεν δημιουργήθηκε από την εισαγωγή εγγράφων και χρησιμοποιεί το κανονικό πρότυπο του θέματος."
+
+#: includes/Admin.php:321
+msgid "This older edition will appear in version history. The current page will stay live."
+msgstr "Αυτή η παλαιότερη έκδοση θα εμφανιστεί στο ιστορικό εκδόσεων. Η τρέχουσα σελίδα θα παραμείνει δημοσιευμένη."
+
+#: includes/Admin.php:321
+msgid "Publishing replaces this page and moves its previous version into history."
+msgstr "Η δημοσίευση αντικαθιστά αυτή τη σελίδα και μεταφέρει την προηγούμενη έκδοση στο ιστορικό."
+
+#: includes/Admin.php:322
+msgid "Save any changes to the version number before publishing."
+msgstr "Αποθηκεύστε κάθε αλλαγή στον αριθμό έκδοσης πριν από τη δημοσίευση."
+
+#: includes/Admin.php:324
+msgid "This is a separate document. Publishing it will leave existing pages unchanged."
+msgstr "Αυτό είναι ξεχωριστό έγγραφο. Η δημοσίευσή του δεν αλλάζει υπάρχουσες σελίδες."
+
+#: includes/Admin.php:329
+msgid "Is this an edition of a published document?"
+msgstr "Είναι έκδοση κάποιου δημοσιευμένου εγγράφου;"
+
+#: includes/Admin.php:329
+msgid "No, keep it separate"
+msgstr "Όχι, να μείνει ξεχωριστό"
+
+#: includes/Admin.php:333
+msgid "Save the draft to apply this."
+msgstr "Αποθηκεύστε το πρόχειρο για να εφαρμοστεί."
+
+#: includes/Admin.php:337
+msgid "Preview summary for version history"
+msgstr "Προεπισκόπηση περίληψης για το ιστορικό εκδόσεων"
+
+#: includes/Admin.php:338
+msgid "Version"
+msgstr "Έκδοση"
+
+#: includes/Admin.php:339
+msgid "Official publication date"
+msgstr "Επίσημη ημερομηνία δημοσίευσης"
+
+#: includes/Admin.php:343
+msgid "Identifier in the document"
+msgstr "Κωδικός μέσα στο έγγραφο"
+
+#: includes/Admin.php:346
+msgid "Issuing authority in the document"
+msgstr "Εκδούσα αρχή μέσα στο έγγραφο"
+
+#: includes/Admin.php:349
+msgid "PDF file created (not the official date)"
+msgstr "Δημιουργία αρχείου PDF (όχι η επίσημη ημερομηνία)"
+
+#: includes/Admin.php:352
+msgid "PDF file changed (not the official date)"
+msgstr "Τροποποίηση αρχείου PDF (όχι η επίσημη ημερομηνία)"
+
+#: includes/Admin.php:354
+msgid "Uploaded to this site"
+msgstr "Μεταφόρτωση σε αυτόν τον ιστότοπο"
+
+#: includes/Admin.php:356
+msgid "Comments (publication table)"
+msgstr "Σχόλια (πίνακας δημοσίευσης)"
+
+#: includes/Admin.php:357
+msgid "Description (italic block under the title)"
+msgstr "Περιγραφή (πλάγιο κείμενο κάτω από τον τίτλο)"
+
+#: includes/Admin.php:360
+msgid "Original document:"
+msgstr "Αρχικό έγγραφο:"
+
+#: includes/Admin.php:363
+msgid "Check the headings of this PDF"
+msgstr "Ελέγξτε τις επικεφαλίδες αυτού του PDF"
+
+#: includes/Admin.php:364
+msgid "A PDF usually does not say which lines are headings, so the headings in this draft are a proposal. Many headings can be wrong or missing. Compare every heading and its level with the original before you publish."
+msgstr "Ένα PDF συνήθως δεν δηλώνει ποιες γραμμές είναι επικεφαλίδες, γι’ αυτό οι επικεφαλίδες του προχείρου είναι μόνο πρόταση. Πολλές μπορεί να είναι λάθος ή να λείπουν. Συγκρίνετε κάθε επικεφαλίδα και το επίπεδό της με το πρωτότυπο πριν από τη δημοσίευση."
+
+#: includes/Admin.php:365
+msgid "I compared all headings and their levels with the original and corrected them."
+msgstr "Συνέκρινα όλες τις επικεφαλίδες και τα επίπεδά τους με το πρωτότυπο και τις διόρθωσα."
+
+#: includes/Admin.php:368
+msgid "Add to version history"
+msgstr "Προσθήκη στο ιστορικό εκδόσεων"
+
+#: includes/Admin.php:368
+msgid "Publish as current version"
+msgstr "Δημοσίευση ως τρέχουσα έκδοση"
+
+#: includes/Admin.php:373
+msgid "Conversion review"
+msgstr "Έλεγχος μετατροπής"
+
+#. translators: 1: converter name 2: percentage
+#: includes/Admin.php:373
+#, php-format
+msgid "Read with: %1$s · text carried over: %2$s"
+msgstr "Ανάγνωση με: %1$s · κείμενο που μεταφέρθηκε: %2$s"
+
+#: includes/Admin.php:376
+msgid "Structure at import"
+msgstr "Δομή κατά την εισαγωγή"
+
+#: includes/Admin.php:377
+msgid "Element"
+msgstr "Στοιχείο"
+
+#: includes/Admin.php:377
+msgid "Extracted"
+msgstr "Εξαγωγή"
+
+#: includes/Admin.php:377
+msgid "Saved"
+msgstr "Αποθήκευση"
+
+#: includes/Admin.php:381
+msgid "Compiled text matches the initial saved draft."
+msgstr "Το κείμενο της μετατροπής συμφωνεί με το αρχικό αποθηκευμένο πρόχειρο."
+
+#: includes/Admin.php:381
+msgid "Text changed when the draft was saved."
+msgstr "Το κείμενο άλλαξε κατά την αποθήκευση του προχείρου."
+
+#: includes/Admin.php:391
+msgid "Content not copied into the body (recorded, not lost)"
+msgstr "Περιεχόμενο που δεν αντιγράφηκε στο κυρίως κείμενο (καταγράφηκε, δεν χάθηκε)"
+
+#: includes/Admin.php:398
+msgid "Audit trail"
+msgstr "Ιστορικό ενεργειών"
+
+#: includes/ConverterClient.php:24
+msgid "proc_open is disabled on this server; use the HTTP conversion service instead."
+msgstr "Η proc_open είναι απενεργοποιημένη σε αυτόν τον διακομιστή· χρησιμοποιήστε την υπηρεσία μετατροπής HTTP."
+
+#: includes/ConverterClient.php:39
+msgid "The conversion process could not be started."
+msgstr "Δεν ήταν δυνατή η εκκίνηση της μετατροπής."
+
+#: includes/ConverterClient.php:61
+msgid "The conversion timed out."
+msgstr "Η μετατροπή ξεπέρασε το χρονικό όριο."
+
+#: includes/ConverterClient.php:111
+msgid "The PDF checker is not available. Check the conversion service settings."
+msgstr "Ο έλεγχος PDF δεν είναι διαθέσιμος. Ελέγξτε τις ρυθμίσεις της υπηρεσίας μετατροπής."
+
+#: includes/ConverterClient.php:114
+msgid "The PDF was rejected."
+msgstr "Το PDF απορρίφθηκε."
+
+#. translators: %s: error excerpt
+#: includes/ConverterClient.php:148
+#, php-format
+msgid "The converter produced no result (exit %1$s). %2$s"
+msgstr "Ο μετατροπέας δεν έδωσε αποτέλεσμα (έξοδος %1$s). %2$s"
+
+#: includes/ConverterClient.php:159
+msgid "The conversion service URL or secret is not configured."
+msgstr "Δεν έχει ρυθμιστεί η διεύθυνση ή το μυστικό της υπηρεσίας μετατροπής."
+
+#: includes/ConverterClient.php:202
+msgid "The conversion service returned an invalid archive."
+msgstr "Η υπηρεσία μετατροπής επέστρεψε μη έγκυρο αρχείο."
+
+#: includes/ConverterClient.php:214
+msgid "The conversion service returned unexpected files."
+msgstr "Η υπηρεσία μετατροπής επέστρεψε μη αναμενόμενα αρχεία."
+
+#: includes/ConverterClient.php:233
+msgid "The conversion service returned an unreadable archive."
+msgstr "Η υπηρεσία μετατροπής επέστρεψε αρχείο που δεν διαβάζεται."
+
+#: includes/ConverterClient.php:238
+msgid "The conversion result could not be written to disk."
+msgstr "Το αποτέλεσμα της μετατροπής δεν μπόρεσε να αποθηκευτεί στον δίσκο."
+
+#: includes/ConverterClient.php:250
+msgid "The conversion service returned more data than allowed."
+msgstr "Η υπηρεσία μετατροπής επέστρεψε περισσότερα δεδομένα από όσα επιτρέπονται."
+
+#: includes/ConverterClient.php:308
+msgid "Converter did not respond. Check the Python path and installed requirements."
+msgstr "Ο μετατροπέας δεν απάντησε. Ελέγξτε τη διαδρομή της Python και τις εγκατεστημένες απαιτήσεις."
+
+#: includes/ConverterClient.php:320
+msgid "Service URL or secret not configured."
+msgstr "Δεν έχει ρυθμιστεί η διεύθυνση ή το μυστικό της υπηρεσίας."
+
+#: includes/ConverterClient.php:333
+msgid "The service rejected the signature (HTTP 401)."
+msgstr "Η υπηρεσία απέρριψε την υπογραφή (HTTP 401)."
+
+#. translators: %d: HTTP status
+#: includes/ConverterClient.php:335
+#, php-format
+msgid "Unexpected HTTP %d from the service."
+msgstr "Μη αναμενόμενη απάντηση HTTP %d από την υπηρεσία."
+
+#: includes/Docx/Package.php:30
+msgid "This server has no PHP \"zip\" extension, which is needed to read Word documents. Ask your host to enable it."
+msgstr "Ο διακομιστής δεν διαθέτει την επέκταση «zip» της PHP, που χρειάζεται για την ανάγνωση εγγράφων Word. Ζητήστε από τον πάροχο να την ενεργοποιήσει."
+
+#: includes/Docx/Package.php:35
+msgid "The file is not a valid Word (.docx) document. It may be damaged, password-protected, or an old .doc file; save it as .docx in Word and try again."
+msgstr "Το αρχείο δεν είναι έγκυρο έγγραφο Word (.docx). Ίσως έχει βλάβη, κωδικό πρόσβασης ή είναι παλιό αρχείο .doc· αποθηκεύστε το ως .docx στο Word και δοκιμάστε ξανά."
+
+#: includes/Docx/Package.php:39
+msgid "The document contains an unreasonable number of internal files and was rejected."
+msgstr "Το έγγραφο περιέχει υπερβολικό αριθμό εσωτερικών αρχείων και απορρίφθηκε."
+
+#: includes/Docx/Package.php:49
+#: includes/Docx/Package.php:100
+msgid "The Word document is damaged."
+msgstr "Το έγγραφο Word έχει βλάβη."
+
+#: includes/Docx/Package.php:54
+msgid "The document contains an unsafe internal file name and was rejected."
+msgstr "Το έγγραφο περιέχει μη ασφαλές εσωτερικό όνομα αρχείου και απορρίφθηκε."
+
+#: includes/Docx/Package.php:58
+msgid "The document is password-protected. Remove the password in Word and try again."
+msgstr "Το έγγραφο προστατεύεται με κωδικό πρόσβασης. Αφαιρέστε τον κωδικό στο Word και δοκιμάστε ξανά."
+
+#: includes/Docx/Package.php:64
+msgid "The document is compressed suspiciously well (possible \"zip bomb\") and was rejected."
+msgstr "Το έγγραφο έχει ύποπτα μεγάλη συμπίεση (πιθανή «zip bomb») και απορρίφθηκε."
+
+#: includes/Docx/Package.php:69
+#: includes/Docx/Package.php:117
+msgid "The document expands to an unreasonable size and was rejected."
+msgstr "Το έγγραφο αποσυμπιέζεται σε υπερβολικό μέγεθος και απορρίφθηκε."
+
+#: includes/Docx/Package.php:96
+#: includes/Docx/Package.php:125
+msgid "The Word document is missing a required part."
+msgstr "Από το έγγραφο Word λείπει απαραίτητο μέρος."
+
+#: includes/Docx/Package.php:111
+msgid "A part of the document is larger than allowed and was rejected."
+msgstr "Ένα μέρος του εγγράφου ξεπερνά το επιτρεπόμενο μέγεθος και απορρίφθηκε."
+
+#: includes/Docx/Package.php:141
+msgid "The document contains XML declarations that Word never writes (possible attack) and was rejected."
+msgstr "Το έγγραφο περιέχει δηλώσεις XML που δεν γράφει ποτέ το Word (πιθανή επίθεση) και απορρίφθηκε."
+
+#: includes/Docx/Package.php:160
+#: includes/Docx/Reader.php:101
+msgid "The Word document contains damaged XML."
+msgstr "Το έγγραφο Word περιέχει κατεστραμμένο XML."
+
+#: includes/Docx/Reader.php:62
+msgid "The file is not a Word (.docx) document."
+msgstr "Το αρχείο δεν είναι έγγραφο Word (.docx)."
+
+#: includes/Docx/Reader.php:66
+msgid "The document contains macros or embedded programs. Save a clean copy as a macro-free .docx and try again."
+msgstr "Το έγγραφο περιέχει μακροεντολές ή ενσωματωμένα προγράμματα. Αποθηκεύστε ένα καθαρό αντίγραφο .docx χωρίς μακροεντολές και δοκιμάστε ξανά."
+
+#: includes/Docx/Reader.php:80
+msgid "This is a macro-enabled document (.docm). Save it as a normal .docx and try again."
+msgstr "Αυτό είναι έγγραφο με μακροεντολές (.docm). Αποθηκεύστε το ως κανονικό .docx και δοκιμάστε ξανά."
+
+#: includes/Docx/Reader.php:83
+msgid "The file is not a Word (.docx) text document."
+msgstr "Το αρχείο δεν είναι έγγραφο κειμένου Word (.docx)."
+
+#: includes/Docx/Reader.php:104
+#: includes/Docx/Reader.php:182
+msgid "This Word file uses the \"Strict Open XML\" format, which is not supported. In Word choose Save As ▸ Word Document (.docx)."
+msgstr "Αυτό το αρχείο Word χρησιμοποιεί τη μορφή «Strict Open XML», που δεν υποστηρίζεται. Στο Word επιλέξτε Αποθήκευση ως ▸ Έγγραφο Word (.docx)."
+
+#: includes/Docx/Reader.php:137
+msgid "No private working directory is available."
+msgstr "Δεν υπάρχει διαθέσιμος ιδιωτικός φάκελος εργασίας."
+
+#: includes/Docx/Reader.php:230
+msgid "The Word document has no body."
+msgstr "Το έγγραφο Word δεν έχει κυρίως κείμενο."
+
+#: includes/Docx/Reader.php:239
+msgid "The document contains tracked changes. Inserted text was imported and deleted text was left out. Accept or reject the changes in Word and re-import if you are unsure."
+msgstr "Το έγγραφο περιέχει παρακολούθηση αλλαγών. Το κείμενο που προστέθηκε εισήχθη, ενώ το διαγραμμένο παραλείφθηκε. Αν δεν είστε βέβαιοι, αποδεχτείτε ή απορρίψτε τις αλλαγές στο Word και εισαγάγετέ το ξανά."
+
+#: includes/Docx/Reader.php:242
+msgid "The document contains hidden text. It was imported like normal text; check whether it should be visible."
+msgstr "Το έγγραφο περιέχει κρυφό κείμενο. Εισήχθη ως κανονικό κείμενο· ελέγξτε αν πρέπει να είναι ορατό."
+
+#: includes/Docx/Reader.php:248
+msgid "The document contains comments. Comments are not part of the published text and were not imported."
+msgstr "Το έγγραφο περιέχει σχόλια. Τα σχόλια δεν ανήκουν στο δημοσιευμένο κείμενο και δεν εισήχθησαν."
+
+#: includes/Docx/Reader.php:258
+msgid "The conversion result could not be written."
+msgstr "Δεν ήταν δυνατή η αποθήκευση του αποτελέσματος της μετατροπής."
+
+#: includes/Docx/Reader.php:552
+msgid "The document contains equations. Only their plain text was imported; check them against the original."
+msgstr "Το έγγραφο περιέχει εξισώσεις. Εισήχθη μόνο το απλό κείμενό τους· συγκρίνετέ τες με το πρωτότυπο."
+
+#: includes/Docx/Reader.php:618
+msgid "The document uses special symbol characters that could not be converted to text and were left out."
+msgstr "Το έγγραφο χρησιμοποιεί ειδικά σύμβολα που δεν μπόρεσαν να μετατραπούν σε κείμενο και παραλείφθηκαν."
+
+#: includes/Docx/Reader.php:728
+msgid "The document contains text boxes. Their text was imported as ordinary paragraphs at the position of the box; check the reading order."
+msgstr "Το έγγραφο περιέχει πλαίσια κειμένου. Το κείμενό τους εισήχθη ως κανονικές παράγραφοι στη θέση του πλαισίου· ελέγξτε τη σειρά ανάγνωσης."
+
+#. translators: %s object kind
+#: includes/Docx/Reader.php:738
+#, php-format
+msgid "The document contains an object that cannot be converted (%s: chart, diagram, embedded object). It is NOT in the draft; insert it manually from the original."
+msgstr "Το έγγραφο περιέχει αντικείμενο που δεν μπορεί να μετατραπεί (%s: γράφημα, διάγραμμα, ενσωματωμένο αντικείμενο). ΔΕΝ υπάρχει στο πρόχειρο· προσθέστε το με το χέρι από το πρωτότυπο."
+
+#: includes/Docx/Reader.php:741
+msgid "Shapes or lines without text or picture were skipped."
+msgstr "Παραλείφθηκαν σχήματα ή γραμμές χωρίς κείμενο ή εικόνα."
+
+#: includes/Docx/Reader.php:752
+msgid "A picture is referenced but missing from the document and was not imported."
+msgstr "Μια εικόνα αναφέρεται αλλά λείπει από το έγγραφο και δεν εισήχθη."
+
+#: includes/Docx/Reader.php:756
+msgid "A picture is linked from the web rather than embedded and was not imported."
+msgstr "Μια εικόνα είναι σύνδεσμος προς τον ιστό και όχι ενσωματωμένη, και δεν εισήχθη."
+
+#: includes/Docx/Reader.php:760
+msgid "The document contains too many pictures to import safely."
+msgstr "Το έγγραφο περιέχει πάρα πολλές εικόνες για ασφαλή εισαγωγή."
+
+#: includes/Docx/Reader.php:764
+msgid "A picture could not be read (missing or too large) and was not imported."
+msgstr "Μια εικόνα δεν μπόρεσε να διαβαστεί (λείπει ή είναι πολύ μεγάλη) και δεν εισήχθη."
+
+#: includes/Docx/Reader.php:770
+msgid "A picture is in a format that cannot be shown on the web (for example EMF, WMF, TIFF or SVG) and was not imported. Export it as PNG or JPEG in Word and add it manually."
+msgstr "Μια εικόνα έχει μορφή που δεν εμφανίζεται στον ιστό (για παράδειγμα EMF, WMF, TIFF ή SVG) και δεν εισήχθη. Εξαγάγετέ την ως PNG ή JPEG στο Word και προσθέστε την με το χέρι."
+
+#: includes/Docx/Reader.php:777
+msgid "A picture could not be saved."
+msgstr "Μια εικόνα δεν μπόρεσε να αποθηκευτεί."
+
+#: includes/Docx/Reader.php:858
+msgid "A merged table cell contained extra text; it was kept as a separate cell."
+msgstr "Ένα συγχωνευμένο κελί πίνακα περιείχε επιπλέον κείμενο· διατηρήθηκε ως ξεχωριστό κελί."
+
+#: includes/Docx/Reader.php:899
+msgid "A table has no marked header row; its first row was treated as the header. Check it."
+msgstr "Ένας πίνακας δεν έχει ορισμένη γραμμή κεφαλίδας· η πρώτη γραμμή θεωρήθηκε κεφαλίδα. Ελέγξτε το."
+
+#: includes/Docx/Reader.php:904
+msgid "A table has merged cells; the merge was kept. Check the table on the page."
+msgstr "Ένας πίνακας έχει συγχωνευμένα κελιά· η συγχώνευση διατηρήθηκε. Ελέγξτε τον πίνακα στη σελίδα."
+
+#: includes/Docx/Reader.php:939
+msgid "A picture inside a table cell was moved below the table (cells can only hold text). Check its position."
+msgstr "Μια εικόνα μέσα σε κελί πίνακα μεταφέρθηκε κάτω από τον πίνακα (τα κελιά δέχονται μόνο κείμενο). Ελέγξτε τη θέση της."
+
+#: includes/Docx/Reader.php:960
+msgid "A table inside a table cell was flattened to text lines. Check it."
+msgstr "Ένας πίνακας μέσα σε κελί άλλου πίνακα μετατράπηκε σε γραμμές κειμένου. Ελέγξτε τον."
+
+#: includes/Docx/Reader.php:1097
+msgid "The Word page headers and footers were not copied into the body; they are listed under \"removed\" for review."
+msgstr "Οι κεφαλίδες και τα υποσέλιδα του Word δεν αντιγράφηκαν στο κυρίως κείμενο· αναγράφονται στο περιεχόμενο που δεν αντιγράφηκε, για έλεγχο."
+
+#: includes/Docx/Reader.php:1175
+msgid "The page headers or footers show different version numbers. Check the version before publishing."
+msgstr "Οι κεφαλίδες ή τα υποσέλιδα δείχνουν διαφορετικούς αριθμούς έκδοσης. Ελέγξτε την έκδοση πριν από τη δημοσίευση."
+
+#: includes/Docx/Reader.php:1191
+msgid "The document has no Title style. The bold text at the top was used as the title. Verify it."
+msgstr "Το έγγραφο δεν έχει στυλ τίτλου. Ως τίτλος χρησιμοποιήθηκε το έντονο κείμενο στην αρχή. Επιβεβαιώστε το."
+
+#: includes/Docx/Reader.php:1192
+msgid "Some headings were recognised by their numbering and formatting, because the document does not use Heading styles for them. Check the table of contents."
+msgstr "Ορισμένες επικεφαλίδες αναγνωρίστηκαν από την αρίθμηση και τη μορφοποίησή τους, επειδή το έγγραφο δεν χρησιμοποιεί στυλ επικεφαλίδας για αυτές. Ελέγξτε τον πίνακα περιεχομένων."
+
+#: includes/Docx/Reader.php:1193
+msgid "Some short bold lines may be headings. They were kept as paragraphs. Change them to headings in the editor if needed."
+msgstr "Ορισμένες σύντομες έντονες γραμμές ίσως είναι επικεφαλίδες. Διατηρήθηκαν ως παράγραφοι. Αν χρειάζεται, αλλάξτε τες σε επικεφαλίδες στον επεξεργαστή."
+
+#: includes/Docx/Reader.php:1194
+msgid "A long table was divided at its section titles, so that they appear in the table of contents. Its column headings were repeated."
+msgstr "Ένας μεγάλος πίνακας χωρίστηκε στους τίτλους των ενοτήτων του, ώστε να εμφανίζονται στον πίνακα περιεχομένων. Οι κεφαλίδες των στηλών του επαναλήφθηκαν."
+
+#: includes/Docx/Reader.php:1201
+msgid "The Word table of contents was not copied; the generated table of contents replaces it."
+msgstr "Ο πίνακας περιεχομένων του Word δεν αντιγράφηκε· τον αντικαθιστά αυτός που δημιουργείται αυτόματα."
+
+#: includes/Docx/Reader.php:1228
+msgid "No title paragraph was found; the document-property title was used. Verify it."
+msgstr "Δεν βρέθηκε παράγραφος τίτλου· χρησιμοποιήθηκε ο τίτλος από τις ιδιότητες του εγγράφου. Επιβεβαιώστε τον."
+
+#: includes/Docx/Reader.php:1241
+msgid "The title was inferred from the only top-level heading; verify it."
+msgstr "Ο τίτλος προέκυψε από τη μοναδική επικεφαλίδα πρώτου επιπέδου· επιβεβαιώστε τον."
+
+#: includes/Docx/Reader.php:1281
+msgid "The description was inferred from the text under the title; verify it."
+msgstr "Η περιγραφή προέκυψε από το κείμενο κάτω από τον τίτλο· επιβεβαιώστε την."
+
+#: includes/Docx/Reader.php:1316
+msgid "Headings deeper than level 6 were shown as level 6."
+msgstr "Επικεφαλίδες βαθύτερες από το επίπεδο 6 εμφανίστηκαν ως επίπεδο 6."
+
+#: includes/Docx/Reader.php:1341
+msgid "Image has no alternative text; add a description before publishing (accessibility)."
+msgstr "Η εικόνα δεν έχει εναλλακτικό κείμενο· προσθέστε περιγραφή πριν από τη δημοσίευση (προσβασιμότητα)."
+
+#: includes/Docx/Reader.php:1401
+msgid "A footnote that is not referenced in the text was added at the end."
+msgstr "Μια υποσημείωση χωρίς παραπομπή στο κείμενο προστέθηκε στο τέλος."
+
+#: includes/Docx/Reader.php:1409
+msgid "The Word document has no text to import."
+msgstr "Το έγγραφο Word δεν έχει κείμενο για εισαγωγή."
+
+#: includes/Docx/Reader.php:1412
+msgid "No headings were found. Use the Heading styles in Word so the table of contents can be built; otherwise add headings in the editor."
+msgstr "Δεν βρέθηκαν επικεφαλίδες. Χρησιμοποιήστε τα στυλ επικεφαλίδας του Word για να δημιουργηθεί πίνακας περιεχομένων· διαφορετικά προσθέστε επικεφαλίδες στον επεξεργαστή."
+
+#. translators: %s percent
+#: includes/Docx/Reader.php:1477
+#, php-format
+msgid "The Word reader could not account for all of the text (%s%% found), so no draft was created rather than a draft with missing content. Please report this document."
+msgstr "Δεν εντοπίστηκε όλο το κείμενο του εγγράφου Word (βρέθηκε το %s%%). Για να μη λείπει περιεχόμενο, δεν δημιουργήθηκε πρόχειρο. Αναφέρετε αυτό το έγγραφο."
+
+#: includes/Docx/Reader.php:1492
+msgid "The document mixes Greek and Latin text. Check the language setting."
+msgstr "Το έγγραφο συνδυάζει ελληνικό και λατινικό κείμενο. Ελέγξτε τη ρύθμιση γλώσσας."
+
+#: includes/Docx/Reader.php:1540
+msgid "A list mixes bullets and numbers at different levels; the nested levels use the type of the top level."
+msgstr "Μια λίστα συνδυάζει κουκκίδες και αριθμούς σε διαφορετικά επίπεδα· τα εσωτερικά επίπεδα ακολουθούν τον τύπο του πρώτου."
+
+#. translators: %s: list of failed checks
+#: includes/Health.php:345
+#, php-format
+msgid "This action is disabled because System Health reports an unsafe condition: %s"
+msgstr "Η ενέργεια είναι απενεργοποιημένη επειδή ο Έλεγχος συστήματος αναφέρει μη ασφαλή κατάσταση: %s"
+
+#: includes/Importer.php:50
+msgid "No Documents post type is configured."
+msgstr "Δεν έχει ρυθμιστεί τύπος περιεχομένου για έγγραφα."
+
+#: includes/Importer.php:92
+msgid "Untitled technical document"
+msgstr "Τεχνικό έγγραφο χωρίς τίτλο"
+
+#: includes/Importer.php:93
+msgid "No title was found; the file name was used. Set the title before publishing."
+msgstr "Δεν βρέθηκε τίτλος· χρησιμοποιήθηκε το όνομα του αρχείου. Ορίστε τον τίτλο πριν από τη δημοσίευση."
+
+#: includes/Importer.php:121
+msgid "Check the suggested version number before publishing. The file did not specify one."
+msgstr "Ελέγξτε τον προτεινόμενο αριθμό έκδοσης πριν από τη δημοσίευση. Το αρχείο δεν ανέφερε αριθμό."
+
+#: includes/Importer.php:126
+msgid "No official publication date was found in the document. Enter it in the document details, or leave it empty."
+msgstr "Δεν βρέθηκε επίσημη ημερομηνία δημοσίευσης στο έγγραφο. Συμπληρώστε την στα στοιχεία εγγράφου ή αφήστε την κενή."
+
+#. translators: %s version
+#: includes/Importer.php:131
+#, php-format
+msgid "Version %s already exists in this document family. Change the version number."
+msgstr "Η έκδοση %s υπάρχει ήδη για αυτό το έγγραφο. Αλλάξτε τον αριθμό έκδοσης."
+
+#: includes/Importer.php:158
+msgid "Check the saved draft against the original before publishing. The structure or text changed during import."
+msgstr "Συγκρίνετε το αποθηκευμένο πρόχειρο με το πρωτότυπο πριν από τη δημοσίευση. Η δομή ή το κείμενο άλλαξε κατά την εισαγωγή."
+
+#: includes/Installer.php:10
+msgid "Technical Document Publisher requires PHP 8.0 or newer."
+msgstr "Το Technical Document Publisher χρειάζεται PHP 8.0 ή νεότερη."
+
+#: includes/IrSanitizer.php:275
+msgid "This page is a picture without selectable text. Its content is NOT in the draft. Add it by hand, or run OCR on the PDF first."
+msgstr "Αυτή η σελίδα είναι εικόνα χωρίς επιλέξιμο κείμενο. Το περιεχόμενό της ΔΕΝ υπάρχει στο πρόχειρο. Προσθέστε το με το χέρι ή εκτελέστε πρώτα αναγνώριση κειμένου (OCR) στο PDF."
+
+#: includes/IrSanitizer.php:276
+msgid "Some of the text could not be placed in the draft. Compare it with the original before publishing."
+msgstr "Μέρος του κειμένου δεν μπόρεσε να τοποθετηθεί στο πρόχειρο. Συγκρίνετέ το με το πρωτότυπο πριν από τη δημοσίευση."
+
+#: includes/IrSanitizer.php:277
+msgid "The table of contents printed in the PDF was not copied. The page builds its own."
+msgstr "Ο τυπωμένος πίνακας περιεχομένων του PDF δεν αντιγράφηκε. Η σελίδα δημιουργεί δικό της."
+
+#: includes/IrSanitizer.php:278
+msgid "No title was found on the first page. The title in the file properties was used. Check it."
+msgstr "Δεν βρέθηκε τίτλος στην πρώτη σελίδα. Χρησιμοποιήθηκε ο τίτλος από τις ιδιότητες του αρχείου. Ελέγξτε τον."
+
+#: includes/IrSanitizer.php:279
+msgid "The place in the text that refers to a footnote was not found."
+msgstr "Δεν βρέθηκε το σημείο του κειμένου που παραπέμπει σε μια υποσημείωση."
+
+#: includes/IrSanitizer.php:280
+msgid "A hyphen at the end of a line was kept. Check for a word that was split by the layout."
+msgstr "Μια παύλα στο τέλος γραμμής διατηρήθηκε. Ελέγξτε μήπως κάποια λέξη κόπηκε από τη διάταξη."
+
+#: includes/IrSanitizer.php:281
+msgid "Some pictures could not be copied. Add them from the original PDF if they matter."
+msgstr "Ορισμένες εικόνες δεν μπόρεσαν να αντιγραφούν. Αν είναι σημαντικές, προσθέστε τες από το αρχικό PDF."
+
+#: includes/IrSanitizer.php:282
+msgid "No header row was recognised in a table on this page. Set one in the editor if the first row contains column titles."
+msgstr "Δεν αναγνωρίστηκε γραμμή κεφαλίδας σε πίνακα αυτής της σελίδας. Αν η πρώτη γραμμή περιέχει τίτλους στηλών, ορίστε την στον επεξεργαστή."
+
+#: includes/IrSanitizer.php:283
+msgid "A table on this page could not be rebuilt reliably. Its text was kept as paragraphs. Compare it with the original PDF."
+msgstr "Ένας πίνακας αυτής της σελίδας δεν μπόρεσε να αναδημιουργηθεί με αξιοπιστία. Το κείμενό του διατηρήθηκε ως παράγραφοι. Συγκρίνετέ το με το αρχικό PDF."
+
+#: includes/IrSanitizer.php:284
+msgid "A picture has no text alternative. Describe it before publishing."
+msgstr "Μια εικόνα δεν έχει εναλλακτικό κείμενο. Περιγράψτε την πριν από τη δημοσίευση."
+
+#: includes/IrSanitizer.php:285
+msgid "No headings were found, so the table of contents will be empty."
+msgstr "Δεν βρέθηκαν επικεφαλίδες, επομένως ο πίνακας περιεχομένων θα είναι κενός."
+
+#: includes/IrSanitizer.php:286
+msgid "The level of a heading was inferred from its appearance. Check the hierarchy."
+msgstr "Το επίπεδο μιας επικεφαλίδας προέκυψε από την εμφάνισή της. Ελέγξτε την ιεραρχία."
+
+#: includes/IrSanitizer.php:287
+msgid "A heading skips a level."
+msgstr "Μια επικεφαλίδα παραλείπει επίπεδο."
+
+#: includes/IrSanitizer.php:288
+msgid "This text was treated as a heading. Confirm it."
+msgstr "Αυτό το κείμενο θεωρήθηκε επικεφαλίδα. Επιβεβαιώστε το."
+
+#: includes/IrSanitizer.php:289
+msgid "The numbering of the headings jumps. It was kept as in the original."
+msgstr "Η αρίθμηση των επικεφαλίδων έχει κενό. Διατηρήθηκε όπως στο πρωτότυπο."
+
+#: includes/IrSanitizer.php:290
+msgid "Some text on this page is rotated. It was kept, but its position may be wrong."
+msgstr "Μέρος του κειμένου σε αυτή τη σελίδα είναι περιστραμμένο. Διατηρήθηκε, αλλά η θέση του ίσως είναι λανθασμένη."
+
+#: includes/IrSanitizer.php:291
+msgid "This page has more than one column. Check the reading order."
+msgstr "Αυτή η σελίδα έχει περισσότερες από μία στήλες. Ελέγξτε τη σειρά ανάγνωσης."
+
+#: includes/IrValidator.php:13
+msgid "The conversion result is missing or too large."
+msgstr "Το αποτέλεσμα της μετατροπής λείπει ή είναι πολύ μεγάλο."
+
+#: includes/IrValidator.php:17
+msgid "The conversion result is not valid JSON."
+msgstr "Το αποτέλεσμα της μετατροπής δεν είναι έγκυρο JSON."
+
+#. translators: %d: MB
+#: includes/Jobs.php:48
+#: includes/Source.php:58
+#, php-format
+msgid "The file is empty or larger than the %d MB limit."
+msgstr "Το αρχείο είναι κενό ή μεγαλύτερο από το όριο των %d MB."
+
+#: includes/Jobs.php:57
+msgid "The file is not a PDF."
+msgstr "Το αρχείο δεν είναι PDF."
+
+#: includes/Jobs.php:71
+msgid "This file is already being imported."
+msgstr "Αυτό το αρχείο εισάγεται ήδη."
+
+#: includes/Jobs.php:99
+msgid "The upload failed."
+msgstr "Η μεταφόρτωση απέτυχε."
+
+#: includes/Jobs.php:152
+msgid "PDF import needs the optional PDF converter, which is not available right now. Word (.docx) files work without it."
+msgstr "Η εισαγωγή PDF χρειάζεται τον προαιρετικό μετατροπέα PDF, που δεν είναι διαθέσιμος αυτή τη στιγμή. Τα αρχεία Word (.docx) λειτουργούν χωρίς αυτόν."
+
+#: includes/Jobs.php:184
+msgid "That Media Library item is not a Word (.docx) or PDF file."
+msgstr "Το στοιχείο της Βιβλιοθήκης πολυμέσων δεν είναι αρχείο Word (.docx) ή PDF."
+
+#: includes/Jobs.php:187
+msgid "You may not use that file."
+msgstr "Δεν επιτρέπεται να χρησιμοποιήσετε αυτό το αρχείο."
+
+#: includes/Jobs.php:191
+#: includes/Rest.php:136
+msgid "The file is missing from the uploads folder."
+msgstr "Το αρχείο λείπει από τον φάκελο μεταφορτώσεων."
+
+#. translators: %d job id
+#: includes/Jobs.php:223
+#, php-format
+msgid "This file is already being imported (job #%d)."
+msgstr "Αυτό το αρχείο εισάγεται ήδη (εργασία #%d)."
+
+#. translators: %d post id
+#: includes/Jobs.php:227
+#, php-format
+msgid "This exact file was already imported (document #%d)."
+msgstr "Το ίδιο ακριβώς αρχείο έχει ήδη εισαχθεί (έγγραφο #%d)."
+
+#: includes/Jobs.php:240
+msgid "The selected document family does not exist."
+msgstr "Το επιλεγμένο έγγραφο δεν υπάρχει."
+
+#: includes/Jobs.php:300
+#: includes/Jobs.php:414
+msgid "The source file is missing or changed since it was queued."
+msgstr "Το αρχικό αρχείο λείπει ή άλλαξε μετά την υποβολή του."
+
+#: includes/Jobs.php:374
+msgid "This import does not belong to you, or it has ended. Start again."
+msgstr "Αυτή η εισαγωγή δεν σας ανήκει ή έχει λήξει. Ξεκινήστε από την αρχή."
+
+#: includes/Jobs.php:377
+#: includes/Jobs.php:409
+msgid "This import has already ended."
+msgstr "Αυτή η εισαγωγή έχει ήδη ολοκληρωθεί."
+
+#: includes/Jobs.php:388
+msgid "A picture in the PDF could not be stored."
+msgstr "Μια εικόνα του PDF δεν μπόρεσε να αποθηκευτεί."
+
+#: includes/Jobs.php:418
+msgid "The server could not store the result."
+msgstr "Ο διακομιστής δεν μπόρεσε να αποθηκεύσει το αποτέλεσμα."
+
+#: includes/Jobs.php:422
+msgid "The result from the browser was refused because it is incomplete or not in the expected form. Try again."
+msgstr "Το αποτέλεσμα από το πρόγραμμα περιήγησης απορρίφθηκε επειδή είναι ελλιπές ή δεν έχει την αναμενόμενη μορφή. Δοκιμάστε ξανά."
+
+#: includes/Lifecycle.php:210
+msgid "This post is not a managed technical document."
+msgstr "Αυτή η δημοσίευση δεν είναι τεχνικό έγγραφο που διαχειρίζεται το πρόσθετο."
+
+#: includes/Lifecycle.php:223
+msgid "Another publication for this document is in progress. Try again shortly."
+msgstr "Εκτελείται άλλη δημοσίευση για αυτό το έγγραφο. Δοκιμάστε ξανά σε λίγο."
+
+#: includes/Lifecycle.php:251
+msgid "Check the version number and the current document. This number is already in use or the page has changed since import."
+msgstr "Ελέγξτε τον αριθμό έκδοσης και το τρέχον έγγραφο. Ο αριθμός χρησιμοποιείται ήδη ή η σελίδα άλλαξε μετά την εισαγωγή."
+
+#: includes/Lifecycle.php:328
+msgid "Current"
+msgstr "Τρέχουσα"
+
+#: includes/Lifecycle.php:331
+msgid "Superseded"
+msgstr "Έχει αντικατασταθεί"
+
+#: includes/Matcher.php:108
+msgid "More than one published document has this title. Choose the right one in the document details, or leave this as a separate document."
+msgstr "Περισσότερα από ένα δημοσιευμένα έγγραφα έχουν αυτόν τον τίτλο. Επιλέξτε το σωστό στα στοιχεία εγγράφου ή αφήστε το ως ξεχωριστό έγγραφο."
+
+#: includes/Matcher.php:109
+msgid "A published document has the same title but another identifier. Choose it in the document details if this is an edition of it."
+msgstr "Ένα δημοσιευμένο έγγραφο έχει τον ίδιο τίτλο αλλά άλλον κωδικό. Αν αυτό είναι έκδοσή του, επιλέξτε το στα στοιχεία εγγράφου."
+
+#: includes/Matcher.php:110
+msgid "A published document has the same title but another issuing authority. Choose it in the document details if this is an edition of it."
+msgstr "Ένα δημοσιευμένο έγγραφο έχει τον ίδιο τίτλο αλλά άλλη εκδούσα αρχή. Αν αυτό είναι έκδοσή του, επιλέξτε το στα στοιχεία εγγράφου."
+
+#: includes/Matcher.php:111
+msgid "A published document has the same title but very different text. Choose it in the document details if this is an edition of it."
+msgstr "Ένα δημοσιευμένο έγγραφο έχει τον ίδιο τίτλο αλλά πολύ διαφορετικό κείμενο. Αν αυτό είναι έκδοσή του, επιλέξτε το στα στοιχεία εγγράφου."
+
+#: includes/Matcher.php:112
+msgid "A published document has the same identifier but another title. Choose it in the document details if this document was renamed."
+msgstr "Ένα δημοσιευμένο έγγραφο έχει τον ίδιο κωδικό αλλά άλλον τίτλο. Αν το έγγραφο μετονομάστηκε, επιλέξτε το στα στοιχεία εγγράφου."
+
+#: includes/Matcher.php:113
+msgid "This looks like another language edition of a published document. It stays a separate page."
+msgstr "Φαίνεται να είναι έκδοση δημοσιευμένου εγγράφου σε άλλη γλώσσα. Παραμένει ξεχωριστή σελίδα."
+
+#: includes/Matcher.php:131
+msgid "This draft cannot be joined to that document."
+msgstr "Αυτό το πρόχειρο δεν μπορεί να συνδεθεί με εκείνο το έγγραφο."
+
+#: includes/Media.php:56
+msgid "The link has expired."
+msgstr "Ο σύνδεσμος έληξε."
+
+#: includes/Media.php:59
+msgid "You are not allowed to download this file."
+msgstr "Δεν επιτρέπεται η λήψη αυτού του αρχείου."
+
+#: includes/Media.php:64
+msgid "The original document is not available."
+msgstr "Το αρχικό έγγραφο δεν είναι διαθέσιμο."
+
+#. translators: %s: version number
+#: includes/PdfEngine.php:120
+#, php-format
+msgid "PDF.js %s, included in this plugin. The file is read on your own computer."
+msgstr "PDF.js %s, περιλαμβάνεται στο πρόσθετο. Το αρχείο διαβάζεται στον δικό σας υπολογιστή."
+
+#. translators: %s: version number
+#: includes/PdfEngine.php:120
+msgid "Files of the browser converter are missing. Install the plugin again."
+msgstr "Λείπουν αρχεία του μετατροπέα για το πρόγραμμα περιήγησης. Εγκαταστήστε ξανά το πρόσθετο."
+
+#: includes/PdfEngine.php:129
+msgid "The configured converter does not answer. PDF import stays off until it does, or until an administrator chooses another engine."
+msgstr "Ο ρυθμισμένος μετατροπέας δεν απαντά. Η εισαγωγή PDF μένει ανενεργή μέχρι να απαντήσει ή μέχρι ένας διαχειριστής να επιλέξει άλλον μηχανισμό."
+
+#: includes/PdfEngine.php:136
+msgid "The file is empty."
+msgstr "Το αρχείο είναι κενό."
+
+#: includes/PdfEngine.php:137
+msgid "The file is larger than the limit for this site."
+msgstr "Το αρχείο είναι μεγαλύτερο από το όριο αυτού του ιστότοπου."
+
+#: includes/PdfEngine.php:138
+msgid "This file is not a PDF, although its name says so."
+msgstr "Αυτό το αρχείο δεν είναι PDF, αν και το όνομά του το δηλώνει."
+
+#: includes/PdfEngine.php:139
+msgid "This PDF is protected by a password. Save a copy without the password and import that."
+msgstr "Αυτό το PDF προστατεύεται με κωδικό πρόσβασης. Αποθηκεύστε ένα αντίγραφο χωρίς κωδικό και εισαγάγετε εκείνο."
+
+#: includes/PdfEngine.php:140
+msgid "This PDF is damaged and cannot be opened. Export it again from the original program."
+msgstr "Αυτό το PDF έχει βλάβη και δεν ανοίγει. Εξαγάγετέ το ξανά από το αρχικό πρόγραμμα."
+
+#: includes/PdfEngine.php:141
+msgid "The PDF could not be read. Try again, or export the PDF again from the original program."
+msgstr "Το PDF δεν μπόρεσε να διαβαστεί. Δοκιμάστε ξανά ή εξαγάγετέ το ξανά από το αρχικό πρόγραμμα."
+
+#: includes/PdfEngine.php:142
+msgid "The PDF has more pages than this site allows."
+msgstr "Το PDF έχει περισσότερες σελίδες από όσες επιτρέπει αυτός ο ιστότοπος."
+
+#: includes/PdfEngine.php:143
+msgid "The PDF contains more text than this site allows."
+msgstr "Το PDF περιέχει περισσότερο κείμενο από όσο επιτρέπει αυτός ο ιστότοπος."
+
+#: includes/PdfEngine.php:144
+msgid "Reading the PDF took too long. Close other tabs and try again, or split the PDF."
+msgstr "Η ανάγνωση του PDF διήρκεσε πολύ. Κλείστε άλλες καρτέλες και δοκιμάστε ξανά ή χωρίστε το PDF."
+
+#: includes/PdfEngine.php:145
+msgid "This PDF contains pictures of pages, not text. It is probably a scan. Use a PDF with selectable text, or run text recognition (OCR) on it first."
+msgstr "Αυτό το PDF περιέχει εικόνες σελίδων και όχι κείμενο. Πιθανότατα είναι σάρωση. Χρησιμοποιήστε PDF με επιλέξιμο κείμενο ή εκτελέστε πρώτα αναγνώριση κειμένου (OCR)."
+
+#: includes/PdfEngine.php:146
+msgid "The text in this PDF is stored in a way that cannot be turned into letters. Export the PDF again with standard fonts."
+msgstr "Το κείμενο αυτού του PDF είναι αποθηκευμένο με τρόπο που δεν μετατρέπεται σε γράμματα. Εξαγάγετε ξανά το PDF με τυπικές γραμματοσειρές."
+
+#: includes/PdfEngine.php:147
+msgid "The PDF converter did not start. Reload the page and try again. If it happens again, ask your administrator to check the plugin files."
+msgstr "Ο μετατροπέας PDF δεν ξεκίνησε. Ανανεώστε τη σελίδα και δοκιμάστε ξανά. Αν επαναληφθεί, ζητήστε από τον διαχειριστή να ελέγξει τα αρχεία του προσθέτου."
+
+#: includes/PdfEngine.php:148
+msgid "This browser is too old to read PDF files. Use a current version of Firefox, Chrome, Edge or Safari."
+msgstr "Αυτό το πρόγραμμα περιήγησης είναι πολύ παλιό για την ανάγνωση PDF. Χρησιμοποιήστε πρόσφατη έκδοση του Firefox, Chrome, Edge ή Safari."
+
+#: includes/PdfPreflight.php:17
+msgid "This PDF contains scripts, forms or attached files and was refused. Print it to a new PDF and import that."
+msgstr "Αυτό το PDF περιέχει κώδικα, φόρμες ή συνημμένα αρχεία και απορρίφθηκε. Εκτυπώστε το σε νέο PDF και εισαγάγετε εκείνο."
+
+#. translators: %s: reason
+#: includes/PrivateStorage.php:173
+#, php-format
+msgid "Imports are disabled because a safe private storage location is not available: %s"
+msgstr "Οι εισαγωγές είναι απενεργοποιημένες επειδή δεν υπάρχει ασφαλής ιδιωτικός χώρος αποθήκευσης: %s"
+
+#: includes/Rest.php:86
+msgid "Provide a Word (.docx) or PDF file, or a Media Library attachment."
+msgstr "Δώστε ένα αρχείο Word (.docx) ή PDF, ή ένα στοιχείο της Βιβλιοθήκης πολυμέσων."
+
+#: includes/Rest.php:174
+msgid "Only the person who started this import can cancel it."
+msgstr "Μόνο το άτομο που ξεκίνησε αυτή την εισαγωγή μπορεί να την ακυρώσει."
+
+#: includes/Source.php:63
+msgid "This is an old Word (.doc) file. In Word choose File ▸ Save As ▸ Word Document (.docx) and upload that."
+msgstr "Αυτό είναι παλιό αρχείο Word (.doc). Στο Word επιλέξτε Αρχείο ▸ Αποθήκευση ως ▸ Έγγραφο Word (.docx) και ανεβάστε εκείνο."
+
+#: includes/Source.php:68
+msgid "Only Word (.docx) and PDF (.pdf) files are accepted, and the file content must match its extension."
+msgstr "Γίνονται δεκτά μόνο αρχεία Word (.docx) και PDF (.pdf), και το περιεχόμενο πρέπει να συμφωνεί με την κατάληξη του αρχείου."
+
+#: includes/Lifecycle.php:192
+msgid "This document comes from a PDF file. Check its headings, tick the confirmation under Document details and conversion review, and save the draft. Then publish it. If you changed the document after you confirmed it, reload the page first."
+msgstr "Αυτό το έγγραφο προέρχεται από αρχείο PDF. Ελέγξτε τις επικεφαλίδες του, σημειώστε την επιβεβαίωση στο πλαίσιο «Στοιχεία εγγράφου και έλεγχος μετατροπής» και αποθηκεύστε το πρόχειρο. Μετά δημοσιεύστε το. Αν αλλάξατε το έγγραφο αφού το επιβεβαιώσατε, φορτώστε πρώτα ξανά τη σελίδα."
+
+#: includes/Lifecycle.php:387
+msgid "WordPress did not publish this document. Check its publication date and try again."
+msgstr "Το WordPress δεν δημοσίευσε αυτό το έγγραφο. Ελέγξτε την ημερομηνία δημοσίευσης και δοκιμάστε ξανά."
+
+#: includes/Lifecycle.php:316
+msgid "You are not allowed to publish this document."
+msgstr "Δεν έχετε δικαίωμα να δημοσιεύσετε αυτό το έγγραφο."
+
+#: includes/Admin.php:287
+msgid "Headings must be confirmed again"
+msgstr "Οι επικεφαλίδες πρέπει να επιβεβαιωθούν ξανά"
+
+#: includes/Admin.php:288
+msgid "Earlier files made private"
+msgstr "Παλαιότερα αρχεία έγιναν ιδιωτικά"
+
+#: includes/Admin.php:289
+msgid "A source file could not be moved"
+msgstr "Δεν ήταν δυνατή η μετακίνηση ενός αρχικού αρχείου"

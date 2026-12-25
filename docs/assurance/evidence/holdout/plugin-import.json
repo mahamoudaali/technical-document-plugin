@@ -1,0 +1,111 @@
+{
+ "engine": "Chromium 159.0.8154.112",
+ "documents": [
+  {
+   "file": "H1.pdf",
+   "seconds": 0.832,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 230,
+   "invalid": 0,
+   "names": "core/image core/paragraph core/list core/list-item core/heading core/table core/separator",
+   "status": 200,
+   "title": "ΚΩΔΙΚΑΣ ΠΡΑΚΤΙΚΗΣ ΓΙΑ ΤΗΝ ΠΡΟΛΗΨΗ KAI ΤΗΝ ΑΝΤΙΜΕΤΩΠΙΣΗ ΤΗΣ ΣΕΞΟΥΑΛΙΚΗΣ ΠΑΡΕΝΟΧΛΗΣΗΣ ΚΑΙ ΤΗ",
+   "toc": 22,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "H2.pdf",
+   "seconds": 0.826,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 61,
+   "invalid": 0,
+   "names": "core/image core/paragraph core/heading core/list core/list-item core/table",
+   "status": 200,
+   "title": "ΣΧΕΔΙΟ ΔΗΜΟΣΙΕΥΣΗΣ ΠΛΗΡΟΦΟΡΙΩΝ",
+   "toc": 8,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "H3.pdf",
+   "seconds": 0.824,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 58,
+   "invalid": 0,
+   "names": "core/heading core/paragraph core/list core/list-item core/table",
+   "status": 200,
+   "title": "ΠΟΛΙΤΙΚΗ ΠΡΟΣΤΑΣΙΑΣ ΠΡΟΣΩΠΙΚΩΝ ΔΕΔΟΜΕΝΩΝ ΤΟΥ ΠΑΡΟΝΤΟΣ ΔΙΚΤΥΑΚΟΥ ΤΟΠΟΥ",
+   "toc": 16,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "H4.docx",
+   "seconds": 0.82,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 17,
+   "invalid": 0,
+   "names": "core/table core/heading core/paragraph",
+   "status": 200,
+   "title": "ΥΠΑΝ ΔΔΕ 29",
+   "toc": 2,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "H5.docx",
+   "seconds": 0.819,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 1148,
+   "invalid": 0,
+   "names": "core/table core/paragraph core/heading core/list core/list-item core/image",
+   "status": 200,
+   "title": "ΔΙΑΚΗΡΥΞΗ ΑΝΟΙΧΤΟΥ ΗΛΕΚΤΡΟΝΙΚΟΥ ΔΙΑΓΩΝΙΣΜΟΥ ΑΝΩ ΤΩΝ ΟΡΙΩΝ ΣΕ ΕΥΡΩ (€)",
+   "toc": 101,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "H6.docx",
+   "seconds": 1.321,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 1227,
+   "invalid": 0,
+   "names": "core/paragraph core/heading core/table core/image core/list core/list-item",
+   "status": 200,
+   "title": "ΟΔΗΓΙΕΣ ΔΙΔΑΣΚΑΛΙΑΣ ΠΛΗΡΟΦΟΡΙΚΗΣ ΗΜΕΡΗΣΙΩΝ ΚΑΙ ΕΚΚΛΗΣΙΑΣΤΙΚΩΝ ΓΥΜΝΑΣΙΩΝ ΓΙΑ ΤΟ ΣΧΟΛΙΚΟ ΕΤΟ",
+   "toc": 116,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "S1.pdf",
+   "seconds": 2.353,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 329,
+   "invalid": 0,
+   "names": "core/image core/paragraph core/heading core/list core/list-item core/table",
+   "status": 200,
+   "title": "ΠΟΛΙΤΙΚΗ ΠΡΟΣΤΑΣΙΑΣ ΔΕΔΟΜΕΝΩΝ ΠΡΟΣΩΠΙΚΟΥ ΧΑΡΑΚΤΗΡΑ ΥΠΑΝ",
+   "toc": 33,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "S2.pdf",
+   "seconds": 0.815,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 28,
+   "invalid": 0,
+   "names": "core/heading core/paragraph core/table",
+   "status": 200,
+   "title": "ΠΟΛΙΤΙΚΗ «COOKIES»",
+   "toc": 13,
+   "broken": 0,
+   "original": true
+  }
+ ],
+ "scriptErrors": [],
+ "externalRequests": []
+}

@@ -1,0 +1,85 @@
+{
+ "engine": "Chromium 159.0.8154.112",
+ "documents": [
+  {
+   "file": "F1.pdf",
+   "seconds": 0.841,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 38,
+   "invalid": 0,
+   "names": "core/paragraph core/heading core/list core/list-item",
+   "status": 200,
+   "title": "ΠΡΟΚΗΡΥΞΗ ΔΥΟ ΘΕΣΕΩΝ ΔΙΟΙΚΗΤΙΚΟΥ ΛΕΙΤΟΥΡΓΟΥ (ΛΕΙΤΟΥΡΓΟΣ ΔΙΟΙΚΗΣΗΣ ΚΑΙ ΛΕΙΤΟΥΡΓΟΣ ΔΙΑΧΕΙΡΙΣ",
+   "toc": 3,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "F2.pdf",
+   "seconds": 7.415,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 188,
+   "invalid": 0,
+   "names": "core/heading core/paragraph core/image core/list core/list-item core/table core/separator",
+   "status": 200,
+   "title": "NIS2",
+   "toc": 56,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "F3.pdf",
+   "seconds": 0.825,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 315,
+   "invalid": 0,
+   "names": "core/image core/table core/paragraph core/heading core/list core/list-item core/separator",
+   "status": 200,
+   "title": "ΓΝΩΜΟΔΟΤΗΣΗ 9/2026",
+   "toc": 45,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "F4.docx",
+   "seconds": 0.826,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 187,
+   "invalid": 0,
+   "names": "core/paragraph core/table core/heading core/list core/list-item",
+   "status": 200,
+   "title": "F4",
+   "toc": 27,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "F5.docx",
+   "seconds": 0.826,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 544,
+   "invalid": 0,
+   "names": "core/paragraph core/table core/heading core/list core/list-item",
+   "status": 200,
+   "title": "F5",
+   "toc": 43,
+   "broken": 0,
+   "original": true
+  },
+  {
+   "file": "F6.docx",
+   "seconds": 0.853,
+   "message": "Ready for review. A draft was created.Open draft for reviewPreview",
+   "blocks": 70,
+   "invalid": 0,
+   "names": "core/paragraph core/heading core/table core/separator",
+   "status": 200,
+   "title": "ΕΝΤΥΠΟ ΑΙΤΗΜΑΤΟΣ ΥΠΕΥΘΥΝΟΥ/ΕΚΤΕΛΟΥΝΤΟΣ/ΦΟΡΕΑ",
+   "toc": 10,
+   "broken": 0,
+   "original": true
+  }
+ ],
+ "scriptErrors": [],
+ "externalRequests": []
+}

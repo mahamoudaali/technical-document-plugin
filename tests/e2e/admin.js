@@ -22,7 +22,7 @@ const phpErr = t => /(Warning|Notice|Deprecated|Fatal error|Parse error):/.test(
   // valid import
   await p.setInputFiles('#tdp-file', GOOD); await p.click('#tdp-go');
   await p.waitForFunction(() => /ok|err/.test(document.getElementById('tdp-status').className), null, { timeout: 120000 });
-  const st = await p.textContent('#tdp-status'); ok('valid PDF imported via UI', /Draft created/.test(st), st);
+  const st = await p.textContent('#tdp-status'); ok('valid PDF imported via UI', /A draft was created/.test(st), st);
   const href = await p.getAttribute('#tdp-status a', 'href'); await p.click('#tdp-status a');
   await p.waitForFunction(() => window.wp && wp.data && wp.data.select('core/block-editor') && wp.data.select('core/block-editor').getBlocks().length > 0, null, { timeout: 60000 });
   const inv = await p.evaluate(() => { const f = []; const w = bs => bs.forEach(x => { f.push(x); w(x.innerBlocks); }); w(wp.data.select('core/block-editor').getBlocks()); return f.filter(x => !x.isValid).length; });
@@ -33,6 +33,8 @@ const phpErr = t => /(Warning|Notice|Deprecated|Fatal error|Parse error):/.test(
   const dlg = p.locator('.components-modal__header button[aria-label=Close], .components-guide button[aria-label=Close]'); if (await dlg.count()) await dlg.first().click().catch(() => {});
   await p.evaluate(() => { const t = document.querySelector('.edit-post-meta-boxes-main__presenter button'); if (t.getAttribute('aria-expanded') === 'false') t.click(); }); await p.waitForTimeout(800);
   const box = p.locator('#tdpub'); await box.waitFor({ timeout: 20000 }); ok('metabox present with review section', /Conversion review/.test(await box.innerText()));
+  await p.click('#tdp-publish'); ok('PDF: publishing without confirmed headings is refused and the box gets focus', /compare the headings/.test(await p.textContent('#tdp-publish-status')) && await p.evaluate(() => document.activeElement.id === 'tdp-headings'));
+  await p.check('#tdp-headings');
   p.once('dialog', d => d.accept()); await p.click('#tdp-publish');
   await p.waitForFunction(() => /Published as the current/.test(document.getElementById('tdp-publish-status')?.textContent || '') || !document.getElementById('tdp-publish'), null, { timeout: 30000 }).catch(() => {});
   await p.waitForTimeout(1500);

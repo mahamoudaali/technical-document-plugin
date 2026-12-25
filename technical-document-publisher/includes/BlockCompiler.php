@@ -156,6 +156,9 @@ final class BlockCompiler {
 
 	private function table( $b ) {
 		$h = (int) ( $b['header_rows'] ?? 0 );
+		if ( $h >= count( $b['rows'] ) ) {
+			$h = 0; // nothing under it, so it heads nothing; the editor also rejects a table with an empty body
+		}
 		$thead = '';
 		$tbody = '';
 		foreach ( $b['rows'] as $i => $row ) {
@@ -170,8 +173,14 @@ final class BlockCompiler {
 			}
 		}
 		$cap = ! empty( $b['caption'] ) ? '<figcaption class="wp-element-caption">' . $this->runs( $b['caption'] ) . '</figcaption>' : '';
-		$t   = '<table class="has-fixed-layout">' . ( $thead ? "<thead>$thead</thead>" : '' ) . "<tbody>$tbody</tbody></table>";
-		return "<!-- wp:table -->\n<figure class=\"wp-block-table\">$t$cap</figure>\n<!-- /wp:table -->";
+		// Equal columns split words once there are many of them. Such a table follows its content and scrolls sideways.
+		$wide = max( array_map( static function ( $row ) {
+			return array_sum( array_map( static function ( $c ) {
+				return max( 1, (int) ( $c['colspan'] ?? 1 ) );
+			}, $row ) );
+		}, $b['rows'] ) ) > 4;
+		$t   = ( $wide ? '<table>' : '<table class="has-fixed-layout">' ) . ( $thead ? "<thead>$thead</thead>" : '' ) . "<tbody>$tbody</tbody></table>";
+		return '<!-- wp:table ' . ( $wide ? '{"hasFixedLayout":false} ' : '' ) . "-->\n<figure class=\"wp-block-table\">$t$cap</figure>\n<!-- /wp:table -->";
 	}
 
 	private function image( $b ) {

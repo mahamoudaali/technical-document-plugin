@@ -12,6 +12,8 @@ Open **Settings → Tech Docs Health**. Resolve failures flagged as blocking. An
 
 WordPress editing and media permissions also apply. Review role assignments separately on each site.
 
+**After installation only administrators have the two `tdpub` rights.** Editors do not see the import screen until you [give them the rights](RUNBOOK.md#give-an-editor-the-rights).
+
 ## Create a draft
 
 1. Open **Documents → Import document**.
@@ -42,7 +44,7 @@ To restore an earlier version, review its original and promote it again. For a s
 | --- | --- |
 | No import menu | Check the Documents post type and import capability on this site. |
 | No contents list | Check heading styles and the configured range. Bold paragraphs do not count as heading blocks. |
-| PDF converter unavailable | Check the selected transport with `wp tdpub health` or use the Word original. |
+| PDF conversion "Not available" | Settings → Technical Documents names the engine and the cause. For a server engine run `wp tdpub health`. For the browser engine reinstall the plugin files. |
 | Empty or scanned source | Supply a populated DOCX or a PDF with a text layer. OCR is disabled by default. |
 | Jobs remain queued | Check WP-Cron and the converter, then run `wp tdpub run_jobs` if appropriate. |
 | Duplicate warning | Locate the existing job or draft before uploading another copy. |

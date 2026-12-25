@@ -1,0 +1,203 @@
+{
+ "files": {
+  "W1": {
+   "file": "W1.docx",
+   "expected": 19,
+   "output": 13,
+   "matched": 13,
+   "optional": 0,
+   "wrong": 0,
+   "level_ok": 6,
+   "missed": [
+    "6. Περιγραφή και τεκμηρίωση αιτήματος προηγούμενης διαβούλευσης*",
+    "7. Σχετικά έγγραφα/στοιχεία",
+    "ΟΔΗΓΙΕΣ ΓΙΑ ΤΗ ΣΥΜΠΛΗΡΩΣΗ ΤΟΥ ΕΝΤΥΠΟΥ ΑΙΤΗΜΑΤΟΣ ΠΡΟΗΓΟΥΜΕΝΗΣ ΔΙΑΒΟΥΛΕΥΣΗΣ ΥΠΕΥΘΥΝΟΥ ΕΠΕΞΕΡΓΑΣΙΑΣ",
+    "Ποιες περιπτώσεις καλύπτει το εν λόγω έντυπο;",
+    "Πότε να αναμένω απάντηση από την Αρχή;",
+    "Αναλυτικότερες οδηγίες για τα πεδία του εντύπου"
+   ],
+   "extra": [],
+   "levels": [
+    [
+     "1. Στοιχεία Υπευθύνου Επεξεργασίας",
+     3,
+     1
+    ],
+    [
+     "2. Στοιχεία εκπροσώπου Υπευθύνου",
+     3,
+     1
+    ],
+    [
+     "3. Στοιχεία Υπευθύνου Προστασίας Δεδομένων ή αρμόδιου για επικοινωνία προσώπου",
+     3,
+     1
+    ],
+    [
+     "4. Στοιχεία εκτελούντος την επεξεργασία",
+     3,
+     1
+    ],
+    [
+     "5. Έλεγχος των απαραίτητων τυπικών κριτηρίων πληρότητας του αιτήματος προηγούμενης διαβούλευσης",
+     3,
+     1
+    ],
+    [
+     "6. Αίτημα διαβούλευσης",
+     3,
+     1
+    ],
+    [
+     "7. Σχετικά έγγραφα/στοιχεία",
+     3,
+     1
+    ]
+   ],
+   "words": 0.9994044073853484,
+   "chars": 1.0,
+   "words_missing": [
+    "9. x1"
+   ],
+   "chars_missing": "",
+   "title": "ΕΝΤΥΠΟ ΑΙΤΗΜΑΤΟΣ ΠΡΟΗΓΟΥΜΕΝΗΣ ΔΙΑΒΟΥΛΕΥΣΗΣ",
+   "title_ok": true,
+   "language": null,
+   "version": "",
+   "blocks": {
+    "paragraph": 52,
+    "heading": 13,
+    "table": 8,
+    "image": 1,
+    "footnote": 3
+   }
+  },
+  "W2": {
+   "file": "W2.docx",
+   "expected": 0,
+   "output": 0,
+   "matched": 0,
+   "optional": 0,
+   "wrong": 0,
+   "level_ok": 0,
+   "missed": [],
+   "extra": [],
+   "levels": [],
+   "words": 1.0,
+   "chars": 1.0,
+   "words_missing": [],
+   "chars_missing": "",
+   "title": "Τύποι κριτηρίων Δομής Διαγωνισμού",
+   "title_ok": true,
+   "language": null,
+   "version": "",
+   "blocks": {
+    "paragraph": 7
+   }
+  },
+  "W3": {
+   "file": "W3.docx",
+   "expected": 5,
+   "output": 2,
+   "matched": 2,
+   "optional": 0,
+   "wrong": 0,
+   "level_ok": 0,
+   "missed": [
+    "Ρόλοι στο Σύστημα",
+    "ΣΣ: Συντονιστής Συμβάσεων",
+    "Ρόλοι σε Διαγωνισμό:"
+   ],
+   "extra": [],
+   "levels": [
+    [
+     "ΒΣΣ: Βοηθός Συντονιστής Συμβάσεων",
+     2,
+     1
+    ],
+    [
+     "ΛΠ: Λειτουργός Προσφορών",
+     2,
+     1
+    ]
+   ],
+   "words": 1.0,
+   "chars": 1.0,
+   "words_missing": [],
+   "chars_missing": "",
+   "title": "Ρόλοι που μπορούν να έχουν χρήστες μιας Αναθέτουσας Αρχής Ρόλοι στο Σύστημα ΣΣ: Συντονιστής Συμβάσεων",
+   "title_ok": false,
+   "language": null,
+   "version": "",
+   "blocks": {
+    "paragraph": 13,
+    "heading": 2
+   }
+  },
+  "W4": {
+   "file": "W4.docx",
+   "expected": 5,
+   "output": 5,
+   "matched": 5,
+   "optional": 0,
+   "wrong": 0,
+   "level_ok": 5,
+   "missed": [],
+   "extra": [],
+   "levels": [],
+   "words": 1.0,
+   "chars": 1.0,
+   "words_missing": [],
+   "chars_missing": "",
+   "title": "ΑΡΧΗ ΨΗΦΙΑΚΗΣ ΑΣΦΑΛΕΙΑΣ/ ΓΕΡΗΕΤ ΜΟΝΑΔΑ ΕΛΕΓΧΟΥ ΕΝΤΥΠΟ ΥΠΟΒΟΛΗΣ ΕΣΩΤΕΡΙΚΗΣ ΑΝΑΦΟΡΑΣ",
+   "title_ok": false,
+   "language": null,
+   "version": "",
+   "blocks": {
+    "paragraph": 20,
+    "heading": 5
+   }
+  },
+  "W5": {
+   "file": "W5.docx",
+   "expected": 15,
+   "output": 15,
+   "matched": 15,
+   "optional": 0,
+   "wrong": 0,
+   "level_ok": 15,
+   "missed": [],
+   "extra": [],
+   "levels": [],
+   "words": 1.0,
+   "chars": 1.0,
+   "words_missing": [],
+   "chars_missing": "",
+   "title": "",
+   "title_ok": false,
+   "language": null,
+   "version": "",
+   "blocks": {
+    "paragraph": 30,
+    "table": 8,
+    "heading": 15,
+    "list": 5
+   }
+  }
+ },
+ "aggregate": {
+  "files": 5,
+  "expected": 44,
+  "output": 35,
+  "matched": 35,
+  "optional": 0,
+  "wrong": 0,
+  "level_ok": 26,
+  "title_ok": 2,
+  "precision": 1.0,
+  "recall": 0.7954545454545454,
+  "level_accuracy": 0.7428571428571429,
+  "lowest_words": 0.9994044073853484,
+  "lowest_chars": 1.0
+ }
+}

@@ -147,7 +147,23 @@ final class Frontend {
 			'crumb2'      => $cat ? array( get_term_link( $cat ), $cat->name ) : array( $cptobj && $cptobj->has_archive ? get_post_type_archive_link( $post->post_type ) : '', Settings::get( 'archive_label' ) ?: ( $cptobj ? $cptobj->labels->name : '' ) ),
 			'toc'         => Toc::render( $post->post_content, (int) Settings::get( 'toc_min' ), (int) Settings::get( 'toc_max' ), Lifecycle::meta( $post->ID, 'lang' ) ),
 			'lang'        => (string) Lifecycle::meta( $post->ID, 'lang' ),
-			'body'        => apply_filters( 'the_content', Toc::add_anchors( $post->post_content ) ),
+			'body'        => self::scrollable_tables( apply_filters( 'the_content', Toc::add_anchors( $post->post_content ) ), Lifecycle::meta( $post->ID, 'lang' ) ),
 		);
+	}
+
+	/** A wide table scrolls inside its own frame, which therefore needs a name and a place in the tab order. */
+	private static function scrollable_tables( $html, $lang ) {
+		$p = new \WP_HTML_Tag_Processor( $html );
+		while ( $p->next_tag( array( 'tag_name' => 'figure', 'class_name' => 'wp-block-table' ) ) ) {
+			$p->set_bookmark( 'frame' );
+			if ( $p->next_tag( 'table' ) && ! preg_match( '/\bhas-fixed-layout\b/', (string) $p->get_attribute( 'class' ) ) ) {
+				$p->seek( 'frame' );
+				$p->add_class( 'tdpub__wide' );
+				$p->set_attribute( 'tabindex', '0' );
+				$p->set_attribute( 'role', 'region' );
+				$p->set_attribute( 'aria-label', 'el' === $lang ? 'Πίνακας με οριζόντια κύλιση' : 'Table, scrolls sideways' );
+			}
+		}
+		return $p->get_updated_html();
 	}
 }
